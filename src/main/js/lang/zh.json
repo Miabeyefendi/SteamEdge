@@ -1547,5 +1547,8 @@
  "Grup sayısı": "群組數",
  "Son 2 hafta": "最近兩週",
  "SteamID64": "SteamID64",
- "Profil ayrıntıları": "個人檔案詳情"
+ "Profil ayrıntıları": "個人檔案詳情",
+ "Pencere şekli": "視窗形狀",
+ "Şekil seç": "選擇形狀",
+ "Pencereyi seçilen en-boy oranına getirir ve ekrana sığan en büyük boyutu verir: yatay ekran için 16:9 ya da 16:10, dik duran ekran için 3:4, telefon boyutlu yan ekran için 9:16. Kenardan elle boyutlandırırken pencere 9:21 ile 21:9 arasında kalır; ekranı kaplayınca sınır yoktur.": "將視窗調整為所選的長寬比，並使用螢幕能容納的最大尺寸：橫向螢幕用 16:9 或 16:10，直立螢幕用 3:4，手機大小的副螢幕用 9:16。拖曳邊緣調整大小時，視窗保持在 9:21 到 21:9 之間；最大化時沒有限制。"
 }

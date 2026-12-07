@@ -54,6 +54,8 @@ contextBridge.exposeInMainWorld('imu', {
     close: () => ipcRenderer.send('win:close'),
     fit: (h) => ipcRenderer.send('win:fit', h),
     setWidth: (w) => ipcRenderer.send('win:setWidth', w),
+    // Settings > General > Window shape: '16:9', '4:3', '9:16'...
+    aspect: (name) => ipcRenderer.send('win:aspect', name),
   },
   // Every method takes a slotId - each (+) box on login.html advances its own independent Steam session
   // (main.js keeps a separate SteamAuth instance per slotId).

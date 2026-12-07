@@ -50,8 +50,9 @@ module.exports = function init(ctx) {
   // The size of a first start (no window.json yet): an upright window that fits a 1080p screen; the user resizes it as they like and that size is kept
   const WIN_W = 910;
   const WIN_H = 1010;
-  // The smallest the window may get. The layout is fluid down to 900 x 560 (the login screen needs a little more height); a smaller window
-  // zooms the page out as a whole (applyFitZoom) instead of squeezing it, so the buttons shrink with the window and nothing runs off the edge.
+  // The smallest the window may get. The panel is fluid down to 640 x 560 (the login screen needs 900 x 640); a smaller window zooms the page out
+  // as a whole (applyFitZoom) instead of squeezing it, so the buttons shrink with the window and nothing runs off the edge. The panel's minimum
+  // is 480 x 420, small enough for a phone-sized side screen; the biggest is the screen itself (maximized).
   const MIN_DASH = windowFit.minWindow(windowFit.DESIGN.dash);
   const MIN_LOGIN = windowFit.minWindow(windowFit.DESIGN.login);
   let fitDesign = windowFit.DESIGN.login;      // the design size of the page that is (about to be) shown
@@ -110,8 +111,10 @@ module.exports = function init(ctx) {
     const overlapH = Math.min(want.y + want.height, wa.y + wa.height) - Math.max(want.y, wa.y);
     if (overlapW < 200 || overlapH < 120) return null;
     const min = minimumFor(MIN_DASH, want);
-    const width = Math.max(min.w, Math.min(want.width, wa.width));
-    const height = Math.max(min.h, Math.min(want.height, wa.height));
+    // a size saved before the shape limits (or on another screen) is brought inside 9:21 ... 21:9
+    const shaped = windowFit.clampAspect(want.width, want.height, null, wa);
+    const width = Math.max(min.w, Math.min(shaped.w, wa.width));
+    const height = Math.max(min.h, Math.min(shaped.h, wa.height));
     const x = Math.min(Math.max(want.x, wa.x), wa.x + wa.width - width);
     const y = Math.min(Math.max(want.y, wa.y), wa.y + wa.height - height);
     return { bounds: { x, y, width, height }, maximized: v.maximized === true };
@@ -196,6 +199,17 @@ module.exports = function init(ctx) {
       setTimeout(() => ctx.resolveWindowOpened(), 50);
     });
     ['resize', 'move', 'maximize', 'unmaximize'].forEach((ev) => ctx.win.on(ev, saveWindowStateSoon));
+    // Dragging an edge keeps the window between 9:21 and 21:9 (windowFit.clampAspect): the dragged side follows the mouse, the other one
+    // follows the shape, and the opposite edge stays where it is.
+    ctx.win.on('will-resize', (e, nb, details) => {
+      const edge = (details && details.edge) || '';
+      const fixed = windowFit.clampAspect(nb.width, nb.height, edge, workAreaOf(nb));
+      if (fixed.w === nb.width && fixed.h === nb.height) return;
+      e.preventDefault();
+      const x = edge.includes('left') ? nb.x + nb.width - fixed.w : nb.x;
+      const y = edge.includes('top') ? nb.y + nb.height - fixed.h : nb.y;
+      ctx.win.setBounds({ x, y, width: fixed.w, height: fixed.h });
+    });
     // The page follows the window: every size change, and every page that loads (login -> panel changes the design size)
     ['resize', 'maximize', 'unmaximize', 'restore', 'enter-full-screen', 'leave-full-screen'].forEach((ev) => ctx.win.on(ev, applyFitZoom));
     ctx.win.webContents.on('did-finish-load', applyFitZoom);
@@ -230,6 +244,15 @@ module.exports = function init(ctx) {
     const height = Math.min(Math.ceil(h), wa.height - 24);
     windowSaveBlockedUntil = Date.now() + 1500;
     ctx.win.setBounds({ x: wa.x + Math.round((wa.width - cur.width) / 2), y: wa.y + Math.round((wa.height - height) / 2), width: cur.width, height });
+  });
+  // Settings > General > Window shape: the biggest window of that shape on this screen (windowFit.ratioBounds)
+  ipcMain.on('win:aspect', (_e, name) => {
+    if (!ctx.win || ctx.win.isDestroyed()) return;
+    if (ctx.win.isFullScreen()) ctx.win.setFullScreen(false);
+    if (ctx.win.isMaximized()) ctx.win.unmaximize();
+    const b = windowFit.ratioBounds(String(name || ''), workAreaOf(ctx.win.getBounds()), MIN_DASH);
+    if (!b) return;
+    ctx.win.setBounds(b);
   });
   // Widens the window as (+) adds a new account box on the login screen (so they fit side by side).
   ipcMain.on('win:setWidth', (_e, w) => {

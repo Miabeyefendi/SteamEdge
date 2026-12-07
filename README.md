@@ -97,22 +97,22 @@
 
 Two ways, same program:
 
-**Installed.** Download `SteamEdge-Setup-v4.4.3.exe` from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/latest). The Setup shows the license, asks where to install (Program Files by default, any folder works) and which language SteamEdge opens in. Your settings and accounts live in the `settings` and `cache` folders next to the exe, exactly like the portable copy, so you can move them between the two by copying those folders. Updating never touches them.
+**Installed.** Download `SteamEdge-Setup-v5.0.0.exe` from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/latest). The Setup shows the license, asks where to install (Program Files by default, any folder works) and which language SteamEdge opens in. Your settings and accounts live in the `settings` and `cache` folders next to the exe, exactly like the portable copy, so you can move them between the two by copying those folders. Updating never touches them.
 
-**Portable.** Download `SteamEdge-v4.4.3-win-x64.rar` (or the `.zip`), extract it anywhere you like and run `SteamEdge.exe`. Nothing is installed and nothing is written outside that folder.
+**Portable.** Download `SteamEdge-v5.0.0-win-x64.rar` (or the `.zip`), extract it anywhere you like and run `SteamEdge.exe`. Nothing is installed and nothing is written outside that folder.
 
 To update, press **Update Now** in the update window: the app downloads the new version from this project's GitHub release, checks its SHA-256 and installs it (an installed copy runs the new Setup, a portable copy has its files replaced in place; settings are kept). Copies older than 3.0.0 cannot update themselves: extract the new version into an empty, new folder and copy the `settings/` folder from the old one into it.
 
 The `.rar` and the `.zip` hold the portable Windows x64 build of this repository's source, produced by `npm run build` (`@electron/packager`, app code in `resources/app.asar`). The Setup is built from the same folder with Inno Setup (`build/setup.iss`). Nothing in them is minified beyond what Electron itself ships.
 
-SHA-256 of `SteamEdge-Setup-v4.4.3.exe`:
-`3ef27eaaee52d58c1d4dfb5e88594128f8ee15397511262aba5e8d01eaa839db`
+SHA-256 of `SteamEdge-Setup-v5.0.0.exe`:
+`49312f5638c7778d8d262feb6152ec5b21b6eb5c515a7f9f05570c6ee7946d16`
 
-SHA-256 of `SteamEdge-v4.4.3-win-x64.zip`:
-`64e9391ccca86b6d35b5cb4d82198c5ad773de27cdab8f445aade2d464f72adb`
+SHA-256 of `SteamEdge-v5.0.0-win-x64.zip`:
+`c936dddeb9eed85a22479dfba39d8aba5667a42dcea393e8d83ec10e97e177df`
 
-SHA-256 of `SteamEdge-v4.4.3-win-x64.rar`:
-`a461a6b2f329158d1490ecb877a46f6b3753d88eb0f09715061314f3378796c0`
+SHA-256 of `SteamEdge-v5.0.0-win-x64.rar`:
+`5de78f6e6b4cb9f8962d82a927f267dd78ae99ae5b91c83087c90b3fefad306e`
 
 Check one in PowerShell with `Get-FileHash .\<file name>`.
 

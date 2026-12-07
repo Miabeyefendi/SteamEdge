@@ -7,6 +7,26 @@ published with that build; the archives live on the
 Versions 1.0.0 to 1.0.4 were withdrawn over Electron 33 vulnerabilities and their
 archives deleted on purpose. Their notes are not reproduced here.
 
+## [5.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0)
+
+SteamEdge 5.0.0, the final version: the window fits any screen, landscape, upright or a small touch screen, and the Quick actions stand one under the other again.
+
+### Fixed
+
+- **Quick actions floated in the middle of their card.** On a big or tall window the four buttons sat in the middle with empty space above and below them, and on a short window they turned into a 2 x 2 grid. They are one under the other and start from the top at every window size again; the card is as tall as its buttons and the Active Task card above it takes the rest.
+
+### Added
+
+- **Settings > General > Window shape.** Gives the window a shape at the biggest size that fits the screen: 16:9 or 16:10 for a landscape screen, 4:3, 1:1, 3:4 for an upright screen and 9:16 for a phone-sized side screen.
+- **A layout for narrow windows.** Between 640 and 900 px the pages stack instead of shrinking: the Overview puts Recent activity above the Active Task, Achievements puts the details above the list, and the top bar keeps only the avatar of the account. Text stays at its real size on a small touch screen.
+- **Big screens grow the page.** A window bigger than 2560 x 1440 (a 4K screen at 100 % system scaling) shows the page larger with it, up to 150 %, instead of tiny text across the whole width.
+
+### Changed
+
+- **Window size limits.** The panel window can get as small as 480 x 420 (it was 675 x 420); below 640 px of width the page is zoomed out as a whole. Resizing by an edge keeps the window between 9:21 and 21:9; a maximized window takes the screen as it is. The first window is still 910 x 1010, or the screen minus a margin when the screen is smaller.
+
+**From now on:** fixes to 5.0.0 are published on this same release; the notes below grow with each one.
+
 ## [4.4.3](https://github.com/Miabeyefendi/SteamEdge/releases/tag/4.4.3)
 
 The account card in Settings shows what Steam tells about the account: SteamID64 is named as such, and a new Profile details card lists member since, country, friends and more.
