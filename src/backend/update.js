@@ -176,43 +176,6 @@ module.exports = function init(ctx) {
 
   ipcMain.handle('update:check', () => checkForUpdate(true));
   ipcMain.handle('update:lastStatus', () => lastUpdateStatus);
-  // The app's real memory use, process by process. So that the answer to "how much RAM does it eat" is not a guess
-  // Settings > Advanced shows this live. Electron runs multi process: five separate SteamEdge
-  // rows show up in Task Manager, the user had to add them up one by one.
-  // tek tek toplamasi gerekiyordu.
-  ipcMain.handle('app:memory', () => {
-    const measurements = app.getAppMetrics();
-    const processes = measurements.map((p) => ({
-      typeName: p.type,
-      kb: (p.memory && (p.memory.privateBytes || p.memory.workingSetSize)) || 0,
-    }));
-    return {
-      totalKb: processes.reduce((t, p) => t + p.kb, 0),
-      processList: processes,
-      gpuOn: ctx.settings.hwAccel !== false,
-    };
-  });
-  // Empty the image and network cache. NO loss of settings, session or data - only things that can be
-  // downloaded again go. The most direct way to win memory back in long sessions.
-  ipcMain.handle('app:memoryClear', async () => {
-    const earlier = app.getAppMetrics().reduce((t, p) => t + ((p.memory && p.memory.workingSetSize) || 0), 0);
-    try {
-      await session.defaultSession.clearCache();
-      if (ctx.win && !ctx.win.isDestroyed()) ctx.win.webContents.session.clearCodeCaches({ urls: [] });
-    } catch (e) { return { ok: false, error: e.message }; }
-    await new Promise((r) => setTimeout(r, 600));
-    const later = app.getAppMetrics().reduce((t, p) => t + ((p.memory && p.memory.workingSetSize) || 0), 0);
-    log('info', 'cache cleared: ' + Math.round((earlier - later) / 1024) + ' MB');
-    return { ok: true, gainKb: Math.max(0, earlier - later) };
-  });
-
-  ipcMain.handle('app:info', () => ({
-    versionStr: app.getVersion(),
-    electron: process.versions.electron,
-    node: process.versions.node,
-    chrome: process.versions.chrome,
-    packaged: app.isPackaged,
-  }));
 
   app.on('before-quit', () => {
     ctx.isQuitting = true;

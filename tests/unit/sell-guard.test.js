@@ -6,8 +6,10 @@ const vm = require('vm');
 const src = require('../main-source')();
 let failures = 0;
 const check = (name, condition, extra) => { if (!condition) failures++; console.log((condition ? 'PASS ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); };
-const code = src.slice(src.indexOf('const SELL_GAP_MS'), src.indexOf('// ================== MY LISTINGS, BOOSTER PACKS'));
-const engineForCode = src.slice(src.indexOf('function engineFor(steamID)'), src.indexOf("ipcMain.handle('engine:achievements'"));
+const code = src.slice(src.indexOf('const SELL_GAP_MS'), src.indexOf('// ================== MY LISTINGS =================='));
+// engineFor lives in the accounts module (src/backend/accounts.js): up to the end of the function
+const engineForStart = src.indexOf('function engineFor(steamID)');
+const engineForCode = src.slice(engineForStart, src.indexOf('\n}\n', engineForStart) + 3);
 
 (async () => {
   const handlers = {};

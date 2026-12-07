@@ -1,8 +1,8 @@
-// Moved out of main.js unchanged (hours). Everything it needs from main.js arrives through `ctx`; the names it still
-// gives back are returned at the end.
+// Hour boosting per account and the Hour Booster page (start, stop, sync plan, sequential run, the library list).
+// Everything it needs from main.js arrives through `ctx`; the names it still gives back are returned at the end.
 
 module.exports = function init(ctx) {
-  const { FarmController, accountBroadcast, accountEvent, accountName, accounts, delayFarm, earning, ledger, log, resumeFarm, settingFor, statsHour } = ctx;
+  const { FarmController, accountBroadcast, accountEvent, accountName, accounts, activeAccountData, delayFarm, earning, ipcMain, ledger, log, resumeFarm, saveSettings, settingFor, statsHour, storeLists, writeAccountDataDelayed } = ctx;
 
   // ================== HOUR BOOSTING (per account) ==================
   // The state is in the account's slot (s.boost). Timers remember the account, NOT the engine; whichever
@@ -462,6 +462,101 @@ module.exports = function init(ctx) {
     });
     return { ok: true };
   }
+
+  // ---- the Hour Booster page ----
+  ipcMain.on('engine:boostStart', (_e, { appids, durationMs, games, allItems: allOfIt }) => {
+    if (!ctx.activeSteamID) return;
+    const s = accounts.get(ctx.activeSteamID);
+    if (s) ctx.cancelSettingWaits(s, 'boost');
+    boostStart(ctx.activeSteamID, { appids, durationMs, games, allItems: allOfIt });
+  });
+  ipcMain.on('engine:boostStop', () => {
+    if (!ctx.activeSteamID) return;
+    // When a setting is applied a paused job must not come back a few seconds later after the user stopped it
+    const s = accounts.get(ctx.activeSteamID);
+    if (s) ctx.cancelSettingWaits(s, 'boost');
+    boostFinish(ctx.activeSteamID, 'user');
+  });
+
+  // Sync preview: shows how many steps and how long are needed before starting.
+  ipcMain.handle('engine:boostSyncPlan', async (_e, { games, mode, targetHours }) => {
+    if (!Array.isArray(games) || !games.length) return { ok: false, error: 'Oyun seçilmedi.' };
+    let targetMin;
+    if (mode === 'manual') targetMin = Math.max(0, Math.round((+targetHours || 0) * 60));
+    else if (mode === 'library') {
+      if (!ctx.engineReady || !ctx.engine) return { ok: false, error: 'Bağlı değil.' };
+      try {
+        const owned = await ctx.engine.getOwnedGames();
+        targetMin = owned.reduce((m, g) => Math.max(m, g.playtimeForever || 0), 0);
+        // the highest playtime of THIS account's library: kept with the account
+        if (ctx.activeSteamID) { activeAccountData().jobSettings.boostSyncLibraryMaxMin = targetMin; writeAccountDataDelayed(ctx.activeSteamID); }
+        else { ctx.settings.boostSyncLibraryMaxMin = targetMin; saveSettings(); }
+      } catch (e) { return { ok: false, error: e.message }; }
+    } else targetMin = Math.max(...games.map((g) => g.playtimeMin || 0));
+
+    const behind = games.filter((g) => (g.playtimeMin || 0) < targetMin);
+    const strategy = settingFor(ctx.activeSteamID, 'boostSyncStrategy') || 'parallel';
+
+    if (strategy === 'parallel') {
+      const limit = SYNC_MAX_GAMES;
+      const sim = simulateSync(games, targetMin, limit);
+      // Also give when each game will finish: the user will see the plan and confirm it.
+      const finishes = [];
+      const remaining = new Map(behind.map((g) => [g.appid, (targetMin - (g.playtimeMin || 0)) * 60000]));
+      let t = 0;
+      for (const as of sim.stages) {
+        t += as.spanMs;
+        as.ids.forEach((id) => {
+          const k = remaining.get(id);
+          if (k == null) return;
+          const newItem = k - as.spanMs;
+          if (newItem <= 0) { finishes.push({ appid: id, finishMs: t }); remaining.delete(id); }
+          else remaining.set(id, newItem);
+        });
+      }
+      return {
+        ok: true, strategyName: 'parallel', targetMin, totalMs: sim.totalMillis, limit,
+        behind: behind.length,
+        stageCount: sim.stages.length,
+        firstActive: Math.min(behind.length, limit),
+        finishTimes: finishes.sort((a, b) => a.finishMs - b.finishMs).map((x) => {
+          const g = games.find((y) => y.appid === x.appid);
+          return { appid: x.appid, name: (g && g.name) || ('App ' + x.appid), finishMs: x.finishMs };
+        }),
+        steps: [],
+      };
+    }
+
+    const steps = buildSyncSteps(games, targetMin);
+    const totalMs = steps.reduce((s, st) => s + (st.toMin - st.fromMin) * 60000, 0);
+    return {
+      ok: true, strategyName: 'staged', targetMin, totalMs,
+      steps: steps.map((st) => ({ count: st.ids.length, ids: st.ids, fromMin: st.fromMin, toMin: st.toMin })),
+      behind: behind.length,
+    };
+  });
+
+  ipcMain.on('engine:boostStartSeq', (_e, { games, durationMs, loop }) => {
+    if (!ctx.activeSteamID) return;
+    startSequential(ctx.activeSteamID, { games, durationMs, loop });
+  });
+  ipcMain.on('engine:boostStopSeq', () => {
+    const s = accounts.get(ctx.activeSteamID);
+    if (s && s.hoursFarm && s.hoursFarm.running) s.hoursFarm.stop('user');
+  });
+
+  // The library of the account on screen (the Hour Booster list); kept with the account like the card list.
+  ipcMain.handle('engine:ownedGames', async () => {
+    if (!ctx.engineReady || !ctx.engine) return { ok: false, error: 'Bağlı değil.' };
+    try {
+      const games = await ctx.engine.getOwnedGames();
+      storeLists('owned', games);
+      return { ok: true, games };
+    } catch (e) { return { ok: false, error: e.message }; }
+  });
+
+  // The games the account on screen is playing now.
+  ipcMain.handle('engine:playing', () => (ctx.engineReady && ctx.engine) ? ctx.engine.playing : []);
 
   return { SYNC_MAX_GAMES, boostFinish, boostStart, boostStopAccount, buildSyncSteps, holdCounters, simulateSync, startSequential, syncConnectionChanged };
 };

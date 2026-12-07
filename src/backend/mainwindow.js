@@ -2,7 +2,7 @@
 // the names it still gives back are returned at the end.
 
 module.exports = function init(ctx) {
-  const { APP_ID, BrowserWindow, CONFIG_DIR, Menu, Tray, accountName, app, authSlots, ct, disconnectAll, fs, getAuthSlot, hasSession, ipcMain, log, nativeImage, path, screen, windowFit, windowOpened } = ctx;
+  const { APP_ID, BrowserWindow, CONFIG_DIR, Menu, Tray, accountName, app, authSlots, ct, fs, hasSession, ipcMain, log, nativeImage, path, screen, windowFit, windowOpened } = ctx;
 
   // One way to bring the window back, whatever state it is in: hidden to the tray, minimised by Windows (Win+D, Win+M) or both. Before, the tray click, the tray menu,
   // the second copy and the notification each did a part of this and a minimised window could stay minimised.
@@ -264,27 +264,6 @@ module.exports = function init(ctx) {
     ctx.win.setBounds({ x: wa.x + Math.round((wa.width - width) / 2), y: wa.y + Math.round((wa.height - cur.height) / 2), width, height: cur.height });
   });
 
-  // auth - every call carries {slotId, ...}; each (+) box in login.html uses its own independent
-  // SteamAuth instance (see getAuthSlot).
-  // The login screen wants the QR as soon as it opens; so that loading steam-session does not hold the window,
-  // requests are handled after the window shows (order is kept: they all wait on the same promise).
-  ipcMain.on('auth:startQR', (_e, { slotId } = {}) => windowOpened.then(() => getAuthSlot(slotId).startQR()));
-  ipcMain.on('auth:startCredentials', (_e, { slotId, accountName, password }) => windowOpened.then(() => getAuthSlot(slotId).startCredentials(accountName, password)));
-  ipcMain.on('auth:submitGuard', (_e, { slotId, code }) => windowOpened.then(() => getAuthSlot(slotId).submitGuard(code)));
-  ipcMain.on('auth:cancel', (_e, { slotId } = {}) => windowOpened.then(() => getAuthSlot(slotId).cancel()));
-  ipcMain.on('auth:loginCookie', (_e, { slotId, sessionid, steamLoginSecure, steamparental }) => windowOpened.then(() => getAuthSlot(slotId).loginCookie(sessionid, steamLoginSecure, steamparental)));
-
-  // logout: clear saved session, back to login
-  ipcMain.on('auth:logout', () => {
-    // "Sign out of all accounts" - all of them close, including the ones running in the background
-    disconnectAll();
-    try { fs.unlinkSync(path.join(CONFIG_DIR, 'session.json')); } catch (_) {}
-    try { fs.unlinkSync(path.join(CONFIG_DIR, 'web-session.json')); } catch (_) {}
-    authSlots.clear(); ctx.addingAccountMode = false;
-    if (!ctx.win) return;
-    enterLoginWindow();
-    ctx.win.loadFile(path.join(__dirname, '..', 'login', 'login.html'));
-  });
 
   // login -> dashboard (login.html calls this only when slot 0 finishes successfully)
   ipcMain.on('go:dashboard', () => {

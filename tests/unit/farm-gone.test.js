@@ -72,7 +72,7 @@ const fakeEngine = () => ({ played: [], play(ids) { this.played.push(ids.slice()
   const slotOf = (id) => { if (!accounts.has(id)) accounts.set(id, { engine, ready: true, farm: null }); return accounts.get(id); };
   const ctx = {
     FarmController, accountBoostRunning: () => false, accountBroadcast: () => (ch, d) => ticks.push([ch, d]), accountEvent: (id, e) => events.push(e),
-    accountName: () => 'tester', accountRunning: (s) => !!(s.farm && s.farm.running), accounts, addDailyCard() {}, addStat() {}, app: {}, log() {}, logger: { event() {} },
+    accountName: () => 'tester', accountRunning: (s) => !!(s.farm && s.farm.running), accounts, addDailyCard() {}, addStat() {}, app: {}, ipcMain: { handle() {}, on() {} }, log() {}, logger: { event() {} },
     sendRaw: (c, d) => sent.push([c, d]), slotOf, storeLists() {}, accountData: () => ({ lists: { drop: [] }, entries: {}, farmAchAt: 1 }), activeSteamID: 'A',
     settingFor: () => undefined, writeAccountDataDelayed() {},
   };

@@ -403,3 +403,24 @@
       const barEl = document.querySelector('#cardQueue [data-row="' + data.currentAppid + '"] [data-progress]');
       if (barEl && data.durationMs) barEl.style.width = Math.min(100, Math.round((data.elapsedMs / data.durationMs) * 100)) + '%';
     });
+
+    // ---- the Start and Stop buttons of the Overview, with the mode and duration chosen on this page ----
+    // Connects to Card Farming's real engine, with the mode and duration selected there.
+    function startCard(){
+      if (!dropGames.length){ toast('Önce oyun listesini yenile.').fail('Düşürülecek kart bulunamadı.'); return; }
+      if (runIsOn('card')) return;
+      // playtimeMin too: fast mode decides which games are already past its threshold from it (cards.js sends it the same way)
+      const games = orderedForMode().map(g=>({appid:g.appid,name:g.name,remaining:g.remaining,playtimeMin:g.playtimeMin||0}));
+      runBegin('card');
+      E.startFarm(selectedMode, games, durationSec*1000);
+      if (typeof setCardPill === 'function') setCardPill(true, 'Çalışıyor');
+      notify('farm', 'Kart Düşürme Başladı', tf('# oyun sırada.', games.length));
+      pushFeed('card', 'Kart Düşürme', tf('# oyunla başladı.', games.length), 'Çalışıyor');
+    }
+    function stopCard(){
+      runEnd('card');
+      E.stopFarm();
+      if (typeof setCardPill === 'function') setCardPill(false, 'Durduruldu');
+      notify('farm', 'Kart Düşürme Durdu', '');
+      pushFeed('card', 'Kart Düşürme', 'Durduruldu.', 'Durdu');
+    }
