@@ -76,7 +76,8 @@ app.whenReady().then(async () => {
       docX: document.documentElement.scrollWidth > iw + 1, startStop: !ids || ids.every(inView) });
   })()`;
 
-  const SIZES = [[900, 560], [1093, 614], [1280, 680], [1366, 700], [1920, 1040], [675, 420], [720, 450], [1000, 540]];
+  // 700x900 and 480x800 are the narrow layout (a small touch screen, an upright side screen): the pages stack between 640 and 900 px
+  const SIZES = [[900, 560], [1093, 614], [1280, 680], [1366, 700], [1920, 1040], [675, 420], [720, 450], [1000, 540], [700, 900], [480, 800]];
   const TABS = ['overview', 'card', 'inventory', 'hours', 'realistic', 'achievements', 'keys', 'chat', 'settings'];
   for (const [W, H] of SIZES) {
     const zoom = windowFit.fitZoom(W, H, windowFit.DESIGN.dash);
@@ -86,7 +87,7 @@ app.whenReady().then(async () => {
     for (let i = 0; i < 20 && Math.abs((await js('innerWidth')) - cssW) > 1; i++) await wait(150);
     await wait(500);
     const label = W + 'x' + H + (zoom < 1 ? ' (zoom ' + zoom + ')' : '');
-    if (zoom < 1) check(label + ': the page has the whole design size', (await js('innerWidth')) >= 900 - 1 && (await js('innerHeight')) >= 560 - 1, (await js('innerWidth')) + 'x' + (await js('innerHeight')));
+    if (zoom < 1) check(label + ': the page has the whole design size', (await js('innerWidth')) >= windowFit.DESIGN.dash.w - 1 && (await js('innerHeight')) >= windowFit.DESIGN.dash.h - 1, (await js('innerWidth')) + 'x' + (await js('innerHeight')));
     const rail = await js(`document.getElementById('sideNav').getBoundingClientRect().width`);
     check(label + ': the rail is ' + (cssW < 1000 ? 'closed by itself' : 'open'), cssW < 1000 ? rail < 100 : rail > 150, 'width ' + rail);
     check(label + ': density is ' + (cssH < 720 ? 'compact' : 'comfortable') + ' on automatic', (await js(`document.body.classList.contains('e-compact')`)) === (cssH < 720));

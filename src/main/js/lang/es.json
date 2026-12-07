@@ -1547,5 +1547,8 @@
  "Grup sayısı": "Grupos",
  "Son 2 hafta": "Últimas 2 semanas",
  "SteamID64": "SteamID64",
- "Profil ayrıntıları": "Detalles del perfil"
+ "Profil ayrıntıları": "Detalles del perfil",
+ "Pencere şekli": "Forma de la ventana",
+ "Şekil seç": "Elige una forma",
+ "Pencereyi seçilen en-boy oranına getirir ve ekrana sığan en büyük boyutu verir: yatay ekran için 16:9 ya da 16:10, dik duran ekran için 3:4, telefon boyutlu yan ekran için 9:16. Kenardan elle boyutlandırırken pencere 9:21 ile 21:9 arasında kalır; ekranı kaplayınca sınır yoktur.": "Da a la ventana la proporción elegida con el mayor tamaño que cabe en la pantalla: 16:9 o 16:10 para una pantalla horizontal, 3:4 para una vertical, 9:16 para una pantalla lateral del tamaño de un móvil. Al cambiar el tamaño desde un borde, la ventana se mantiene entre 9:21 y 21:9; maximizada no tiene límite."
 }

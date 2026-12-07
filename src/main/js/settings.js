@@ -760,6 +760,9 @@
         body:'Giriş ekranına dönülür. Kayıtlı hesaplar silinmez.', confirmText:'Çıkış Yap' });
       if (ok) window.imu.logout();
     };
+    // Window shape: an action, not a setting (the window keeps whatever size it is given afterwards); the list goes back to its prompt
+    const winShape = document.getElementById('setWinShape');
+    if (winShape) winShape.onchange = ()=>{ if (winShape.value) window.imu.win.aspect(winShape.value); winShape.value = ''; };
     document.getElementById('setSteamID').onclick = ()=>{
       if (!appSettings.steamID) return;
       navigator.clipboard.writeText(appSettings.steamID);

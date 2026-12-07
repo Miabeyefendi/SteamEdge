@@ -1547,5 +1547,8 @@
  "Grup sayısı": "Группы",
  "Son 2 hafta": "Последние 2 недели",
  "SteamID64": "SteamID64",
- "Profil ayrıntıları": "Сведения о профиле"
+ "Profil ayrıntıları": "Сведения о профиле",
+ "Pencere şekli": "Форма окна",
+ "Şekil seç": "Выбрать форму",
+ "Pencereyi seçilen en-boy oranına getirir ve ekrana sığan en büyük boyutu verir: yatay ekran için 16:9 ya da 16:10, dik duran ekran için 3:4, telefon boyutlu yan ekran için 9:16. Kenardan elle boyutlandırırken pencere 9:21 ile 21:9 arasında kalır; ekranı kaplayınca sınır yoktur.": "Задаёт окну выбранное соотношение сторон в самом большом размере, который помещается на экране: 16:9 или 16:10 для горизонтального экрана, 3:4 для вертикального, 9:16 для боковой панели размером с телефон. При изменении размера за край окно остаётся между 9:21 и 21:9; развёрнутое окно ограничений не имеет."
 }

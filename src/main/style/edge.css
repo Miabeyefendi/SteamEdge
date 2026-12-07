@@ -587,10 +587,23 @@ body.e-switching .e-main,body.e-switching #tbProfile{cursor:progress}
 /* Title rows of pages without a header band start 4px (2px compact) higher so every page title sits at the same height */
 .pg-hd-up{margin-top:-4px}
 body.e-compact .pg-hd-up{margin-top:-2px}
-/* Short windows: the right column of the overview must show both cards whole, the quick actions in two columns */
+/* Quick actions of the overview: ALWAYS one under the other and from the top, at every window size (the user's rule; 4.1.0 had turned them into a
+   2 x 2 grid in short windows and centred them, so they floated in the middle of a tall card). The card is as tall as its four buttons and the
+   Active Task card above takes the rest of the column; in a short window the column scrolls. */
 body.e-compact .ov-task{min-height:226px!important}
-body.e-compact .ov-qa{min-height:112px!important}
-body.e-compact .ov-qa-body{display:grid!important;grid-template-columns:1fr 1fr;gap:7px!important;align-content:center}
+body.e-compact .ov-qa-body{padding:8px 14px!important;gap:6px!important}
 /* Settings has no eyebrow line above its title: keep the title where the other pages have it */
 .pg-hd-noeb{padding-top:20px}
 body.e-compact .pg-hd-noeb{padding-top:0}
+
+/* ---- Narrow window (a small touch screen, a phone-sized side display, a window snapped to a third of an ultrawide) ----
+   Below 900 px the window is zoomed out as a whole (windowFit.js); under about 585 px of window even the furthest zoom leaves less than 760 px
+   of page, so the two-column parts stack and the top bar keeps only the avatar of the account. */
+@media (max-width: 860px){ #tbProfile .e-acct-name,#tbProfile .e-acct-lvl{display:none} }
+@media (max-width: 760px){
+  .ov-grid{grid-template-columns:minmax(0,1fr)!important;flex:0 0 auto!important}
+  .ov-grid > div{overflow:visible!important}
+  .ov-left .ov-feed{flex:none!important;height:380px}
+  div:has(> #acDetail){flex-direction:column-reverse;align-items:stretch!important}
+  #acDetail{width:auto!important;position:static!important;max-height:none!important}
+}

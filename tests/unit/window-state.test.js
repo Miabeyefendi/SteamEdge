@@ -60,7 +60,7 @@ check('a size bigger than the screen is cut to the work area', r && r.bounds.wid
 
 put({ x: 10, y: 10, width: 300, height: 200 });
 r = t.load();
-check('a size below the minimum is raised to it', r && r.bounds.width === 675 && r.bounds.height === 420, JSON.stringify(r && r.bounds));
+check('a size below the minimum is raised to it', r && r.bounds.width === 480 && r.bounds.height === 420, JSON.stringify(r && r.bounds));
 
 put('{ not json');
 check('a damaged file is ignored', t.load() === null);
@@ -87,7 +87,7 @@ t = boot([{ x: 0, y: 0, width: 1366, height: 728 }]);
 d = t.def();
 check('the default size on a 1366x768 screen fits the work area', d.width === 910 && d.height === 704 && d.x === 228 && d.y === 12, JSON.stringify(d));
 let m = t.minFor(t.MIN_DASH, d);
-check('the panel can shrink to 675x420 there (three quarters of the 900x560 it was drawn for)', m.w === 675 && m.h === 420, JSON.stringify(m));
+check('the panel can shrink to 480x420 there (three quarters of the 640x560 it is drawn for)', m.w === 480 && m.h === 420, JSON.stringify(m));
 m = t.minFor(t.MIN_LOGIN, d);
 check('the login window can shrink to 675x480 there', m.w === 675 && m.h === 480, JSON.stringify(m));
 
@@ -99,7 +99,7 @@ check('the login minimum fits a 1024x560 work area', m.w === 675 && m.h === 480,
 
 t = boot([{ x: 0, y: 0, width: 640, height: 400 }]);
 m = t.minFor(t.MIN_DASH, t.def());
-check('on a 640x400 screen the minimum follows the screen', m.w === 640 && m.h === 400, JSON.stringify(m));
+check('on a 640x400 screen the height follows the screen', m.w === 480 && m.h === 400, JSON.stringify(m));
 
 // ---- the page follows the window: below the size the layout was drawn for it is zoomed out as a whole ----
 // A stand-in for the window: the content size is the size, the minimum is kept like the system does, the page remembers the zoom it was given.
@@ -116,11 +116,11 @@ t = boot([A]);
 let fw = fakeWindow(1000, 700);
 t.win = fw;
 t.enterPanel();
-check('on a big screen the panel opens without any zoom', fw.zoom === 1 && fw.zoomCalls === 0 && fw.min[0] === 675 && fw.min[1] === 420, fw.zoom + ' ' + JSON.stringify(fw.min));
+check('on a big screen the panel opens without any zoom', fw.zoom === 1 && fw.zoomCalls === 0 && fw.min[0] === 480 && fw.min[1] === 420, fw.zoom + ' ' + JSON.stringify(fw.min));
 fw.setBounds({ width: 720, height: 450 }); t.fit();
 check('a 720x450 panel is zoomed to 0.8, so the page still has 900x560', fw.zoom === 0.8 && 720 / fw.zoom >= 900 && 450 / fw.zoom >= 560, String(fw.zoom));
 fw.setBounds({ width: 300, height: 300 }); t.fit();
-check('a window dragged far below the minimum stays at the minimum: 0.75, 900x560 of page', fw.size[0] === 675 && fw.size[1] === 420 && fw.zoom === 0.75, fw.zoom + ' ' + fw.size);
+check('a window dragged far below the minimum stays at the minimum: 0.75, 640x560 of page', fw.size[0] === 480 && fw.size[1] === 420 && fw.zoom === 0.75, fw.zoom + ' ' + fw.size);
 fw.size = [659, 412]; t.fit();
 check('the few pixels the system allows below the minimum are covered too', fw.zoom === 0.73 && 659 / fw.zoom >= 900 && 412 / fw.zoom >= 560, String(fw.zoom));
 fw.setBounds({ width: 1500, height: 900 }); t.fit();
@@ -129,7 +129,7 @@ const calls = fw.zoomCalls; t.fit(); t.fit();
 check('the page is not told again while the zoom stays the same', fw.zoomCalls === calls);
 fw.setBounds({ width: 800, height: 500 }); t.fit();
 fw.mini = true; fw.size = [160, 28]; t.fit();
-check('a minimized window leaves the zoom alone', fw.zoom === 0.88, String(fw.zoom));
+check('a minimized window leaves the zoom alone', fw.zoom === 0.89, String(fw.zoom));
 fw.mini = false;
 t.win = null; t.fit();
 check('without a window nothing happens', true);
