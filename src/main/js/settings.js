@@ -204,31 +204,6 @@
       if (a) a.click();
     }
 
-    // Quiet hours: it handles ranges that wrap around midnight like "23:00"→"08:00" correctly too.
-    // source: which settings object to look at (the test notification looks at the draft).
-    function inQuietHours(source){
-      const a = source || appSettings;
-      if (!a.quietHoursEnabled) return false;
-      const [fh,fm] = (a.quietFrom||'23:00').split(':').map(Number);
-      const [th,tm] = (a.quietTo||'08:00').split(':').map(Number);
-      const now = new Date(), cur = now.getHours()*60+now.getMinutes();
-      const f = fh*60+(fm||0), to = th*60+(tm||0);
-      return f <= to ? (cur>=f && cur<to) : (cur>=f || cur<to);
-    }
-    function notify(kind, title, body){
-      if (!appSettings.notifications) return;
-      if (kind==='farm'  && !appSettings.notifyFarm)  return;
-      if (kind==='boost' && !appSettings.notifyBoost) return;
-      if (kind==='error' && !appSettings.notifyError) return;
-      if (kind==='ach'   && !appSettings.notifyAch)   return;
-      // The price drop is tied to its own key; it does not go quiet when the error notification is turned off.
-      if (kind==='price' && !appSettings.notifyPriceDrop) return;
-      if (inQuietHours()) return;
-      // Sent through the main process; Windows toasts were silently dropped from the renderer.
-      window.imu.notify(t(title), t(body||'')).catch(()=>{});
-      if (typeof playNotifSound === 'function') playNotifSound();
-    }
-
     // ---- section navigation (the left 194px column) ----
     let currentSetSec = 'general';
     function showSetSection(pick){

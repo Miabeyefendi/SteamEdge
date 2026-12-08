@@ -336,5 +336,12 @@ module.exports = function init(ctx) {
     return r;
   });
 
-  return { accounts, applyActiveProxy, connectAccount, disconnectAll, markNeedsLogin, syncActive };
+  // The engine of the account a request names (a bulk operation keeps the account it started on), or of the account on screen.
+  // A named account that is not connected (or was removed) gives no engine: the request must not fall through to another account.
+  function engineFor(steamID) {
+    if (steamID) { const s = accounts.get(String(steamID)); return s && s.ready && s.engine ? s.engine : null; }
+    return ctx.engineReady && ctx.engine ? ctx.engine : null;
+  }
+
+  return { accounts, applyActiveProxy, connectAccount, disconnectAll, engineFor, markNeedsLogin, syncActive };
 };

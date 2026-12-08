@@ -789,38 +789,3 @@
       if (!hist) ensureHistory(it);
       if (!ord)  ensureOrders(it);
     }
-
-    // "Auto-list on the market" (Card Farming > Automation) - when a card drops in a game it lists that game's
-    // new sellable cards at the average price. It refreshes the inventory and finds the cards that were not in the PREVIOUS snapshot;
-    // so it does not touch the old cards you have.
-    let autoSellSeen = null;   // dedupKey -> count (last known inventory)
-    // The baseline is taken when card farming STARTS. It used to be taken at the first drop: at that moment the new card
-    // was already in the inventory so the first card that dropped was never sold.
-    async function autoSellFloor(){
-      if (!appSettings || !appSettings.farmAutoSell) return;
-      const res = await E.inventory().catch(()=>null);
-      if (res && res.ok) autoSellSeen = new Map(mergeDuplicates(res.items).map(i=>[i.dedupKey, i.count]));
-    }
-    async function autoSellDropped(gameName){
-      if (!appSettings || !appSettings.farmAutoSell) return;
-      const res = await E.inventory().catch(()=>null);
-      if (!res || !res.ok) return;
-      const merged = mergeDuplicates(res.items);
-      const prev = autoSellSeen;
-      autoSellSeen = new Map(merged.map(i=>[i.dedupKey, i.count]));
-      if (!prev) return;                       // if the baseline could not be taken at all: count this round only as the baseline
-      const fresh = merged.filter(i =>
-        i.type === 'card' && i.marketable && i.marketHashName &&
-        (!gameName || i.gameName === gameName) &&
-        (i.count > (prev.get(i.dedupKey) || 0)));
-      if (!fresh.length) return;
-      // fetch the prices, then sell from the median
-      if (onCommunity()) invMerged = merged;
-      await E.pricesFor(fresh.map(i=>i.marketHashName)).then(r=>{
-        if (r && r.ok) Object.entries(r.prices).forEach(([h,p]) => priceMap.set(h,p));
-      }).catch(()=>{});
-      const priced = fresh.filter(i=>medVal(i) != null);
-      if (!priced.length) return;
-      pushFeed('market', 'Otomatik satış', tf('# yeni kart ortalama fiyattan satışa sunuluyor.', priced.length), 'Çalışıyor');
-      await sellFlow(priced, 'median');
-    }

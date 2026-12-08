@@ -671,28 +671,6 @@
       window.imu.realistic.onTick(()=>{ renderOverviewActive(); renderOverviewStats(); });
     }
 
-    // Quick action toast - it should give feedback the moment it is clicked, not make you wait for the result.
-    function toast(text){
-      const box = document.getElementById('toastBox');
-      const el = document.createElement('div');
-      el.className = 'toast';
-      el.innerHTML = '<span class="tspin"></span><span class="tt">'+esc(text)+'</span>';
-      box.appendChild(el);
-      requestAnimationFrame(()=>el.classList.add('show'));
-      return {
-        done(text2){
-          el.innerHTML = '<span class="tick">✓</span><span class="tt">'+esc(text2)+'</span>';
-          el.classList.remove('err'); el.classList.add('ok');
-          setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),200); }, 2200);
-        },
-        fail(text2){
-          el.innerHTML = '<span class="terr">✕</span><span class="tt">'+esc(text2)+'</span>';
-          el.classList.add('err');
-          setTimeout(()=>{ el.classList.remove('show'); setTimeout(()=>el.remove(),200); }, 2800);
-        },
-      };
-    }
-
     async function refreshGamesQuick(){
       const t = toast('Oyun listesi yenileniyor…');
       cardsLoaded = false; hoursLoaded = false;
@@ -713,26 +691,6 @@
     document.getElementById('gNavHub').onclick = ()=> goTab('inventory');
     document.getElementById('gNavBoost').onclick = ()=> goTab('hours');
     document.getElementById('gNavAch').onclick = ()=> goTab('achievements');
-
-    // Connects to Card Farming's real engine, with the mode and duration selected there.
-    function startCard(){
-      if (!dropGames.length){ toast('Önce oyun listesini yenile.').fail('Düşürülecek kart bulunamadı.'); return; }
-      if (runIsOn('card')) return;
-      // playtimeMin too: fast mode decides which games are already past its threshold from it (cards.js sends it the same way)
-      const games = orderedForMode().map(g=>({appid:g.appid,name:g.name,remaining:g.remaining,playtimeMin:g.playtimeMin||0}));
-      runBegin('card');
-      E.startFarm(selectedMode, games, durationSec*1000);
-      if (typeof setCardPill === 'function') setCardPill(true, 'Çalışıyor');
-      notify('farm', 'Kart Düşürme Başladı', tf('# oyun sırada.', games.length));
-      pushFeed('card', 'Kart Düşürme', tf('# oyunla başladı.', games.length), 'Çalışıyor');
-    }
-    function stopCard(){
-      runEnd('card');
-      E.stopFarm();
-      if (typeof setCardPill === 'function') setCardPill(false, 'Durduruldu');
-      notify('farm', 'Kart Düşürme Durdu', '');
-      pushFeed('card', 'Kart Düşürme', 'Durduruldu.', 'Durdu');
-    }
 
     // The three buttons under the panel behave according to the task being shown at that moment. While a running
     // job is shown Start is meaningless (it is already running), Stop stops that job;

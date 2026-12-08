@@ -1,8 +1,9 @@
 // Card farming per account: the farm controller of an account, the badge page watcher that counts the drops, achievements while farming,
-// pausing for hour boosting and resuming, and what happens when all cards are collected. Moved out of accountjobs.js unchanged.
+// pausing for hour boosting and resuming, and what happens when all cards are collected. Also the Cards page: the drop list kept per account,
+// the games that can still be refunded, and starting and stopping the farm.
 
 module.exports = function init(ctx) {
-  const { FarmController, accountBoostRunning, accountBroadcast, accountEvent, accountName, accountRunning, accounts, addDailyCard, addStat, app, log, logger, sendRaw, slotOf, storeLists } = ctx;
+  const { FarmController, accountBoostRunning, accountBroadcast, accountEvent, accountName, accountRunning, accounts, addDailyCard, addStat, app, ipcMain, log, logger, sendRaw, slotOf } = ctx;
 
   // ---- Card farming (per account) ----
   // The badge page is watched in the MAIN PROCESS and per account. The interface used to poll only
@@ -279,5 +280,74 @@ module.exports = function init(ctx) {
     });
   }
 
-  return { delayFarm, resumeFarm, startCardFarm, startCardFarmFromPage, stopCardWatcher };
+  // The last fetched lists are kept in the account's own file. The purpose: at startup the Overview should not
+  // wait empty. The badge page and the library call take a few seconds; during
+  // that time "Total cards" and "Library" showed a dash. Now the last known values are
+  // drawn instantly and overwritten when the fresh data comes.
+  function storeLists(field, payloadData, steamID) {
+    const id = steamID || ctx.activeSteamID;
+    const v = ctx.accountData(id);
+    v.lists = { ...(v.lists || {}), [field]: payloadData, [field + 'Ts']: Date.now() };
+    ctx.writeAccountDataDelayed(id);
+  }
+  ipcMain.handle('engine:lastLists', () => {
+    const v = ctx.activeAccountData();
+    return { ok: true, ...(v.lists || {}) };
+  });
+
+  // Games of an account that can still be refunded: bought within REFUND_DAYS and played under REFUND_MAX_MIN. Cached for ten
+  // minutes per account. When Steam does not answer the answer is "none", so the farm is not held back by a failed lookup.
+  const REFUND_DAYS = 14, REFUND_MAX_MIN = 120, REFUND_CACHE_MS = 10 * 60000;
+  const refundCache = new Map();   // steamID -> { at, ids: Set }
+  async function refundableAppIds(steamID, playtimes) {
+    const s = accounts.get(steamID);
+    if (!s || !s.engine || !s.ready) return new Set();
+    let hit = refundCache.get(steamID);
+    if (!hit || Date.now() - hit.at > REFUND_CACHE_MS) {
+      try { hit = { at: Date.now(), ids: await s.engine.getRecentAppIds(REFUND_DAYS) }; }
+      catch (e) { log('warn', '[' + ctx.accountName(steamID) + '] recent purchases could not be read: ' + (e && e.message)); hit = { at: Date.now() - REFUND_CACHE_MS + 60000, ids: new Set() }; }
+      refundCache.set(steamID, hit);
+    }
+    return new Set([...hit.ids].filter((id) => (playtimes.get(id) || 0) < REFUND_MAX_MIN));
+  }
+  ipcMain.handle('engine:dropGames', async () => {
+    if (!ctx.engineReady || !ctx.engine) return { ok: false, error: 'Bağlı değil.' };
+    try {
+      const games = await ctx.engine.getDropGames();
+      // The badge page does not give the playtime; but fast mode needs it for the "2 hour" rule
+      // (Steam only starts dropping cards once a game passes 2 hours). We merge the time from the owned game
+      // list. If it cannot be obtained the games count as having no time (0 min).
+      let mins = new Map();
+      try {
+        const owned = await ctx.engine.getOwnedGames();
+        owned.forEach((o) => mins.set(o.appid, o.playtimeForever || 0));
+      } catch (e) { log('warn', 'could not get the playtime: ' + e.message); }
+      const output = games.map((g) => ({ ...g, playtimeMin: mins.get(g.appid) || 0 }));
+      storeLists('drop', output);
+      const refundIds = ctx.settingFor(ctx.activeSteamID, 'farmSkipRecent') ? [...await refundableAppIds(ctx.activeSteamID, mins)] : [];
+      return { ok: true, games: output, refundIds };
+    } catch (e) { return { ok: false, error: e.message }; }
+  });
+
+  // The Cards page: start and stop the card farm of the account on screen.
+  ipcMain.on('engine:startFarm', (_e, { mode, games, durationMs }) => {
+    if (!ctx.engineReady || !ctx.engine || !ctx.activeSteamID) return;
+    // The card threshold was REMOVED: every game with cards left joins the queue. The threshold silently skipped games
+    // with a single card left and led to the "why is it not dropping" question.
+    const s = slotOf(ctx.activeSteamID);
+    s.pendingFarm = null;
+    ctx.cancelSettingWaits(s, 'card');
+    // the badge page is read again before the queue is made (cardfarm.js startCardFarmFromPage)
+    startCardFarmFromPage(ctx.activeSteamID, mode, games || [], durationMs);
+  });
+  ipcMain.on('engine:stopFarm', () => {
+    const s = accounts.get(ctx.activeSteamID);
+    if (!s) return;
+    s.farmStartSeq = (s.farmStartSeq || 0) + 1;      // a start still reading the badge page does not start after this
+    s.pendingFarm = null;
+    ctx.cancelSettingWaits(s, 'card');
+    if (s.farm && s.farm.running) s.farm.stop('user');
+  });
+
+  return { delayFarm, refundableAppIds, resumeFarm, startCardFarm, startCardFarmFromPage, stopCardWatcher, storeLists };
 };
