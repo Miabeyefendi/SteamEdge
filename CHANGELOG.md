@@ -27,6 +27,16 @@ SteamEdge 5.0.0, the final version: the window fits any screen, landscape, uprig
 
 **From now on:** fixes to 5.0.0 are published on this same release; the notes below grow with each one.
 
+### Update 1
+
+- **Fixed: the Start and Stop buttons of the Active Task were cut in half** while a job ran at the first window size: the card shrank below its content. It now keeps its buttons whole and only the queue list inside it gives way; when the window is too short the column scrolls.
+- **Changed (inside):** the code is split by area again. The main process got its own parts for the profile, achievements, selling, signing in and the app itself, and the Hour Booster and Card Farming calls moved next to the jobs they start. The window scripts got their own parts for money and dates, page modules, keyboard, side menu, tooltips and notifications. Nothing changes in use.
+
+
+SHA-256 (`SteamEdge-Setup-v5.0.0.exe`): `f07b3f1c32bfb7d7102e94d7927167997065248d5651ec32d801151d302289ba`
+SHA-256 (`SteamEdge-v5.0.0-win-x64.zip`): `cf192b8518e1475b8c229285b2e1d5b84c14b0d4148ba72d152cdd002c47519c`
+SHA-256 (`SteamEdge-v5.0.0-win-x64.rar`): `c142f01f1da8c0fa96c2683b40d6bfbd027eae1a60a5365ce3e4909df3aecc2d`
+
 ## [4.4.3](https://github.com/Miabeyefendi/SteamEdge/releases/tag/4.4.3)
 
 The account card in Settings shows what Steam tells about the account: SteamID64 is named as such, and a new Profile details card lists member since, country, friends and more.
