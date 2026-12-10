@@ -56,6 +56,7 @@
 - **Inventario y mercado** - Historial real de ventas, libro de órdenes, precios medios en lote y venta, todo en la moneda de tu cartera.
 - **Claves de producto** - Pega una lista de claves y se canjean en segundo plano, una a una.
 - **Varias cuentas** - Varias cuentas conectadas a la vez, cada una farmeando en segundo plano, intercambiables sin perder el progreso.
+- **Cualquier pantalla** - Horizontal, vertical o del tamaño de un teléfono: elige una forma de ventana y las páginas se reordenan para caber.
 - **Sin cliente de Steam** - Habla el protocolo de red propio de Steam.
 - **Setup o portátil** - Instálalo con el Setup o extrae el archivo y ejecútalo. En ambos casos tus datos quedan junto al ejecutable, y **Actualizar ahora** trae la versión siguiente.
 
@@ -102,6 +103,8 @@ Dos formas, el mismo programa:
 **Portátil.** Descarga `SteamEdge-v<versión>-win-x64.rar` (o el `.zip`), extráelo donde quieras y ejecuta `SteamEdge.exe`. No se instala nada y no se escribe nada fuera de esa carpeta.
 
 Para actualizar, pulsa **Actualizar ahora** en la ventana de actualización: la app descarga la nueva versión de la publicación de GitHub de este proyecto, comprueba su SHA-256 y la instala (una copia instalada ejecuta el nuevo Setup, una portátil sustituye sus archivos en su sitio; los ajustes se conservan). Las copias anteriores a 3.0.0 no pueden actualizarse solas: extrae la nueva versión en una carpeta nueva y vacía y copia en ella la carpeta `settings/` de la anterior.
+
+Las correcciones de la 5.0.0 se publican en la misma versión sin número nuevo, así que **Actualizar ahora** no las ofrece: las [preguntas frecuentes](./FAQ_ES.md) explican cómo obtenerlas.
 
 El SHA-256 de cada archivo está en el [README en inglés](../../README.md#install) y en la nota de la versión. Compruébalo en PowerShell con `Get-FileHash .\<nombre del archivo>`.
 

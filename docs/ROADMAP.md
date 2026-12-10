@@ -26,6 +26,9 @@
 - [x] A Setup next to the portable copy, and Update Now that downloads, checks and installs a new version (3.0.0 to 4.3.2)
 - [x] Two themes, VantaBlack and VantaWhite, from the Vantagraph schemes (4.3.4)
 - [x] An event log, `logs/events.log`, that shows what was sent to Steam and what came back (4.3.3 and 4.3.5)
+- [x] The card list of accounts with a custom profile address is read again (4.4.0)
+- [x] Profile details of the account in Settings (4.4.3)
+- [x] A window for any screen: shapes from 16:9 to 9:16, a layout for narrow windows, a larger page on 4K (5.0.0)
 - [ ] A smaller download
 - [ ] Even less graphics card and video memory use
 - [ ] Even less memory (RAM)

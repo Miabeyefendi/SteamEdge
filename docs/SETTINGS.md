@@ -17,6 +17,9 @@ Settings live in `settings/settings.json` next to the executable, and per-accoun
 | `reconnectPolicy` | `unlimited` | Reconnect after a dropped connection: `unlimited`, `10`, `3` or `off` |
 | `sessionTimeout` | `never` | Close all sessions after this many idle minutes; running jobs do not count as idle |
 | `theme` | `auto` | Colour theme: `auto`, `dark` (VantaBlack), `white` (VantaWhite) |
+| `uiScale` | `100` | Interface scale in percent: `80`, `90`, `100`, `110`, `125`, `150` |
 | `language` | `en` | Interface language: `tr`, `en`, `de`, `es`, `zh`, `ru` |
+
+Two things on the Settings page are not keys in this file. **Window shape** (General) resizes the window the moment you pick a ratio, without Save; the size it leaves is kept in `settings/window.json`. **Profile details** (right column) only shows what Steam says about the account.
 
 The [configuration reference](./guides/TUTORIAL.md#️-configuration-reference) covers the keys worth knowing about; the rest are the other controls on the Settings page.

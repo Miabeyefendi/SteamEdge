@@ -17,6 +17,9 @@ Ayarlar exe'nin yanındaki `settings/settings.json` dosyasında, hesaba özel ve
 | `reconnectPolicy` | `unlimited` | Bağlantı koparsa yeniden bağlanma: `unlimited`, `10`, `3` ya da `off` |
 | `sessionTimeout` | `never` | Bu kadar dakika işlem yapılmazsa tüm oturumları kapatır; çalışan işler boşta sayılmaz |
 | `theme` | `auto` | Renk teması: `auto`, `dark` (VantaBlack), `white` (VantaWhite) |
+| `uiScale` | `100` | Yüzde olarak arayüz ölçeği: `80`, `90`, `100`, `110`, `125`, `150` |
 | `language` | `en` | Arayüz dili: `tr`, `en`, `de`, `es`, `zh`, `ru` |
+
+Ayarlar sayfasındaki iki şey bu dosyada anahtar değildir. **Pencere şekli** (Genel), oranı seçtiğin anda pencereyi boyutlandırır, Kaydet gerekmez; ortaya çıkan boyut `settings/window.json` içinde durur. **Profil ayrıntıları** (sağ sütun) yalnızca Steam'in hesap hakkında söylediklerini gösterir.
 
 [Yapılandırma başvurusu](./TUTORIAL_TR.md#️-yapılandırma-başvurusu) bilinmeye değer anahtarları kapsar; geri kalanı Ayarlar sayfasındaki diğer denetimlerdir.

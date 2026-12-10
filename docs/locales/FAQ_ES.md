@@ -36,3 +36,17 @@ Algunos logros los escribe el servidor del juego, no el cliente, y Steam no perm
 **Actualizar ahora** conserva `settings/`, `cache/` y `logs/` y sustituye el resto, así que no hace falta nada más. Si actualizaste a mano, asegúrate de haber extraído la nueva versión en una carpeta nueva y vacía, copiando solo `settings/`; extraer encima de la carpeta antigua mezcla archivos de dos versiones y la app lo avisa al arrancar. Mira primero la [sección de resolución de problemas](./TUTORIAL_ES.md#-resolución-de-problemas) de la guía, y luego los registros de la carpeta `logs/`. Si sigue roto, abre un informe de error y adjunta esos registros.
 
 </details>
+
+<details>
+<summary><b>¿Cómo obtengo una corrección publicada en la misma versión 5.0.0?</b></summary>
+
+Las correcciones de la 5.0.0 se publican en la misma versión 5.0.0, sin número nuevo, así que **Actualizar ahora** no las ofrece. Las notas de la versión las enumeran como Update 1, Update 2, etc. Para obtener una, descarga de nuevo los archivos desde la [página de versiones](https://github.com/Miabeyefendi/SteamEdge/releases/latest): ejecuta el Setup sobre la copia instalada, o extrae el archivo portátil en una carpeta nueva y vacía y copia `settings/` en ella.
+
+</details>
+
+<details>
+<summary><b>¿Puedo usarla en un monitor vertical o en una pantalla auxiliar pequeña?</b></summary>
+
+Sí. Elige una proporción en Ajustes > General > Forma de la ventana: 3:4 para un monitor vertical, 9:16 para una pantalla del tamaño de un teléfono. En una ventana estrecha las páginas se apilan y el texto conserva su tamaño real hasta los 640 píxeles de ancho; por debajo se escala toda la página.
+
+</details>

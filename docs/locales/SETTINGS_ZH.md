@@ -17,6 +17,9 @@
 | `reconnectPolicy` | `unlimited` | 断线后重新连线：`unlimited`（不限）、`10`、`3` 或 `off`（关闭） |
 | `sessionTimeout` | `never` | 闲置这么多分钟后关闭所有会话；运行中的任务不算闲置 |
 | `theme` | `auto` | 配色主题：`auto`、`dark`（VantaBlack）、`white`（VantaWhite） |
+| `uiScale` | `100` | 界面缩放百分比：`80`、`90`、`100`、`110`、`125`、`150` |
 | `language` | `en` | 界面语言：`tr`、`en`、`de`、`es`、`zh`、`ru` |
+
+设置页面上有两项不是此文件中的键。**窗口形状**（一般）在选择比例后立即调整窗口大小，无需保存；调整后的大小保存在 `settings/window.json`。**个人资料详情**（右栏）只显示 Steam 提供的账号信息。
 
 [配置参考](./TUTORIAL_ZH.md#️-配置参考)涵盖了值得了解的键；其余的对应设置页面上的其他控件。

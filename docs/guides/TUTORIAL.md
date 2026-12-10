@@ -93,6 +93,8 @@ The app checks the published version number a few seconds after startup, and aga
 
 Files written by an older version are converted the first time they are read, so copying `settings/` over is all it takes. The conversion goes one way: once 1.4.0 has opened a `settings/` folder, 1.3.x can no longer use it, so keep a copy if you may want to go back.
 
+Fixes to 5.0.0 are published on the same 5.0.0 release, without a new version number, so **Update Now** does not offer them. The release notes list them as Update 1, Update 2 and so on. To get one, download the files from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/latest) again: run the Setup over the installed copy, or extract the portable archive into an empty, new folder and copy `settings/` into it.
+
 ### Uninstalling
 
 Portable copy: delete the folder. That is the whole procedure. Installed copy: uninstall SteamEdge from Windows Settings > Apps; at the end it asks whether to delete your settings, accounts and saved sign-in too.
@@ -133,7 +135,7 @@ Paste product keys, one per line or as "game name, Tab, key", and press **Add to
 
 ### Settings
 
-Everything the app can be told to do, grouped: General, Card farming, Market, Inventory, Hour Booster, Achievements, Notifications, Privacy & security, Statistics, Advanced & data and About. The right column shows the account (level, connection status, Steam IDs to copy) and the configuration (last save, unsaved changes).
+Everything the app can be told to do, grouped: General, Card farming, Market, Inventory, Hour Booster, Achievements, Notifications, Privacy & security, Statistics, Advanced & data, Modules and About. The right column shows the account (level, connection status, Steam IDs to copy) and the configuration (last save, unsaved changes). Between them, **Profile details** lists what Steam says about the account: member since, country, real name, location, profile privacy, authorised computers, account type (limited or full), friends, groups and the hours played in the last two weeks. A row appears only when Steam answered it; click a row to copy it.
 
 Changes stay in the page until you press **Save**. Nothing is written before that, and leaving the page with unsaved changes asks first. After Save, a running card farm or hours booster that the changed settings affect pauses for about five seconds and continues from the same game with the new values; settings that do not touch a running job apply at once. **Reset** loads the defaults into the page and also waits for Save; it keeps the app language.
 
@@ -141,7 +143,9 @@ The theme (Automatic, VantaBlack, VantaWhite) is under General and applies to th
 
 The switches and the side menu work from the keyboard: Tab moves between them, Enter or Space presses one, and a screen reader announces them as switches and buttons, with the open page marked as the current one.
 
-The interface density is Automatic by default: it turns compact while the window is short (under about 720 pixels) and relaxes again when you make the window taller. The side menu closes by itself on a window narrower than 1000 pixels, and the window remembers its size, its place and whether it was maximized. Below 900 x 560 pixels (the sign-in screen 900 x 640) the layout does not squeeze any further: the whole page is scaled to fit, down to three quarters, so even a window of 675 x 420 shows every button.
+The interface density is Automatic by default: it turns compact while the window is short (under about 720 pixels) and relaxes again when you make the window taller. The side menu closes by itself on a window narrower than 1000 pixels, and the window remembers its size, its place and whether it was maximized. On a window narrower than 900 pixels the pages wrap and stack instead of shrinking, so text keeps its real size: at phone width the Overview puts Recent activity above the Active Task, Achievements puts the details above the list, and the top bar keeps only the avatar of the account. Below 640 x 560 pixels (the sign-in screen 900 x 640) the whole page is scaled to fit, so even the smallest window, 480 x 420, shows every button. A window bigger than 2560 x 1440 (a 4K screen at 100 % system scaling) shows the page larger with it, up to 150 percent.
+
+**Window shape** (under General) gives the window a width-to-height ratio at the biggest size that fits the screen comfortably: 16:9, 16:10 or 4:3 for a landscape screen, 1:1 for a square window, 3:4 for an upright screen and 9:16 for a phone-sized side screen. It is applied as soon as you pick it, without Save. When you resize the window by an edge it stays between 9:21 and 21:9; a maximized window takes the screen as it is.
 
 Under **Modules** you can switch pages off (cards, hours, inventory, Realistic Mode, achievements, keys, chat) and move the rest up or down. A page that is off leaves the menu, the overview and the top bar, cannot be opened, and asks Steam for nothing; scheduled jobs keep running in the background according to their settings. **Performance mode** is Automatic, Full or Light. Light turns off animations, transitions, blur and shadows; Automatic switches it on when the system asks for less motion or the computer is weak, and **Set up for this computer** picks a mode from the cores and memory it finds. The first time the app starts it asks which pages you want. A long inventory is drawn in the background, so the page stays usable while 3000 rows appear. Two more cards switch off small features (the activity box on the overview, the favorite stars, the My listings and Export CSV buttons, the selector of the other games' inventories) and top bar items (the search box, the notification button, the update button); the settings and account buttons always stay.
 
@@ -318,7 +322,7 @@ Settings live in `settings/settings.json`. Most keys below are controls on the S
 | `startInTray` | `true` | When Windows starts the app (`autoLaunch`) the window stays closed and the app runs in the tray; starting it yourself always opens the window |
 | `theme` | `auto` | Colour theme: `auto` (VantaBlack), `dark` (VantaBlack), `white` (VantaWhite) |
 | `density` | `auto` | Spacing and row height: `auto` (compact while the window is short), `comfortable`, `compact` |
-| `uiScale` | `100` | Interface scale in percent: `80`, `90`, `100`, `110`, `125`, `150`. A window too small for the layout at that scale shrinks it to what fits |
+| `uiScale` | `100` | Interface scale in percent: `80`, `90`, `100`, `110`, `125`, `150`. A window too small for the layout at that scale shrinks it to what fits. On a window bigger than 2560 x 1440 the page grows on top of this, up to 1.5 times |
 | `perfMode` | `auto` | Performance: `auto`, `full`, `light` (no animations, blur or shadows) |
 | `moduleCard`, `moduleInventory`, `moduleHours`, `moduleRealistic`, `moduleAchievements`, `moduleKeys`, `moduleChat` | `true` | Whether each page is in use. A page that is off leaves the menu and makes no Steam request |
 | `navOrder` | `overview,card,inventory,hours,realistic,achievements,keys` | The order of the side menu |

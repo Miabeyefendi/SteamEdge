@@ -13,7 +13,7 @@
 - **Schedule, proxy and token protection** - Card farming and Realistic Mode can run by themselves inside a time range, each account can use its own HTTP or SOCKS5 proxy (the sign-in has one too), and saved sign-in tokens can be encrypted with Windows DPAPI.
 - **Lists and filters** - A permanent blacklist for card farming, a filter that leaves out games still in their refund window, favorite games that sit at the top of the lists, and a CSV export of the inventory.
 - **Themes and languages** - Two themes, VantaBlack and VantaWhite, login screen included. Turkish, English, German, Spanish, Traditional Chinese and Russian. New installs start in English.
-- **Fits your screen** - The layout is fluid down to 900 x 560: lists wrap instead of running off the edge, the side menu closes by itself on a narrow window and the interface turns compact on a short one. The window comes back where you left it, on a screen that still exists. Windows smaller than 900 x 560 scale the whole page, down to 675 x 420, so buttons keep their shape.
+- **Fits any screen** - Landscape, upright or a phone-sized side screen: **Window shape** (Settings > General) gives the window 16:9, 16:10, 4:3, 1:1, 3:4 or 9:16 at the biggest size that fits. On a narrow window the pages stack instead of shrinking and the side menu closes by itself, on a short one the interface turns compact, and on a 4K screen the page grows, up to 150 percent. The window can be as small as 480 x 420 (below 640 x 560 the whole page is scaled, so buttons keep their shape) and comes back where you left it, on a screen that still exists.
 - **Modular** - Switch off the pages you do not use (cards, hours, inventory, Realistic Mode, achievements, keys, chat) and put the rest in your own order. A page that is off asks Steam for nothing. A light mode turns off animations and blur for weak computers, and an automatic setting picks it for you. Small features (the activity box, favorite stars, the My listings and CSV buttons) and top bar items (search, notifications, updates) can be switched off too.
 - **Picks up where it left off** - A card farm, hour boost or Realistic Mode run that was going when the app closed, the PC shut down or the app crashed starts again where it left off when the account connects again. The time the app was not running does not count, so a boost with three hours left has three hours left.
 - **Readable and keyboard friendly** - An interface scale from 80 to 150 percent (also Ctrl + / - / 0), two colour themes, support for Windows' own high contrast mode, text that reads at 4.5 : 1 or better and never smaller than 11 pixels, and switches and the side menu that work from the keyboard and with a screen reader.
@@ -38,5 +38,11 @@
 | VantaBlack | VantaWhite |
 |---|---|
 | <img src="../design/screenshots/themes/overview-dark.png" alt="VantaBlack"> | <img src="../design/screenshots/themes/overview-white.png" alt="VantaWhite"> |
+
+**Window shapes (Settings > General > Window shape)**
+
+| 3:4, upright screen | 9:16, phone-sized side screen |
+|:-:|:-:|
+| <img src="../design/screenshots/Upright.png" width="420" alt="3:4, upright screen"> | <img src="../design/screenshots/Narrow.png" width="320" alt="9:16, phone-sized side screen"> |
 
 </div>
