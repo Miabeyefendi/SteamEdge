@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["steam-core"]
+members = ["app", "steam-core"]
 exclude = ["vendor"]
 
 [workspace.package]
@@ -13,3 +13,9 @@ repository = "https://github.com/Miabeyefendi/SteamEdge"
 # steam-vent 0.5.0 with one change, marked "SteamEdge" in src/session.rs: the logon does not send an account name next to a token
 [patch.crates-io]
 steam-vent = { path = "vendor/steam-vent" }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

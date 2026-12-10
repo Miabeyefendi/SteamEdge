@@ -24,6 +24,8 @@ pub enum Error {
     Servers(#[from] steam_vent::ServerDiscoveryError),
     #[error("the login token cannot be read")]
     BadToken,
+    #[error("Steam's password key cannot be used")]
+    BadKey,
     #[error("the sign-in was not confirmed in time")]
     SignInTimeout,
 }

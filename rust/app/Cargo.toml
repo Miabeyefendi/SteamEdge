@@ -1,0 +1,31 @@
+[package]
+name = "steamedge"
+description = "SteamEdge, the Rust version"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+base64 = "0.22"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+reqwest = "0.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+steam-core = { path = "../steam-core" }
+tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2"
+tauri-winrt-notification = "0.8"
+tokio = { version = "1", features = ["time"] }
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Security_Cryptography",
+    "Win32_System_SystemInformation",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-registry = "0.6"
+
+[build-dependencies]
+tauri-build = "2.8"

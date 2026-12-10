@@ -1,6 +1,7 @@
 //! A live check of the Steam part. Nothing is saved and no achievement is written.
 //!
 //!   cargo run --example probe -- qr-start          asks Steam for a QR code and stops
+//!   cargo run --example probe -- bad-password      a name that does not exist: the refusal has to come from Steam
 //!   cargo run --example probe -- refused           logs on with a made-up token: the refusal has to come from Steam
 //!   cargo run --example probe -- live <app id>     signs in with a QR code, shows the game as being played for 20 seconds,
 //!                                                  reads its achievements and opens the badge page
@@ -10,6 +11,13 @@ use std::time::Duration;
 use steam_core::auth::{Auth, Progress};
 use steam_core::client::{Client, Persona};
 
+fn show(url: &str) {
+    match QrCode::new(url) {
+        Ok(code) => println!("{}\nScan it with the Steam app.", code.render::<unicode::Dense1x2>().quiet_zone(true).build()),
+        Err(e) => println!("QR: {e}"),
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -17,13 +25,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let auth = Auth::new(http.clone(), "SteamEdge");
     match args.first().map(String::as_str) {
         Some("qr-start") => {
-            let (tx, rx) = tokio::sync::oneshot::channel();
-            let mut tx = Some(tx);
-            tokio::select! {
-                result = auth.with_qr(|p| if let (Progress::Qr(url), Some(tx)) = (p, tx.take()) { let _ = tx.send(url); }) => { result?; }
-                url = rx => println!("QR address received: {}", url?.starts_with("https://s.team/q/")),
-            }
+            let started = auth.start_qr().await?;
+            println!("QR address received: {}", started.qr.is_some_and(|url| url.starts_with("https://s.team/q/")));
         }
+        Some("bad-password") => match auth.start_password("steamedge_probe_none", "not a password").await {
+            Ok(_) => println!("accepted, which must not happen"),
+            Err(e) => println!("refused: {e}"),
+        },
         Some("refused") => {
             // {"iss":"steam","sub":"76561197960287930","exp":4102444800}
             let made_up = "x.eyJpc3MiOiJzdGVhbSIsInN1YiI6Ijc2NTYxMTk3OTYwMjg3OTMwIiwiZXhwIjo0MTAyNDQ0ODAwfQ.x";
@@ -34,14 +42,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("live") => {
             let app_id: u32 = args.get(1).ok_or("app id missing")?.parse()?;
+            let started = auth.start_qr().await?;
+            show(started.qr.as_deref().unwrap_or_default());
             let signed_in = auth
-                .with_qr(|p| match p {
-                    Progress::Qr(url) => match QrCode::new(&url) {
-                        Ok(code) => {
-                            println!("{}\nScan it with the Steam app.", code.render::<unicode::Dense1x2>().quiet_zone(true).build())
-                        }
-                        Err(e) => println!("QR: {e}"),
-                    },
+                .wait(&started, |p| match p {
+                    Progress::Qr(url) => show(&url),
                     Progress::Scanned => println!("Scanned, confirm on the phone."),
                 })
                 .await?;
@@ -70,7 +75,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             tokio::time::sleep(Duration::from_secs(1)).await;
             println!("6. game closed");
         }
-        _ => println!("usage: probe qr-start | probe refused | probe live <app id>"),
+        _ => println!("usage: probe qr-start | probe bad-password | probe refused | probe live <app id>"),
     }
     Ok(())
 }

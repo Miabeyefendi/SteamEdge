@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "The pages may listen to the app's messages; everything else goes through the one ipc command",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen"]
+}
