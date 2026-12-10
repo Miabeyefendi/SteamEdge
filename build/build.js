@@ -57,6 +57,7 @@ const IGNORE = [
   /^\/graphify-out($|\/)/,
   /^\/design($|\/)/,
   /^\/tests($|\/)/,
+  /^\/rust($|\/)/,
   /^\/\.(gitignore|gitattributes|editorconfig)$/,
   /\.md$/i,
   /package-lock\.json$/,
