@@ -27,22 +27,22 @@
 
 | | |
 |:-:|:-:|
-| <img src="../../design/screenshots/CardFarming.png" alt="卡牌掉落"><br><sub>卡牌掉落</sub> | <img src="../../design/screenshots/HourBoostr.png" alt="时数提升"><br><sub>时数提升</sub> |
-| <img src="../../design/screenshots/Achievements.png" alt="成就"><br><sub>成就</sub> | <img src="../../design/screenshots/RealisticMode.png" alt="拟真模式"><br><sub>拟真模式</sub> |
-| <img src="../../design/screenshots/RealisticModeAdvanced.png" alt="拟真模式，高级"><br><sub>拟真模式，高级</sub> | <img src="../../design/screenshots/Market.png" alt="库存与市集"><br><sub>库存与市集</sub> |
-| <img src="../../design/screenshots/Market2.png" alt="市场，订单簿"><br><sub>市场，订单簿</sub> | <img src="../../design/screenshots/Chat.png" alt="Steam 聊天"><br><sub>Steam 聊天</sub> |
-| <img src="../../design/screenshots/SettingsGeneral.png" alt="设置"><br><sub>设置</sub> |  |
+| <img src="../../design/screenshots/zh/CardFarming.webp" alt="卡牌掉落"><br><sub>卡牌掉落</sub> | <img src="../../design/screenshots/zh/HourBoostr.webp" alt="时数提升"><br><sub>时数提升</sub> |
+| <img src="../../design/screenshots/zh/Achievements.webp" alt="成就"><br><sub>成就</sub> | <img src="../../design/screenshots/zh/RealisticMode.webp" alt="拟真模式"><br><sub>拟真模式</sub> |
+| <img src="../../design/screenshots/zh/RealisticModeAdvanced.webp" alt="拟真模式，高级"><br><sub>拟真模式，高级</sub> | <img src="../../design/screenshots/zh/Market.webp" alt="库存与市集"><br><sub>库存与市集</sub> |
+| <img src="../../design/screenshots/zh/Market2.webp" alt="市场，订单簿"><br><sub>市场，订单簿</sub> | <img src="../../design/screenshots/zh/Chat.webp" alt="Steam 聊天"><br><sub>Steam 聊天</sub> |
+| <img src="../../design/screenshots/zh/SettingsGeneral.webp" alt="设置"><br><sub>设置</sub> |  |
 
 **主题：VantaBlack, VantaWhite（设定 > 一般 > 主题）**
 
 | VantaBlack | VantaWhite |
 |---|---|
-| <img src="../../design/screenshots/themes/overview-dark.png" alt="VantaBlack"> | <img src="../../design/screenshots/themes/overview-white.png" alt="VantaWhite"> |
+| <img src="../../design/screenshots/zh/overview-dark.webp" alt="VantaBlack"> | <img src="../../design/screenshots/zh/overview-white.webp" alt="VantaWhite"> |
 
 **窗口形状（设置 > 一般 > 窗口形状）**
 
 | 3:4，竖屏 | 9:16，手机大小的副屏 |
 |:-:|:-:|
-| <img src="../../design/screenshots/Upright.png" width="420" alt="3:4，竖屏"> | <img src="../../design/screenshots/Narrow.png" width="320" alt="9:16，手机大小的副屏"> |
+| <img src="../../design/screenshots/zh/Upright.webp" width="420" alt="3:4，竖屏"> | <img src="../../design/screenshots/zh/Narrow.webp" width="320" alt="9:16，手机大小的副屏"> |
 
 </div>

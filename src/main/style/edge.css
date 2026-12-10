@@ -436,6 +436,7 @@ body.e-compact .inv-bulk{min-height:56px!important;padding-top:6px!important;pad
 @container inv (max-width: 700px){
   .inv-row{grid-template-columns:34px 14px 44px minmax(0,1fr) 70px 96px 96px!important}
   .inv-row > :nth-child(5){display:none}
+  #invHead > span{letter-spacing:.02em!important}
 }
 
 /* The page body NEVER scrolls horizontally - overflowing content scrolls in its own box. */
@@ -606,4 +607,12 @@ body.e-compact .pg-hd-noeb{padding-top:0}
   .ov-left .ov-feed{flex:none!important;height:380px}
   div:has(> #acDetail){flex-direction:column-reverse;align-items:stretch!important}
   #acDetail{width:auto!important;position:static!important;max-height:none!important}
+  /* Words are longer outside English ("Errungenschaften", "Warteschlange"): the tiles put the icon above the text, and the title rows and the
+     sale bar wrap instead of pushing their last button off the window */
+  .ov-tiles > div{flex-direction:column;align-items:flex-start!important;gap:10px!important;padding:14px 12px!important}
+  .ov-tiles > div > div:last-child{max-width:100%}
+  .ov-tiles span{letter-spacing:.04em!important;overflow-wrap:anywhere}
+  body.edge main section > div > [style*="padding:20px 26px 16px 44px"],.pg-hd-up{flex-wrap:wrap;row-gap:10px!important}
+  #bulkStrat{flex-wrap:wrap}
+  .ky-left{width:100%!important;border-right:0!important}
 }

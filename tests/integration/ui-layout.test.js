@@ -77,7 +77,7 @@ app.whenReady().then(async () => {
   })()`;
 
   // 700x900 and 480x800 are the narrow layout (a small touch screen, an upright side screen): the pages stack between 640 and 900 px
-  const SIZES = [[900, 560], [1093, 614], [1280, 680], [1366, 700], [1920, 1040], [675, 420], [720, 450], [1000, 540], [700, 900], [480, 800]];
+  const SIZES = process.env.SIZES ? JSON.parse(process.env.SIZES) : [[900, 560], [1093, 614], [1280, 680], [1366, 700], [1920, 1040], [675, 420], [720, 450], [1000, 540], [700, 900], [640, 900], [480, 800]];
   const TABS = ['overview', 'card', 'inventory', 'hours', 'realistic', 'achievements', 'keys', 'chat', 'settings'];
   for (const [W, H] of SIZES) {
     const zoom = windowFit.fitZoom(W, H, windowFit.DESIGN.dash);
@@ -101,6 +101,11 @@ app.whenReady().then(async () => {
       check(label + ' ' + tab + ': fits the window', problems.length === 0, problems.join(' | '));
       check(label + ' ' + tab + ': the top bar stays on one row', m.headerH > 0 && m.headerH <= 64, 'height ' + m.headerH);
       check(label + ' ' + tab + ': round buttons are round and no button is squeezed flat', m.deformed.length === 0, m.deformed.join(' | '));
+      if (tab === 'overview') {
+        // The two rows of tiles share their column lines: a long value must not widen its own column
+        const edges = JSON.parse(await js(`JSON.stringify(['gStatCards', 'gNavHub'].map((id) => { let e = document.getElementById(id); while (getComputedStyle(e.parentElement).display !== 'grid') e = e.parentElement; return [...e.parentElement.children].map((c) => Math.round(c.getBoundingClientRect().right)); }))`));
+        check(label + ' overview: the tiles of both rows line up', edges[0].every((x, i) => Math.abs(x - edges[1][i]) <= 1), JSON.stringify(edges));
+      }
       if (tab === 'card' || tab === 'hours' || tab === 'realistic') check(label + ' ' + tab + ': Start and Stop are in view', m.startStop === true);
       if (process.env.SHOTS) await shot('layout-' + W + 'x' + H + '-' + tab);
     }

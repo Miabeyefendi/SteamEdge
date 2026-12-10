@@ -1,5 +1,7 @@
 # Code of Conduct
 
+**English** · [Türkçe](#part-b---türkçe) · [Deutsch](./docs/locales/CODE_OF_CONDUCT_DE.md) · [Español](./docs/locales/CODE_OF_CONDUCT_ES.md) · [简体中文](./docs/locales/CODE_OF_CONDUCT_ZH.md) · [Русский](./docs/locales/CODE_OF_CONDUCT_RU.md)
+
 > This document is published in two parts. **Part A is the authoritative English
 > version.** Part B is a Turkish translation provided for convenience. If the two
 > ever diverge, the English version governs.

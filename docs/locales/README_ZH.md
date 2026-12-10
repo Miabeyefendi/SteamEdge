@@ -12,7 +12,7 @@
 [![状态](https://img.shields.io/badge/%E7%8A%B6%E6%80%81-%E7%BB%B4%E6%8A%A4%E4%B8%AD-22C55E?style=for-the-badge)](#)
 [![作者](https://img.shields.io/badge/%E4%BD%9C%E8%80%85-Miabeyefendi-0EA5E9?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Miabeyefendi)
 
-[English](../../README.md) · [Türkçe](./README_TR.md) · [Español](./README_ES.md) · **简体中文** · [Русский](./README_RU.md)
+[English](../../README.md) · [Türkçe](./README_TR.md) · [Deutsch](./README_DE.md) · [Español](./README_ES.md) · **简体中文** · [Русский](./README_RU.md)
 
 [安装](#-安装) · [功能](./FEATURES_ZH.md) · [使用](#-快速开始) · [教程](./TUTORIAL_ZH.md) · [更新记录](../../CHANGELOG.md)
 
@@ -26,7 +26,7 @@
   </picture>
 </a>
 
-<img src="../../design/screenshots/Overview.png" width="92%" alt="SteamEdge 在不使用 Steam 客户端的情况下收集卡牌、提升时数并管理成就">
+<img src="../../design/screenshots/zh/Overview.webp" width="92%" alt="SteamEdge 在不使用 Steam 客户端的情况下收集卡牌、提升时数并管理成就">
 
 </div>
 
@@ -70,11 +70,11 @@
 
 | | |
 |:-:|:-:|
-| <img src="../../design/screenshots/CardFarming.png" alt="卡牌掉落"><br><sub>卡牌掉落</sub> | <img src="../../design/screenshots/HourBoostr.png" alt="时数提升"><br><sub>时数提升</sub> |
-| <img src="../../design/screenshots/Achievements.png" alt="成就"><br><sub>成就</sub> | <img src="../../design/screenshots/RealisticMode.png" alt="拟真模式"><br><sub>拟真模式</sub> |
-| <img src="../../design/screenshots/RealisticModeAdvanced.png" alt="拟真模式，高级"><br><sub>拟真模式，高级</sub> | <img src="../../design/screenshots/Market.png" alt="库存与市集"><br><sub>库存与市集</sub> |
-| <img src="../../design/screenshots/Market2.png" alt="市场，订单簿"><br><sub>市场，订单簿</sub> | <img src="../../design/screenshots/Chat.png" alt="Steam 聊天"><br><sub>Steam 聊天</sub> |
-| <img src="../../design/screenshots/SettingsGeneral.png" alt="设置"><br><sub>设置</sub> |  |
+| <img src="../../design/screenshots/zh/CardFarming.webp" alt="卡牌掉落"><br><sub>卡牌掉落</sub> | <img src="../../design/screenshots/zh/HourBoostr.webp" alt="时数提升"><br><sub>时数提升</sub> |
+| <img src="../../design/screenshots/zh/Achievements.webp" alt="成就"><br><sub>成就</sub> | <img src="../../design/screenshots/zh/RealisticMode.webp" alt="拟真模式"><br><sub>拟真模式</sub> |
+| <img src="../../design/screenshots/zh/RealisticModeAdvanced.webp" alt="拟真模式，高级"><br><sub>拟真模式，高级</sub> | <img src="../../design/screenshots/zh/Market.webp" alt="库存与市集"><br><sub>库存与市集</sub> |
+| <img src="../../design/screenshots/zh/Market2.webp" alt="市场，订单簿"><br><sub>市场，订单簿</sub> | <img src="../../design/screenshots/zh/Chat.webp" alt="Steam 聊天"><br><sub>Steam 聊天</sub> |
+| <img src="../../design/screenshots/zh/SettingsGeneral.webp" alt="设置"><br><sub>设置</sub> |  |
 
 </div>
 
@@ -127,16 +127,16 @@
 - [**常见问题**](./FAQ_ZH.md) - 封号、价格、无法解锁的成就、更新
 - [**开发计画**](./ROADMAP_ZH.md) - 已完成与接下来的事项
 - [**更新日志**](../../CHANGELOG.md) - 各版本的变更
-- [**开发者**](../DEVELOPERS.md) - 代码结构、测试、习惯（英文）
-- [**参与贡献**](../../CONTRIBUTING.md) - 如何提交变更
-- [**安全通报**](../../SECURITY.md) - 如何私下通报漏洞
+- [**开发者**](./DEVELOPERS_ZH.md) - 代码结构、测试、习惯
+- [**参与贡献**](./CONTRIBUTING_ZH.md) - 如何提交变更
+- [**安全通报**](./SECURITY_ZH.md) - 如何私下通报漏洞
 
 ---
 
 ## 🤝 参与贡献
 
-欢迎贡献。请先阅读 [CONTRIBUTING.md](../../CONTRIBUTING.md) 与
-[CODE_OF_CONDUCT.md](../../CODE_OF_CONDUCT.md)。提交贡献即表示你同意以 AGPL-3.0
+欢迎贡献。请先阅读 [CONTRIBUTING.md](./CONTRIBUTING_ZH.md) 与
+[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT_ZH.md)。提交贡献即表示你同意以 AGPL-3.0
 授权你的作品。
 
 <div align="center">

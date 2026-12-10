@@ -41,4 +41,4 @@
 ## 🛡️ Seguridad
 
 ¿Has encontrado una vulnerabilidad? No abras una incidencia pública. Sigue el
-proceso privado descrito en [SECURITY.md](../../SECURITY.md).
+proceso privado descrito en [SECURITY.md](./SECURITY_ES.md).

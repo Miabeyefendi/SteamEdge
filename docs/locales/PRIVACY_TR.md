@@ -40,5 +40,5 @@
 
 ## 🛡️ Güvenlik
 
-Bir açık mı buldun? Herkese açık bir issue açma. [SECURITY.md](../../SECURITY.md)
+Bir açık mı buldun? Herkese açık bir issue açma. [SECURITY.md](../../SECURITY.md#part-b---türkçe)
 içindeki gizli bildirim yolunu izle.

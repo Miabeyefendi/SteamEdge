@@ -1,5 +1,7 @@
 # Contributing Guidelines
 
+**English** · [Türkçe](#part-b---türkçe) · [Deutsch](./docs/locales/CONTRIBUTING_DE.md) · [Español](./docs/locales/CONTRIBUTING_ES.md) · [简体中文](./docs/locales/CONTRIBUTING_ZH.md) · [Русский](./docs/locales/CONTRIBUTING_RU.md)
+
 > This document is published in two parts. **Part A is the authoritative English
 > version.** Part B is a Turkish translation provided for convenience. If the two
 > ever diverge, the English version governs.

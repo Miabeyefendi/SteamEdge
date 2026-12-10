@@ -27,22 +27,22 @@
 
 | | |
 |:-:|:-:|
-| <img src="../../design/screenshots/CardFarming.png" alt="Farmeo de cromos"><br><sub>Farmeo de cromos</sub> | <img src="../../design/screenshots/HourBoostr.png" alt="Subida de horas"><br><sub>Subida de horas</sub> |
-| <img src="../../design/screenshots/Achievements.png" alt="Logros"><br><sub>Logros</sub> | <img src="../../design/screenshots/RealisticMode.png" alt="Modo realista"><br><sub>Modo realista</sub> |
-| <img src="../../design/screenshots/RealisticModeAdvanced.png" alt="Modo realista, avanzado"><br><sub>Modo realista, avanzado</sub> | <img src="../../design/screenshots/Market.png" alt="Inventario y mercado"><br><sub>Inventario y mercado</sub> |
-| <img src="../../design/screenshots/Market2.png" alt="Mercado, libro de órdenes"><br><sub>Mercado, libro de órdenes</sub> | <img src="../../design/screenshots/Chat.png" alt="Chat de Steam"><br><sub>Chat de Steam</sub> |
-| <img src="../../design/screenshots/SettingsGeneral.png" alt="Ajustes"><br><sub>Ajustes</sub> |  |
+| <img src="../../design/screenshots/es/CardFarming.webp" alt="Farmeo de cromos"><br><sub>Farmeo de cromos</sub> | <img src="../../design/screenshots/es/HourBoostr.webp" alt="Subida de horas"><br><sub>Subida de horas</sub> |
+| <img src="../../design/screenshots/es/Achievements.webp" alt="Logros"><br><sub>Logros</sub> | <img src="../../design/screenshots/es/RealisticMode.webp" alt="Modo realista"><br><sub>Modo realista</sub> |
+| <img src="../../design/screenshots/es/RealisticModeAdvanced.webp" alt="Modo realista, avanzado"><br><sub>Modo realista, avanzado</sub> | <img src="../../design/screenshots/es/Market.webp" alt="Inventario y mercado"><br><sub>Inventario y mercado</sub> |
+| <img src="../../design/screenshots/es/Market2.webp" alt="Mercado, libro de órdenes"><br><sub>Mercado, libro de órdenes</sub> | <img src="../../design/screenshots/es/Chat.webp" alt="Chat de Steam"><br><sub>Chat de Steam</sub> |
+| <img src="../../design/screenshots/es/SettingsGeneral.webp" alt="Ajustes"><br><sub>Ajustes</sub> |  |
 
 **Temas: VantaBlack, VantaWhite (Ajustes > General > Tema)**
 
 | VantaBlack | VantaWhite |
 |---|---|
-| <img src="../../design/screenshots/themes/overview-dark.png" alt="VantaBlack"> | <img src="../../design/screenshots/themes/overview-white.png" alt="VantaWhite"> |
+| <img src="../../design/screenshots/es/overview-dark.webp" alt="VantaBlack"> | <img src="../../design/screenshots/es/overview-white.webp" alt="VantaWhite"> |
 
 **Formas de la ventana (Ajustes > General > Forma de la ventana)**
 
 | 3:4, pantalla vertical | 9:16, pantalla auxiliar del tamaño de un teléfono |
 |:-:|:-:|
-| <img src="../../design/screenshots/Upright.png" width="420" alt="3:4, pantalla vertical"> | <img src="../../design/screenshots/Narrow.png" width="320" alt="9:16, pantalla auxiliar del tamaño de un teléfono"> |
+| <img src="../../design/screenshots/es/Upright.webp" width="420" alt="3:4, pantalla vertical"> | <img src="../../design/screenshots/es/Narrow.webp" width="320" alt="9:16, pantalla auxiliar del tamaño de un teléfono"> |
 
 </div>
