@@ -24,6 +24,8 @@ pub type Record = Map<String, Value>;
 pub struct Data {
     known: Mutex<HashMap<String, Record>>,
     pending: Mutex<HashSet<String>>,
+    // from the copy to the file, so that an older copy never ends up over a newer one
+    saving: Mutex<()>,
 }
 
 fn listed(list: &str, key: &str) -> bool {
@@ -80,6 +82,7 @@ impl App {
     }
 
     pub fn save_data(&self, id: &str) {
+        let _one = self.data.saving.lock().unwrap();
         self.data.pending.lock().unwrap().remove(id);
         let Some(file) = file(id) else { return };
         let seal = self.settings.lock().unwrap().on("protectTokens");

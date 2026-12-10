@@ -13,6 +13,8 @@ use std::sync::Mutex;
 pub struct Storage {
     root: PathBuf,
     unreadable: Mutex<HashSet<PathBuf>>,
+    // one at a time: two writes of a file would share its .tmp
+    writing: Mutex<()>,
 }
 
 pub enum Read {
@@ -42,7 +44,7 @@ impl Storage {
     pub fn at(root: PathBuf) -> std::io::Result<Self> {
         fs::create_dir_all(root.join("settings").join("accounts"))?;
         fs::create_dir_all(root.join("cache"))?;
-        Ok(Storage { root, unreadable: Mutex::default() })
+        Ok(Storage { root, unreadable: Mutex::default(), writing: Mutex::default() })
     }
 
     pub fn cache(&self, name: &str) -> PathBuf {
@@ -85,6 +87,7 @@ impl Storage {
         if self.unreadable.lock().unwrap().contains(&file) {
             return Err(std::io::Error::other("the file could not be read and is kept as it is"));
         }
+        let _one = self.writing.lock().unwrap();
         let tmp = beside(&file, ".tmp");
         let mut out = fs::File::create(&tmp)?;
         out.write_all(&serde_json::to_vec_pretty(value)?)?;
@@ -98,6 +101,7 @@ impl Storage {
 
     /// Removes a file and the copies that could bring it back.
     pub fn remove(&self, name: &str) {
+        let _one = self.writing.lock().unwrap();
         let file = self.file(name);
         for end in ["", ".bak", ".tmp"] {
             let _ = fs::remove_file(beside(&file, end));
@@ -106,6 +110,7 @@ impl Storage {
 
     /// Removes the older copies of a file that holds a login token.
     pub fn forget_backups(&self, name: &str) {
+        let _one = self.writing.lock().unwrap();
         for end in [".bak", ".tmp"] {
             let _ = fs::remove_file(beside(&self.file(name), end));
         }
@@ -149,5 +154,17 @@ mod tests {
         assert!(matches!(s.read("a.json"), Read::Corrupt));
         assert!(s.write("a.json", &json!({})).is_err());
         assert_eq!(fs::read_to_string(s.file("a.json")).unwrap(), "{ broken");
+    }
+
+    #[test]
+    fn writes_at_the_same_time() {
+        let s = temporary("together");
+        std::thread::scope(|scope| {
+            for n in 0..8 {
+                let s = &s;
+                scope.spawn(move || (0..10).for_each(|_| s.write("a.json", &json!({ "n": n })).unwrap()));
+            }
+        });
+        assert!(matches!(s.read_loose("a.json"), Read::Found(_)));
     }
 }
