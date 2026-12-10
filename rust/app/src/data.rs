@@ -203,6 +203,11 @@ pub fn clean_app_ids(value: &Value) -> Value {
     value.as_array().into_iter().flatten().filter_map(number).filter(|n| seen.insert(*n)).collect()
 }
 
+/// The statistics of an account that has none yet.
+pub fn default_stats() -> Value {
+    SOURCE["stats"].clone()
+}
+
 pub fn stats(app: &App, id: &str) -> Value {
     let mut out = SOURCE["stats"].clone();
     out["steamID"] = id.into();

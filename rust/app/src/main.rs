@@ -5,6 +5,7 @@
 mod accounts;
 mod data;
 mod fit;
+mod jobs;
 mod log;
 mod login;
 mod session;
@@ -38,6 +39,7 @@ struct App {
     active: Mutex<String>,
     /// Counts the clicks on another account: only the last one counts
     switches: AtomicU64,
+    jobs: jobs::AllJobs,
 }
 
 impl App {
@@ -61,7 +63,10 @@ async fn ipc(app: AppHandle, state: State<'_, App>, channel: String, args: Vec<V
     let arg = args.first().unwrap_or(&Value::Null);
     let mut reply = match session::answer(&app, &channel, arg).await {
         Some(reply) => reply,
-        None => answer(&app, &state, &channel, arg, args.get(1))?,
+        None => match jobs::answer(&app, &channel, arg).await {
+            Some(reply) => reply,
+            None => answer(&app, &state, &channel, arg, args.get(1))?,
+        },
     };
     for key in ["error", "failure"] {
         if let Some(text) = reply.get(key).and_then(Value::as_str) {
@@ -89,7 +94,10 @@ fn answer(app: &AppHandle, state: &App, channel: &str, arg: &Value, account: Opt
                 json!({ "ok": result.is_ok(), "changedOne": [], "appliedOne": [], "settings": settings_for_page(state), "pauseMs": 5000 });
             reply["saveTime"] = state.settings.lock().unwrap().info()["saveTime"].clone();
             match result {
-                Ok(changed) => reply["changedOne"] = changed.into(),
+                Ok((changed, applied)) => {
+                    reply["changedOne"] = changed.into();
+                    reply["appliedOne"] = applied.into();
+                }
                 Err(e) => reply["error"] = e.into(),
             }
             reply
@@ -203,7 +211,7 @@ fn settings_for_page(state: &App) -> Value {
 }
 
 /// Writes what really changed: the account's own values into its file, the rest into the settings. `from` is the account the page showed.
-fn change_settings(app: &AppHandle, state: &App, patch: &Value, from: Option<&Value>) -> Result<Vec<String>, String> {
+fn change_settings(app: &AppHandle, state: &App, patch: &Value, from: Option<&Value>) -> Result<(Vec<String>, Vec<Value>), String> {
     const NOT_WRITTEN: &str = "Ayar dosyası yazılamadı. Açılışta okunamadığı için korunuyor olabilir.";
     let mut patch = patch.as_object().cloned().unwrap_or_default();
     if patch.get("protectTokens") == Some(&true.into()) && !accounts::sealing_works() {
@@ -231,6 +239,7 @@ fn change_settings(app: &AppHandle, state: &App, patch: &Value, from: Option<&Va
         }
     }
     let mut changed = change_account(state, &id, mine);
+    let mut applied = jobs::settings_changed(app, &changed, Some(&id));
 
     let (keys, language, seal, level) = {
         let mut s = state.settings.lock().unwrap();
@@ -253,6 +262,7 @@ fn change_settings(app: &AppHandle, state: &App, patch: &Value, from: Option<&Va
             "autoLaunch" | "startInTray" => system::apply_login_item(state),
             "logLevel" => state.log.set_level(&level),
             "reconnectPolicy" => state.reconnect_limit_changed(),
+            "preventSleep" => jobs::keep_awake(app),
             // shortened: what is too old now goes at once
             "dataRetentionDays" if state.prune(&id) > 0 => state.save_data(&id),
             _ => {}
@@ -261,8 +271,9 @@ fn change_settings(app: &AppHandle, state: &App, patch: &Value, from: Option<&Va
     if !keys.is_empty() {
         state.log.event("-", "settings.general", &format!("keys={}", keys.join(",")));
     }
+    applied.extend(jobs::settings_changed(app, &keys, None));
     changed.extend(keys);
-    Ok(changed)
+    Ok((changed, applied))
 }
 
 fn change_account(state: &App, id: &str, values: Vec<(String, Value, bool)>) -> Vec<String> {
@@ -324,6 +335,7 @@ fn main() {
         slots: session::Slots::default(),
         active: Mutex::default(),
         switches: AtomicU64::default(),
+        jobs: jobs::AllJobs::default(),
     };
     tauri::Builder::default()
         // a second start brings the window of the first one up
@@ -336,6 +348,7 @@ fn main() {
             window::create(app.handle())?;
             arm_idle(app.handle());
             session::connect_early(app.handle());
+            jobs::run(app.handle());
             let handle = app.handle().clone();
             std::panic::set_hook(Box::new(move |what| handle.state::<App>().log.crash(&what.to_string())));
             Ok(())

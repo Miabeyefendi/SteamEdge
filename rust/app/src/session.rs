@@ -3,7 +3,7 @@
 
 use crate::accounts::{self, Account};
 use crate::log::Level;
-use crate::{App, data, emit, now_ms, window};
+use crate::{App, data, emit, jobs, now_ms, window};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
@@ -88,6 +88,16 @@ impl App {
             .or_else(|| accounts::active(&self.storage).filter(|a| a.steam_id == id))
     }
 
+    /// The engine of an account, connected or not: a job keeps telling it its games.
+    pub fn session_engine(&self, id: &str) -> Option<Arc<Engine>> {
+        self.slots.lock().unwrap().get(id).and_then(|s| s.engine.clone())
+    }
+
+    /// The name of an account for the log.
+    pub fn account_label(&self, id: &str) -> String {
+        self.account_name(id)
+    }
+
     fn account_name(&self, id: &str) -> String {
         self.account(id).map_or_else(|| id.to_owned(), |a| a.account_name)
     }
@@ -134,6 +144,7 @@ impl App {
             Deadline => self.t("Steam sunucusuna giriş zaman aşımına uğradı"),
             ParentalPin => self.t("Aile Görünümü PIN'i reddedildi"),
             BadProxy => self.t(BAD_PROXY),
+            Said(text) => self.t(text),
             Steam(84) => place(self.t("İstek sınırı aşıldı. Bir dakika bekleyip tekrar dene.")),
             Request(_) | Servers(_) | Io(_) | Network(_) if e.eresult().is_none() => place(network()),
             Connection(_) if e.eresult().is_none() => place(network()),
@@ -234,7 +245,7 @@ fn needs_login(app: &AppHandle, id: &str, eresult: Option<i32>) {
 }
 
 /// Something the user should hear about. The page shows it; for an account in the background it also goes into that account's own feed.
-fn account_event(app: &AppHandle, id: &str, mut event: Value) {
+pub fn account_event(app: &AppHandle, id: &str, mut event: Value) {
     const FEED: &str = "activityFeed";
     let state = app.state::<App>();
     let active = state.active() == id;
@@ -269,6 +280,7 @@ fn told(app: &AppHandle, id: &str, number: u64, event: Event) {
             state.log.connection(id, if blocked { "blocked" } else { "unblocked" }, &fields, None);
             let active = state.active() == id;
             emit(app, "engine:playing", json!({ "steamID": id, "blocked": blocked, "appid": app_id, "activeIds": active }));
+            jobs::playing_elsewhere(app, id, blocked);
         }
         Event::Status(status) => status_changed(app, &state, id, &status),
     }
@@ -332,6 +344,9 @@ fn status_changed(app: &AppHandle, state: &App, id: &str, status: &Status) {
     out["activeIds"] = (state.active() == id).into();
     out["limitValue"] = state.reconnect_limit().into();
     emit(app, "engine:status", out);
+    if let Status::Connected { .. } = status {
+        jobs::connection_changed(app, id);
+    }
 
     if let Status::Abandoned { permanent, attempts, cause, eresult } = status {
         if token_dead(*eresult) {
@@ -369,13 +384,17 @@ pub fn computer_woke(app: &AppHandle) {
 
 pub fn disconnect_all(app: &AppHandle) {
     let state = app.state::<App>();
+    let ids: Vec<String> = state.slots.lock().unwrap().keys().cloned().collect();
+    ids.iter().for_each(|id| jobs::stop_all(app, id));
     let ended: Vec<Slot> = state.slots.lock().unwrap().drain().map(|(_, slot)| slot).collect();
     ended.iter().filter_map(|s| s.engine.as_ref()).for_each(|e| e.log_off());
     state.save_pending();
     state.set_active("");
 }
 
-fn end(state: &App, id: &str) -> bool {
+fn end(app: &AppHandle, id: &str) -> bool {
+    let state = app.state::<App>();
+    jobs::stop_all(app, id);
     let slot = state.slots.lock().unwrap().remove(id);
     let found = slot.is_some();
     if let Some(engine) = slot.and_then(|s| s.engine) {
@@ -408,18 +427,22 @@ pub async fn signed_in_again(app: &AppHandle, id: &str) {
 
 fn list(state: &App) -> Value {
     let active = state.active();
+    let ids: Vec<String> = accounts::list(&state.storage).into_iter().map(|a| a.steam_id).collect();
+    let running: HashMap<String, (bool, Value, Value, Value)> =
+        ids.iter().map(|id| (id.clone(), state.with_jobs(id, |j| (j.running(), j.kinds().into(), j.detail(), j.finished())))).collect();
     let slots = state.slots.lock().unwrap();
     let row = |a: &Account| {
         let slot = slots.get(&a.steam_id);
+        let (on, kinds, detail, finished) = running.get(&a.steam_id).cloned().unwrap_or((false, json!([]), json!([]), Value::Null));
         json!({
             "steamID": a.steam_id,
             "accountName": a.account_name,
             "active": active == a.steam_id,
             "connected": slot.is_some_and(Slot::ready),
-            "running": false,
-            "jobs": [],
-            "detail": [],
-            "finished": null,
+            "running": on,
+            "jobs": kinds,
+            "detail": detail,
+            "finished": finished,
             "needsLogin": a.needs_login || a.token().is_none(),
         })
     };
@@ -440,6 +463,7 @@ async fn switch(app: &AppHandle, id: &str) -> Value {
     }
     show_account(&state, &entry);
     emit(app, "stats:changed", data::stats(&state, id));
+    jobs::send_status(app, id);
     json!({ "ok": true, "persona": result["persona"], "steamID": id, "softSwitch": true })
 }
 
@@ -455,7 +479,7 @@ async fn remove(app: &AppHandle, id: &str) -> Value {
     let was_active = state.active() == id;
     let seal = state.settings.lock().unwrap().on("protectTokens");
     let Ok(Some(left)) = accounts::remove(&state.storage, id, seal) else { return refused(NO_ACCOUNT) };
-    end(&state, id);
+    end(app, id);
     // otherwise the old lists would be back when the account is added again
     state.forget_data(id);
     if !was_active {
@@ -572,7 +596,7 @@ pub async fn answer(app: &AppHandle, channel: &str, arg: &Value) -> Option<Value
         "accounts:list" => list(&state),
         "accounts:switch" => switch(app, id).await,
         "accounts:connectAll" => connect_all(app).await,
-        "accounts:disconnect" if end(&state, id) => json!({ "ok": true }),
+        "accounts:disconnect" if end(app, id) => json!({ "ok": true }),
         "accounts:disconnect" => refused("Hesap bağlı değil."),
         "accounts:remove" => remove(app, id).await,
         "accounts:relogin" => {
@@ -589,7 +613,6 @@ pub async fn answer(app: &AppHandle, channel: &str, arg: &Value) -> Option<Value
         "engine:reconnect" => reconnect(&state),
         "engine:connectionStatus" => connection_status(&state),
         "engine:profile" | "engine:vanity" | "engine:accountDetails" => profile(&state, &channel[7..]).await,
-        "jobs:status" => json!({ "ok": true, "steamID": Some(state.active()).filter(|a| !a.is_empty()) }),
         _ => return None,
     })
 }

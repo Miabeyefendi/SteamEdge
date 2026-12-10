@@ -4,6 +4,7 @@
 //! reconnect can never cross each other.
 
 use crate::client::{Client, Happened, MAX_GAMES, Persona, Profile};
+use crate::library::{self, Badges, Owned};
 use crate::network::Network;
 use crate::web::{Web, currency_name, xml_text};
 use crate::{Error, Result};
@@ -129,6 +130,9 @@ struct State {
     limited: Option<bool>,
     friends: Option<HashMap<u64, u32>>,
     profile_xml: Option<String>,
+    licenses: Vec<(u32, u32, u64)>,
+    // a job sent its games: they go to Steam even when the list is the same (fast mode drops cards on it)
+    resend: bool,
     noted: HashMap<&'static str, String>,
 }
 
@@ -259,6 +263,7 @@ impl Engine {
             }
             let mut seen = HashSet::new();
             s.playing = s.owners.values().flatten().copied().filter(|id| seen.insert(*id)).take(MAX_GAMES).collect();
+            s.resend = true;
         });
     }
 
@@ -348,6 +353,44 @@ impl Engine {
     async fn unlock(&self, web: &Web, pin: &str) {
         let result = web.unlock_parental(pin).await;
         self.note("parental", if result.is_ok() { "unlocked" } else { "rejected" }.to_owned());
+    }
+
+    /// The games that still drop cards. A page that came as a visitor's makes a new web session for the next read.
+    pub async fn badges(&self) -> Result<Badges> {
+        let web = self.web().await?;
+        let read = library::badges(&web, self.steam_id).await;
+        if matches!(read, Err(Error::Said(_))) {
+            let mut s = self.state();
+            if s.web.as_ref().is_some_and(|(kept, _)| Arc::ptr_eq(kept, &web)) {
+                s.web = None;
+            }
+        }
+        let read = read?;
+        let sign = format!(
+            "games={} finished={} pages={}{}",
+            read.games.len(),
+            read.finished.len(),
+            read.pages,
+            if read.complete { "" } else { " incomplete" }
+        );
+        self.note("badges.read", sign);
+        Ok(read)
+    }
+
+    pub async fn owned_games(&self) -> Result<Vec<Owned>> {
+        library::owned(&*self.web().await?, self.steam_id).await
+    }
+
+    /// The apps of the packages got in the last `days` days: such a game can still be refunded.
+    pub async fn recent_app_ids(&self, days: u32) -> Result<HashSet<u32>> {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        let since = now.saturating_sub(u64::from(days) * 86_400);
+        let packages: Vec<(u32, u64)> =
+            self.state().licenses.iter().filter(|(_, at, _)| u64::from(*at) >= since).map(|(id, _, token)| (*id, *token)).collect();
+        if packages.is_empty() {
+            return Ok(HashSet::new());
+        }
+        Ok(self.client()?.package_apps(&packages).await?.into_iter().collect())
     }
 
     pub async fn profile(&self) -> Result<Profile> {
@@ -537,6 +580,10 @@ impl Engine {
                         known.extend(list);
                         continue;
                     }
+                    Happened::Licenses(list) => {
+                        self.state().licenses = list;
+                        continue;
+                    }
                     Happened::Own { state, game } => {
                         self.note("steam.own", format!("state={state} game={game}"));
                         continue;
@@ -563,10 +610,11 @@ impl Engine {
     }
 
     async fn send(&self, client: Option<&Client>, sent: &mut Option<Vec<u32>>) -> Result<()> {
-        let (games, blocked, persona, hide, owners) = {
-            let s = self.state();
+        let (games, blocked, persona, hide, owners, resend) = {
+            let mut s = self.state();
             let owners: Vec<_> = s.owners.keys().copied().collect();
-            (s.playing.clone(), s.blocked, s.options.persona, s.options.hide_game, owners)
+            let resend = std::mem::take(&mut s.resend);
+            (s.playing.clone(), s.blocked, s.options.persona, s.options.hide_game, owners, resend)
         };
         let shown = if hide && !games.is_empty() { Persona::Invisible } else { persona };
         let ids: Vec<String> = games.iter().take(12).map(u32::to_string).collect();
@@ -575,7 +623,7 @@ impl Engine {
         self.note("persona.send", format!("{shown:?} choice={persona:?} hideGame={hide} playing={}", games.len()));
         let Some(client) = client else { return Ok(()) };
         // an account that plays nothing is not told so every minute
-        let needed = sent.as_ref().map_or(!games.is_empty(), |s| *s != games);
+        let needed = resend || sent.as_ref().map_or(!games.is_empty(), |s| *s != games);
         if !blocked && needed {
             client.play(&games).await?;
             *sent = Some(games);

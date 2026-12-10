@@ -3,7 +3,9 @@
 pub mod auth;
 pub mod client;
 pub mod engine;
+pub mod farm;
 pub mod keyvalues;
+pub mod library;
 pub mod network;
 pub mod stats;
 pub mod web;
@@ -46,6 +48,9 @@ pub enum Error {
     /// What was being asked for, as a text of the interface
     #[error("{0}: {1}")]
     At(&'static str, Box<Error>),
+    /// A text of the interface, translated by the app
+    #[error("{0}")]
+    Said(&'static str),
     #[error("the sign-in was not confirmed in time")]
     SignInTimeout,
 }

@@ -13,10 +13,14 @@ use steam_vent::{Connection, ConnectionTrait, NetMessage, ReadonlyConnection};
 use steam_vent_proto::enums_clientserver::EMsg;
 use steam_vent_proto::steammessages_auth_steamclient::CAuthentication_AccessToken_GenerateForApp_Request;
 use steam_vent_proto::steammessages_clientserver::{
-    CMsgClientGamesPlayed, CMsgClientIsLimitedAccount, CMsgClientWalletInfoUpdate, cmsg_client_games_played::GamePlayed,
+    CMsgClientGamesPlayed, CMsgClientIsLimitedAccount, CMsgClientLicenseList, CMsgClientWalletInfoUpdate,
+    cmsg_client_games_played::GamePlayed,
 };
 use steam_vent_proto::steammessages_clientserver_2::{
     CMsgClientFSGetFriendsSteamLevels, CMsgClientFSGetFriendsSteamLevelsResponse, CMsgClientPlayingSessionState,
+};
+use steam_vent_proto::steammessages_clientserver_appinfo::{
+    CMsgClientPICSProductInfoRequest, CMsgClientPICSProductInfoResponse, cmsg_client_picsproduct_info_request::PackageInfo,
 };
 use steam_vent_proto::steammessages_clientserver_friends::{
     CMsgClientChangeStatus, CMsgClientFriendsList, CMsgClientPersonaState, CMsgClientRequestFriendData,
@@ -51,6 +55,8 @@ pub enum Happened {
         state: u32,
         game: u64,
     },
+    /// The packages of the account: number, when it was got (Unix seconds), its access token
+    Licenses(Vec<(u32, u32, u64)>),
 }
 
 /// The name, picture and level of an account.
@@ -97,6 +103,9 @@ impl Client {
             told(&waiting, move |m: CMsgClientPersonaState| {
                 let own = m.friends.iter().find(|f| f.friendid() == steam_id && f.persona_state.is_some())?;
                 Some(Happened::Own { state: own.persona_state(), game: own.gameid() })
+            }),
+            told(&waiting, |m: CMsgClientLicenseList| {
+                Some(Happened::Licenses(m.licenses.iter().map(|l| (l.package_id(), l.time_created(), l.access_token())).collect()))
             }),
         ];
         let info = waiting.one::<CMsgClientAccountInfo>();
@@ -203,6 +212,27 @@ impl Client {
         request.set_steam_id_for_user(self.steam_id);
         let answer: CMsgClientGetUserStatsResponse = self.connection.job(request).await?;
         Ok(GameStats::from_response(app_id, &answer))
+    }
+
+    /// The apps of these packages (number, access token).
+    pub async fn package_apps(&self, packages: &[(u32, u64)]) -> Result<Vec<u32>> {
+        let mut request = CMsgClientPICSProductInfoRequest::new();
+        request.packages = packages
+            .iter()
+            .map(|(id, token)| {
+                let mut p = PackageInfo::new();
+                p.set_packageid(*id);
+                p.set_access_token(*token);
+                p
+            })
+            .collect();
+        request.set_meta_data_only(false);
+        let mut answers = Box::pin(self.connection.job_multi::<_, CMsgClientPICSProductInfoResponse>(request));
+        let mut apps = Vec::new();
+        while let Some(answer) = answers.next().await {
+            apps.extend(answer?.packages.iter().flat_map(|p| crate::library::package_apps(p.buffer())));
+        }
+        Ok(apps)
     }
 
     /// Writes statistics and keeps `stats` in step with what Steam now holds.
