@@ -294,8 +294,9 @@
             + acBadge(busy?'İşleniyor':(a.achieved?'Açık':'Kilitli'), a.achieved?AC.ok:AC.warn, a.achieved?AC.ok:AC.warn)
           + '</div>'
           + '<p style="margin:0;font-size:12px;line-height:1.5;color:#8B8F9E">'+esc(a.desc||'Açıklama yok.')+'</p>'
-          + '<div style="display:flex;align-items:center;gap:8px;margin-top:2px">'
-            + acBadge(rarityLabel(a), rarityColor(a), rarityColor(a), ';opacity:'+rareOn)
+          // An unseen label still took its width and pushed the date out of the card in languages with long words
+          + '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:2px">'
+            + (rareOn ? acBadge(rarityLabel(a), rarityColor(a), rarityColor(a)) : '')
             + '<span style="font-family:Geist Mono,monospace;font-size:12px;font-weight:700;color:#24AEB3">'+pctText+'</span>'
             + '<span style="font-family:Geist Mono,monospace;font-size:12px;color:'+(a.achieved?AC.muted:AC.off)+';margin-left:auto">'+acDate(a)+'</span>'
           + '</div>'

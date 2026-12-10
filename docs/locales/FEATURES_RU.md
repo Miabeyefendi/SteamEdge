@@ -27,22 +27,22 @@
 
 | | |
 |:-:|:-:|
-| <img src="../../design/screenshots/CardFarming.png" alt="Фарм карточек"><br><sub>Фарм карточек</sub> | <img src="../../design/screenshots/HourBoostr.png" alt="Накрутка часов"><br><sub>Накрутка часов</sub> |
-| <img src="../../design/screenshots/Achievements.png" alt="Достижения"><br><sub>Достижения</sub> | <img src="../../design/screenshots/RealisticMode.png" alt="Реалистичный режим"><br><sub>Реалистичный режим</sub> |
-| <img src="../../design/screenshots/RealisticModeAdvanced.png" alt="Реалистичный режим, расширенный"><br><sub>Реалистичный режим, расширенный</sub> | <img src="../../design/screenshots/Market.png" alt="Инвентарь и торговая площадка"><br><sub>Инвентарь и торговая площадка</sub> |
-| <img src="../../design/screenshots/Market2.png" alt="Площадка, стакан заявок"><br><sub>Площадка, стакан заявок</sub> | <img src="../../design/screenshots/Chat.png" alt="Чат Steam"><br><sub>Чат Steam</sub> |
-| <img src="../../design/screenshots/SettingsGeneral.png" alt="Настройки"><br><sub>Настройки</sub> |  |
+| <img src="../../design/screenshots/ru/CardFarming.webp" alt="Фарм карточек"><br><sub>Фарм карточек</sub> | <img src="../../design/screenshots/ru/HourBoostr.webp" alt="Накрутка часов"><br><sub>Накрутка часов</sub> |
+| <img src="../../design/screenshots/ru/Achievements.webp" alt="Достижения"><br><sub>Достижения</sub> | <img src="../../design/screenshots/ru/RealisticMode.webp" alt="Реалистичный режим"><br><sub>Реалистичный режим</sub> |
+| <img src="../../design/screenshots/ru/RealisticModeAdvanced.webp" alt="Реалистичный режим, расширенный"><br><sub>Реалистичный режим, расширенный</sub> | <img src="../../design/screenshots/ru/Market.webp" alt="Инвентарь и торговая площадка"><br><sub>Инвентарь и торговая площадка</sub> |
+| <img src="../../design/screenshots/ru/Market2.webp" alt="Площадка, стакан заявок"><br><sub>Площадка, стакан заявок</sub> | <img src="../../design/screenshots/ru/Chat.webp" alt="Чат Steam"><br><sub>Чат Steam</sub> |
+| <img src="../../design/screenshots/ru/SettingsGeneral.webp" alt="Настройки"><br><sub>Настройки</sub> |  |
 
 **Темы: VantaBlack, VantaWhite (Настройки > Общие > Тема)**
 
 | VantaBlack | VantaWhite |
 |---|---|
-| <img src="../../design/screenshots/themes/overview-dark.png" alt="VantaBlack"> | <img src="../../design/screenshots/themes/overview-white.png" alt="VantaWhite"> |
+| <img src="../../design/screenshots/ru/overview-dark.webp" alt="VantaBlack"> | <img src="../../design/screenshots/ru/overview-white.webp" alt="VantaWhite"> |
 
 **Формы окна (Настройки > Общие > Форма окна)**
 
 | 3:4, вертикальный экран | 9:16, дополнительный экран размером с телефон |
 |:-:|:-:|
-| <img src="../../design/screenshots/Upright.png" width="420" alt="3:4, вертикальный экран"> | <img src="../../design/screenshots/Narrow.png" width="320" alt="9:16, дополнительный экран размером с телефон"> |
+| <img src="../../design/screenshots/ru/Upright.webp" width="420" alt="3:4, вертикальный экран"> | <img src="../../design/screenshots/ru/Narrow.webp" width="320" alt="9:16, дополнительный экран размером с телефон"> |
 
 </div>

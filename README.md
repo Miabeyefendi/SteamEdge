@@ -12,7 +12,7 @@
 [![Status](https://img.shields.io/badge/status-active-22C55E?style=for-the-badge)](#)
 [![Author](https://img.shields.io/badge/by-Miabeyefendi-0EA5E9?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Miabeyefendi)
 
-**English** · [Türkçe](./docs/locales/README_TR.md) · [Español](./docs/locales/README_ES.md) · [简体中文](./docs/locales/README_ZH.md) · [Русский](./docs/locales/README_RU.md)
+**English** · [Türkçe](./docs/locales/README_TR.md) · [Deutsch](./docs/locales/README_DE.md) · [Español](./docs/locales/README_ES.md) · [简体中文](./docs/locales/README_ZH.md) · [Русский](./docs/locales/README_RU.md)
 
 [Install](#-installation) · [Features](./docs/FEATURES.md) · [Usage](#-quick-start) · [Tutorial](./docs/guides/TUTORIAL.md) · [Changelog](./CHANGELOG.md)
 
@@ -109,13 +109,13 @@ Fixes to 5.0.0 are published on the same release without a new number, so **Upda
 The `.rar` and the `.zip` hold the portable Windows x64 build of this repository's source, produced by `npm run build` (`@electron/packager`, app code in `resources/app.asar`). The Setup is built from the same folder with Inno Setup (`build/setup.iss`). Nothing in them is minified beyond what Electron itself ships.
 
 SHA-256 of `SteamEdge-Setup-v5.0.0.exe`:
-`f07b3f1c32bfb7d7102e94d7927167997065248d5651ec32d801151d302289ba`
+`b34f297873073ce20d3f55b00dc30ea3b03b8b349cf3dbeb0a5ded9ffc9d1075`
 
 SHA-256 of `SteamEdge-v5.0.0-win-x64.zip`:
-`cf192b8518e1475b8c229285b2e1d5b84c14b0d4148ba72d152cdd002c47519c`
+`cddb1161a293ea1ad83811008ecd4e0b0b32d8bd0aadec04ea677fa4818b66a9`
 
 SHA-256 of `SteamEdge-v5.0.0-win-x64.rar`:
-`c142f01f1da8c0fa96c2683b40d6bfbd027eae1a60a5365ce3e4909df3aecc2d`
+`a43535bcf3b6cd061dc335236136914f69a906b71f41ee6d6dba45cc97c6366b`
 
 Check one in PowerShell with `Get-FileHash .\<file name>`.
 
@@ -138,7 +138,7 @@ Once you are in, the Overview shows what is running and what is available. Open 
 - [**FAQ**](./docs/FAQ.md) - bans, prices, achievements that will not unlock, updates
 - [**Roadmap**](./docs/ROADMAP.md) - what is done and what is next
 - [**Changelog**](./CHANGELOG.md) - what changed in each release
-- [**For developers**](./docs/DEVELOPERS.md) - code layout, tests, habits (English)
+- [**For developers**](./docs/DEVELOPERS.md) - code layout, tests, habits
 - [**Contributing**](./CONTRIBUTING.md) - how to send a change
 - [**Security reports**](./SECURITY.md) - how to report a vulnerability privately
 

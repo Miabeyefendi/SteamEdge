@@ -1,5 +1,7 @@
 # Security Policy
 
+**English** · [Türkçe](#part-b---türkçe) · [Deutsch](./docs/locales/SECURITY_DE.md) · [Español](./docs/locales/SECURITY_ES.md) · [简体中文](./docs/locales/SECURITY_ZH.md) · [Русский](./docs/locales/SECURITY_RU.md)
+
 > This document is published in two parts. **Part A is the authoritative English
 > version.** Part B is a Turkish translation provided for convenience. If the two
 > ever diverge, the English version governs.

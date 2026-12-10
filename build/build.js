@@ -243,7 +243,8 @@ function writeChangelog(target) {
     console.log('  WARNING: build/changelog/' + pkg.version + '.md is missing, CHANGELOG.md was not written');
     return;
   }
-  fs.copyFileSync(source, path.join(target, 'CHANGELOG.md'));
+  // A package cannot hold its own hash: on a rebuild of the same version the SHA-256 lines are those of the files it replaces.
+  fs.writeFileSync(path.join(target, 'CHANGELOG.md'), fs.readFileSync(source, 'utf8').replace(/^SHA-256 .*(\r?\n|$)/gm, '').trimEnd() + '\n');
   console.log('  changelog: ' + pkg.version + '.md -> CHANGELOG.md');
 }
 

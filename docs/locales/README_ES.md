@@ -12,7 +12,7 @@
 [![Estado](https://img.shields.io/badge/estado-activo-22C55E?style=for-the-badge)](#)
 [![Autor](https://img.shields.io/badge/por-Miabeyefendi-0EA5E9?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Miabeyefendi)
 
-[English](../../README.md) · [Türkçe](./README_TR.md) · **Español** · [简体中文](./README_ZH.md) · [Русский](./README_RU.md)
+[English](../../README.md) · [Türkçe](./README_TR.md) · [Deutsch](./README_DE.md) · **Español** · [简体中文](./README_ZH.md) · [Русский](./README_RU.md)
 
 [Instalación](#-instalación) · [Funciones](./FEATURES_ES.md) · [Uso](#-inicio-rápido) · [Guía](./TUTORIAL_ES.md) · [Cambios](../../CHANGELOG.md)
 
@@ -26,7 +26,7 @@
   </picture>
 </a>
 
-<img src="../../design/screenshots/Overview.png" width="92%" alt="SteamEdge farmeando cromos, subiendo horas y gestionando logros sin el cliente de Steam">
+<img src="../../design/screenshots/es/Overview.webp" width="92%" alt="SteamEdge farmeando cromos, subiendo horas y gestionando logros sin el cliente de Steam">
 
 </div>
 
@@ -70,11 +70,11 @@
 
 | | |
 |:-:|:-:|
-| <img src="../../design/screenshots/CardFarming.png" alt="Farmeo de cromos"><br><sub>Farmeo de cromos</sub> | <img src="../../design/screenshots/HourBoostr.png" alt="Subida de horas"><br><sub>Subida de horas</sub> |
-| <img src="../../design/screenshots/Achievements.png" alt="Logros"><br><sub>Logros</sub> | <img src="../../design/screenshots/RealisticMode.png" alt="Modo realista"><br><sub>Modo realista</sub> |
-| <img src="../../design/screenshots/RealisticModeAdvanced.png" alt="Modo realista, avanzado"><br><sub>Modo realista, avanzado</sub> | <img src="../../design/screenshots/Market.png" alt="Inventario y mercado"><br><sub>Inventario y mercado</sub> |
-| <img src="../../design/screenshots/Market2.png" alt="Mercado, libro de órdenes"><br><sub>Mercado, libro de órdenes</sub> | <img src="../../design/screenshots/Chat.png" alt="Chat de Steam"><br><sub>Chat de Steam</sub> |
-| <img src="../../design/screenshots/SettingsGeneral.png" alt="Ajustes"><br><sub>Ajustes</sub> |  |
+| <img src="../../design/screenshots/es/CardFarming.webp" alt="Farmeo de cromos"><br><sub>Farmeo de cromos</sub> | <img src="../../design/screenshots/es/HourBoostr.webp" alt="Subida de horas"><br><sub>Subida de horas</sub> |
+| <img src="../../design/screenshots/es/Achievements.webp" alt="Logros"><br><sub>Logros</sub> | <img src="../../design/screenshots/es/RealisticMode.webp" alt="Modo realista"><br><sub>Modo realista</sub> |
+| <img src="../../design/screenshots/es/RealisticModeAdvanced.webp" alt="Modo realista, avanzado"><br><sub>Modo realista, avanzado</sub> | <img src="../../design/screenshots/es/Market.webp" alt="Inventario y mercado"><br><sub>Inventario y mercado</sub> |
+| <img src="../../design/screenshots/es/Market2.webp" alt="Mercado, libro de órdenes"><br><sub>Mercado, libro de órdenes</sub> | <img src="../../design/screenshots/es/Chat.webp" alt="Chat de Steam"><br><sub>Chat de Steam</sub> |
+| <img src="../../design/screenshots/es/SettingsGeneral.webp" alt="Ajustes"><br><sub>Ajustes</sub> |  |
 
 </div>
 
@@ -127,16 +127,16 @@ Una vez dentro, el Resumen muestra qué está en marcha y qué está disponible.
 - [**Preguntas frecuentes**](./FAQ_ES.md) - bloqueos, precios, logros que no se desbloquean, actualizaciones
 - [**Hoja de ruta**](./ROADMAP_ES.md) - qué está hecho y qué sigue
 - [**Cambios**](../../CHANGELOG.md) - qué cambió en cada versión
-- [**Para desarrolladores**](../DEVELOPERS.md) - estructura del código, pruebas, costumbres (en inglés)
-- [**Contribuir**](../../CONTRIBUTING.md) - cómo enviar un cambio
-- [**Informes de seguridad**](../../SECURITY.md) - cómo informar de una vulnerabilidad en privado
+- [**Para desarrolladores**](./DEVELOPERS_ES.md) - estructura del código, pruebas, costumbres
+- [**Contribuir**](./CONTRIBUTING_ES.md) - cómo enviar un cambio
+- [**Informes de seguridad**](./SECURITY_ES.md) - cómo informar de una vulnerabilidad en privado
 
 ---
 
 ## 🤝 Contribuir
 
-Las contribuciones son bienvenidas. Lee antes [CONTRIBUTING.md](../../CONTRIBUTING.md) y
-[CODE_OF_CONDUCT.md](../../CODE_OF_CONDUCT.md). Al contribuir aceptas licenciar tu
+Las contribuciones son bienvenidas. Lee antes [CONTRIBUTING.md](./CONTRIBUTING_ES.md) y
+[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT_ES.md). Al contribuir aceptas licenciar tu
 trabajo bajo la AGPL-3.0.
 
 <div align="center">

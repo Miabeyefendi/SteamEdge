@@ -12,7 +12,7 @@
 [![Статус](https://img.shields.io/badge/%D1%81%D1%82%D0%B0%D1%82%D1%83%D1%81-%D0%B0%D0%BA%D1%82%D0%B8%D0%B2%D0%B5%D0%BD-22C55E?style=for-the-badge)](#)
 [![Автор](https://img.shields.io/badge/%D0%B0%D0%B2%D1%82%D0%BE%D1%80-Miabeyefendi-0EA5E9?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Miabeyefendi)
 
-[English](../../README.md) · [Türkçe](./README_TR.md) · [Español](./README_ES.md) · [简体中文](./README_ZH.md) · **Русский**
+[English](../../README.md) · [Türkçe](./README_TR.md) · [Deutsch](./README_DE.md) · [Español](./README_ES.md) · [简体中文](./README_ZH.md) · **Русский**
 
 [Установка](#-установка) · [Возможности](./FEATURES_RU.md) · [Использование](#-быстрый-старт) · [Руководство](./TUTORIAL_RU.md) · [Изменения](../../CHANGELOG.md)
 
@@ -26,7 +26,7 @@
   </picture>
 </a>
 
-<img src="../../design/screenshots/Overview.png" width="92%" alt="SteamEdge фармит карточки, накручивает часы и управляет достижениями без клиента Steam">
+<img src="../../design/screenshots/ru/Overview.webp" width="92%" alt="SteamEdge фармит карточки, накручивает часы и управляет достижениями без клиента Steam">
 
 </div>
 
@@ -75,11 +75,11 @@
 
 | | |
 |:-:|:-:|
-| <img src="../../design/screenshots/CardFarming.png" alt="Фарм карточек"><br><sub>Фарм карточек</sub> | <img src="../../design/screenshots/HourBoostr.png" alt="Накрутка часов"><br><sub>Накрутка часов</sub> |
-| <img src="../../design/screenshots/Achievements.png" alt="Достижения"><br><sub>Достижения</sub> | <img src="../../design/screenshots/RealisticMode.png" alt="Реалистичный режим"><br><sub>Реалистичный режим</sub> |
-| <img src="../../design/screenshots/RealisticModeAdvanced.png" alt="Реалистичный режим, расширенный"><br><sub>Реалистичный режим, расширенный</sub> | <img src="../../design/screenshots/Market.png" alt="Инвентарь и торговая площадка"><br><sub>Инвентарь и торговая площадка</sub> |
-| <img src="../../design/screenshots/Market2.png" alt="Площадка, стакан заявок"><br><sub>Площадка, стакан заявок</sub> | <img src="../../design/screenshots/Chat.png" alt="Чат Steam"><br><sub>Чат Steam</sub> |
-| <img src="../../design/screenshots/SettingsGeneral.png" alt="Настройки"><br><sub>Настройки</sub> |  |
+| <img src="../../design/screenshots/ru/CardFarming.webp" alt="Фарм карточек"><br><sub>Фарм карточек</sub> | <img src="../../design/screenshots/ru/HourBoostr.webp" alt="Накрутка часов"><br><sub>Накрутка часов</sub> |
+| <img src="../../design/screenshots/ru/Achievements.webp" alt="Достижения"><br><sub>Достижения</sub> | <img src="../../design/screenshots/ru/RealisticMode.webp" alt="Реалистичный режим"><br><sub>Реалистичный режим</sub> |
+| <img src="../../design/screenshots/ru/RealisticModeAdvanced.webp" alt="Реалистичный режим, расширенный"><br><sub>Реалистичный режим, расширенный</sub> | <img src="../../design/screenshots/ru/Market.webp" alt="Инвентарь и торговая площадка"><br><sub>Инвентарь и торговая площадка</sub> |
+| <img src="../../design/screenshots/ru/Market2.webp" alt="Площадка, стакан заявок"><br><sub>Площадка, стакан заявок</sub> | <img src="../../design/screenshots/ru/Chat.webp" alt="Чат Steam"><br><sub>Чат Steam</sub> |
+| <img src="../../design/screenshots/ru/SettingsGeneral.webp" alt="Настройки"><br><sub>Настройки</sub> |  |
 
 </div>
 
@@ -132,16 +132,16 @@ SHA-256 каждого файла указан в [английском README](
 - [**Частые вопросы**](./FAQ_RU.md) - баны, цены, достижения, которые не открываются, обновления
 - [**План развития**](./ROADMAP_RU.md) - что сделано и что дальше
 - [**Журнал изменений**](../../CHANGELOG.md) - что изменилось в каждой версии
-- [**Для разработчиков**](../DEVELOPERS.md) - устройство кода, тесты, привычки (на английском)
-- [**Участие**](../../CONTRIBUTING.md) - как предложить изменение
-- [**Сообщения об уязвимостях**](../../SECURITY.md) - как сообщить об уязвимости приватно
+- [**Для разработчиков**](./DEVELOPERS_RU.md) - устройство кода, тесты, привычки
+- [**Участие**](./CONTRIBUTING_RU.md) - как предложить изменение
+- [**Сообщения об уязвимостях**](./SECURITY_RU.md) - как сообщить об уязвимости приватно
 
 ---
 
 ## 🤝 Участие
 
-Вклад приветствуется. Сначала прочитайте [CONTRIBUTING.md](../../CONTRIBUTING.md) и
-[CODE_OF_CONDUCT.md](../../CODE_OF_CONDUCT.md). Присылая правку, вы соглашаетесь
+Вклад приветствуется. Сначала прочитайте [CONTRIBUTING.md](./CONTRIBUTING_RU.md) и
+[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT_RU.md). Присылая правку, вы соглашаетесь
 лицензировать свою работу под AGPL-3.0.
 
 <div align="center">

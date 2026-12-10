@@ -27,22 +27,22 @@
 
 | | |
 |:-:|:-:|
-| <img src="../../design/screenshots/CardFarming.png" alt="Kart Düşür"><br><sub>Kart Düşür</sub> | <img src="../../design/screenshots/HourBoostr.png" alt="Saat Yükseltici"><br><sub>Saat Yükseltici</sub> |
-| <img src="../../design/screenshots/Achievements.png" alt="Başarımlar"><br><sub>Başarımlar</sub> | <img src="../../design/screenshots/RealisticMode.png" alt="Gerçekçi Mod"><br><sub>Gerçekçi Mod</sub> |
-| <img src="../../design/screenshots/RealisticModeAdvanced.png" alt="Gerçekçi Mod, gelişmiş"><br><sub>Gerçekçi Mod, gelişmiş</sub> | <img src="../../design/screenshots/Market.png" alt="Envanter & Pazar"><br><sub>Envanter & Pazar</sub> |
-| <img src="../../design/screenshots/Market2.png" alt="Pazar, sipariş defteri"><br><sub>Pazar, sipariş defteri</sub> | <img src="../../design/screenshots/Chat.png" alt="Steam sohbeti"><br><sub>Steam sohbeti</sub> |
-| <img src="../../design/screenshots/SettingsGeneral.png" alt="Ayarlar"><br><sub>Ayarlar</sub> |  |
+| <img src="../../design/screenshots/tr/CardFarming.webp" alt="Kart Düşür"><br><sub>Kart Düşür</sub> | <img src="../../design/screenshots/tr/HourBoostr.webp" alt="Saat Yükseltici"><br><sub>Saat Yükseltici</sub> |
+| <img src="../../design/screenshots/tr/Achievements.webp" alt="Başarımlar"><br><sub>Başarımlar</sub> | <img src="../../design/screenshots/tr/RealisticMode.webp" alt="Gerçekçi Mod"><br><sub>Gerçekçi Mod</sub> |
+| <img src="../../design/screenshots/tr/RealisticModeAdvanced.webp" alt="Gerçekçi Mod, gelişmiş"><br><sub>Gerçekçi Mod, gelişmiş</sub> | <img src="../../design/screenshots/tr/Market.webp" alt="Envanter & Pazar"><br><sub>Envanter & Pazar</sub> |
+| <img src="../../design/screenshots/tr/Market2.webp" alt="Pazar, sipariş defteri"><br><sub>Pazar, sipariş defteri</sub> | <img src="../../design/screenshots/tr/Chat.webp" alt="Steam sohbeti"><br><sub>Steam sohbeti</sub> |
+| <img src="../../design/screenshots/tr/SettingsGeneral.webp" alt="Ayarlar"><br><sub>Ayarlar</sub> |  |
 
 **Temalar: VantaBlack, VantaWhite (Ayarlar > Genel > Tema)**
 
 | VantaBlack | VantaWhite |
 |---|---|
-| <img src="../../design/screenshots/themes/overview-dark.png" alt="VantaBlack"> | <img src="../../design/screenshots/themes/overview-white.png" alt="VantaWhite"> |
+| <img src="../../design/screenshots/tr/overview-dark.webp" alt="VantaBlack"> | <img src="../../design/screenshots/tr/overview-white.webp" alt="VantaWhite"> |
 
 **Pencere şekilleri (Ayarlar > Genel > Pencere şekli)**
 
 | 3:4, dik ekran | 9:16, telefon boyutlu yan ekran |
 |:-:|:-:|
-| <img src="../../design/screenshots/Upright.png" width="420" alt="3:4, dik ekran"> | <img src="../../design/screenshots/Narrow.png" width="320" alt="9:16, telefon boyutlu yan ekran"> |
+| <img src="../../design/screenshots/tr/Upright.webp" width="420" alt="3:4, dik ekran"> | <img src="../../design/screenshots/tr/Narrow.webp" width="320" alt="9:16, telefon boyutlu yan ekran"> |
 
 </div>

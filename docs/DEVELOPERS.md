@@ -1,5 +1,7 @@
 # 🛠️ SteamEdge for developers
 
+**English** · [Türkçe](./locales/DEVELOPERS_TR.md) · [Deutsch](./locales/DEVELOPERS_DE.md) · [Español](./locales/DEVELOPERS_ES.md) · [简体中文](./locales/DEVELOPERS_ZH.md) · [Русский](./locales/DEVELOPERS_RU.md)
+
 [← Back to the README](../README.md)
 
 How the code is laid out, how to run and test it, and the habits the project follows. For how to send a change (license, pull requests), read [CONTRIBUTING.md](../CONTRIBUTING.md) first.
@@ -74,7 +76,7 @@ assets/, design/         badges and buttons for the README, screenshots
 `npm test` runs everything and takes a few minutes.
 
 - **`tests/unit`** run in Node. They cover the pure logic (the farm run, the Realistic Mode plan, resume files, market and key queues, the Steam engine against a fake connection) and some of `main.js`: the test cuts a block out between marker comments and runs it against stand-ins.
-- **`tests/integration`** start Electron with a fake IPC layer built from `preload.js` and open the real pages in a window that is never shown, then click, type and read the page. A test that needs to be looked at can write screenshots (`SHOTS=<folder>`) and show its window (`SHOW=1`).
+- **`tests/integration`** start Electron with a fake IPC layer built from `preload.js` and open the real pages in a window that is never shown, then click, type and read the page. A test that needs to be looked at can write screenshots (`SHOTS=<folder>`) and show its window (`SHOW=1`). The layout is checked in several interface languages, because longer words run out of room first.
 - A change to the interface comes with a check in one of these. Numbers can lie, a screenshot does not: look at it.
 
 ## Releases

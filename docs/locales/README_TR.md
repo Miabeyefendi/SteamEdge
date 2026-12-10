@@ -12,7 +12,7 @@
 [![Durum](https://img.shields.io/badge/durum-etkin-22C55E?style=for-the-badge)](#)
 [![Yazar](https://img.shields.io/badge/yazan-Miabeyefendi-0EA5E9?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Miabeyefendi)
 
-[English](../../README.md) · **Türkçe** · [Español](./README_ES.md) · [简体中文](./README_ZH.md) · [Русский](./README_RU.md)
+[English](../../README.md) · **Türkçe** · [Deutsch](./README_DE.md) · [Español](./README_ES.md) · [简体中文](./README_ZH.md) · [Русский](./README_RU.md)
 
 [Kurulum](#-kurulum) · [Özellikler](./FEATURES_TR.md) · [Kullanım](#-hızlı-başlangıç) · [Rehber](./TUTORIAL_TR.md) · [Sürüm notları](../../CHANGELOG.md)
 
@@ -26,7 +26,7 @@
   </picture>
 </a>
 
-<img src="../../design/screenshots/Overview.png" width="92%" alt="SteamEdge, Steam istemcisi olmadan kart topluyor, saat yükseltiyor ve başarım yönetiyor">
+<img src="../../design/screenshots/tr/Overview.webp" width="92%" alt="SteamEdge, Steam istemcisi olmadan kart topluyor, saat yükseltiyor ve başarım yönetiyor">
 
 </div>
 
@@ -70,11 +70,11 @@
 
 | | |
 |:-:|:-:|
-| <img src="../../design/screenshots/CardFarming.png" alt="Kart Düşür"><br><sub>Kart Düşür</sub> | <img src="../../design/screenshots/HourBoostr.png" alt="Saat Yükseltici"><br><sub>Saat Yükseltici</sub> |
-| <img src="../../design/screenshots/Achievements.png" alt="Başarımlar"><br><sub>Başarımlar</sub> | <img src="../../design/screenshots/RealisticMode.png" alt="Gerçekçi Mod"><br><sub>Gerçekçi Mod</sub> |
-| <img src="../../design/screenshots/RealisticModeAdvanced.png" alt="Gerçekçi Mod, gelişmiş"><br><sub>Gerçekçi Mod, gelişmiş</sub> | <img src="../../design/screenshots/Market.png" alt="Envanter & Pazar"><br><sub>Envanter & Pazar</sub> |
-| <img src="../../design/screenshots/Market2.png" alt="Pazar, sipariş defteri"><br><sub>Pazar, sipariş defteri</sub> | <img src="../../design/screenshots/Chat.png" alt="Steam sohbeti"><br><sub>Steam sohbeti</sub> |
-| <img src="../../design/screenshots/SettingsGeneral.png" alt="Ayarlar"><br><sub>Ayarlar</sub> |  |
+| <img src="../../design/screenshots/tr/CardFarming.webp" alt="Kart Düşür"><br><sub>Kart Düşür</sub> | <img src="../../design/screenshots/tr/HourBoostr.webp" alt="Saat Yükseltici"><br><sub>Saat Yükseltici</sub> |
+| <img src="../../design/screenshots/tr/Achievements.webp" alt="Başarımlar"><br><sub>Başarımlar</sub> | <img src="../../design/screenshots/tr/RealisticMode.webp" alt="Gerçekçi Mod"><br><sub>Gerçekçi Mod</sub> |
+| <img src="../../design/screenshots/tr/RealisticModeAdvanced.webp" alt="Gerçekçi Mod, gelişmiş"><br><sub>Gerçekçi Mod, gelişmiş</sub> | <img src="../../design/screenshots/tr/Market.webp" alt="Envanter & Pazar"><br><sub>Envanter & Pazar</sub> |
+| <img src="../../design/screenshots/tr/Market2.webp" alt="Pazar, sipariş defteri"><br><sub>Pazar, sipariş defteri</sub> | <img src="../../design/screenshots/tr/Chat.webp" alt="Steam sohbeti"><br><sub>Steam sohbeti</sub> |
+| <img src="../../design/screenshots/tr/SettingsGeneral.webp" alt="Ayarlar"><br><sub>Ayarlar</sub> |  |
 
 </div>
 
@@ -127,16 +127,16 @@ Girdikten sonra Genel Bakış neyin çalıştığını ve neyin hazır olduğunu
 - [**Sık sorulanlar**](./FAQ_TR.md) - yasaklanma, fiyatlar, açılmayan başarımlar, güncellemeler
 - [**Yol haritası**](./ROADMAP_TR.md) - nelerin bittiği ve sırada ne olduğu
 - [**Değişiklik günlüğü**](../../CHANGELOG.md) - her sürümde ne değişti
-- [**Geliştiriciler için**](../DEVELOPERS.md) - kod düzeni, testler, alışkanlıklar (İngilizce)
-- [**Katkı**](../../CONTRIBUTING.md) - değişiklik nasıl gönderilir
-- [**Güvenlik bildirimleri**](../../SECURITY.md) - bir açığı gizlice nasıl bildirirsin
+- [**Geliştiriciler için**](./DEVELOPERS_TR.md) - kod düzeni, testler, alışkanlıklar
+- [**Katkı**](../../CONTRIBUTING.md#part-b---türkçe) - değişiklik nasıl gönderilir
+- [**Güvenlik bildirimleri**](../../SECURITY.md#part-b---türkçe) - bir açığı gizlice nasıl bildirirsin
 
 ---
 
 ## 🤝 Katkı
 
-Katkılar hoş karşılanır. Önce [CONTRIBUTING.md](../../CONTRIBUTING.md) ve
-[CODE_OF_CONDUCT.md](../../CODE_OF_CONDUCT.md) dosyalarını oku. Katkı vererek
+Katkılar hoş karşılanır. Önce [CONTRIBUTING.md](../../CONTRIBUTING.md#part-b---türkçe) ve
+[CODE_OF_CONDUCT.md](../../CODE_OF_CONDUCT.md#part-b---türkçe) dosyalarını oku. Katkı vererek
 çalışmanı AGPL-3.0 altında lisanslamayı kabul etmiş olursun.
 
 <div align="center">
