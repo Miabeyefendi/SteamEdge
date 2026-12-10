@@ -26,6 +26,9 @@
 - [x] Un Setup junto a la copia portátil, y Actualizar ahora, que descarga, comprueba e instala la nueva versión (3.0.0 a 4.3.2)
 - [x] Dos temas, VantaBlack y VantaWhite, de los esquemas de Vantagraph (4.3.4)
 - [x] Un registro de eventos, `logs/events.log`, que muestra lo que se envió a Steam y lo que volvió (4.3.3 y 4.3.5)
+- [x] La lista de cromos de las cuentas con dirección de perfil personalizada se vuelve a leer (4.4.0)
+- [x] Detalles del perfil de la cuenta en Ajustes (4.4.3)
+- [x] Una ventana para cualquier pantalla: formas de 16:9 a 9:16, un diseño para ventanas estrechas y una página más grande en 4K (5.0.0)
 - [ ] Una descarga más pequeña
 - [ ] Aún menos uso de la tarjeta gráfica y de su memoria de vídeo
 - [ ] Aún menos uso de memoria (RAM)

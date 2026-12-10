@@ -13,7 +13,7 @@
 - **Programación, proxy y protección de tokens** - El farmeo de cromos y el Modo realista pueden ejecutarse solos dentro de un horario, cada cuenta puede usar su propio proxy HTTP o SOCKS5 (el inicio de sesión también tiene uno) y los tokens de inicio de sesión guardados pueden cifrarse con Windows DPAPI.
 - **Listas y filtros** - Una lista negra permanente para el farmeo de cromos, un filtro que deja fuera los juegos aún en plazo de reembolso, juegos favoritos que quedan al principio de las listas y una exportación del inventario a CSV.
 - **Temas e idiomas** - Dos temas, VantaBlack y VantaWhite, pantalla de inicio de sesión incluida. Turco, inglés, alemán, español, chino tradicional y ruso. Las instalaciones nuevas empiezan en inglés.
-- **Se adapta a tu pantalla** - El diseño es fluido hasta 900 x 560: las listas pasan a otra línea en vez de salirse por el borde, el menú lateral se cierra solo en una ventana estrecha y la interfaz pasa a modo compacto en una ventana baja. La ventana vuelve donde la dejaste, en una pantalla que siga existiendo. En ventanas más pequeñas que 900 x 560, toda la página se escala, hasta 675 x 420, y los botones conservan su forma.
+- **Se adapta a cualquier pantalla** - Horizontal, vertical o una pantalla auxiliar del tamaño de un teléfono: **Forma de la ventana** (Ajustes > General) da a la ventana 16:9, 16:10, 4:3, 1:1, 3:4 o 9:16 con el mayor tamaño que cabe. En una ventana estrecha las páginas se apilan en vez de encogerse y el menú lateral se cierra solo, en una baja la interfaz pasa a modo compacto, y en una pantalla 4K la página crece hasta el 150 por ciento. La ventana puede llegar a 480 x 420 (por debajo de 640 x 560 se escala toda la página y los botones conservan su forma) y vuelve donde la dejaste, en una pantalla que siga existiendo.
 - **Modular** - Desactiva las páginas que no uses (cromos, horas, inventario, Modo realista, logros, claves, chat) y ordena el resto como quieras. Una página desactivada no pide nada a Steam. Un modo ligero quita animaciones y desenfoque para equipos modestos, y un ajuste automático lo elige por ti. También se pueden desactivar funciones pequeñas (el cuadro de actividad, las estrellas de favoritos, los botones Mis anuncios y CSV) y elementos de la barra superior (búsqueda, notificaciones, actualizaciones).
 - **Continúa donde lo dejó** - Un farmeo de cromos, un impulso de horas o una ejecución del Modo realista que estaba en marcha cuando se cerró la app, se apagó el PC o falló la app vuelve a empezar donde se quedó cuando la cuenta se conecta de nuevo. El tiempo con la app parada no cuenta: un impulso al que le quedaban tres horas vuelve a tener tres horas.
 - **Legible y apto para teclado** - Una escala de la interfaz del 80 al 150 por ciento (también con Ctrl + / - / 0), dos temas de color, compatibilidad con el modo de alto contraste de Windows, texto que se lee a 4,5 : 1 o más y nunca menor de 11 píxeles, e interruptores y menú lateral que funcionan con el teclado y con lector de pantalla.
@@ -38,5 +38,11 @@
 | VantaBlack | VantaWhite |
 |---|---|
 | <img src="../../design/screenshots/themes/overview-dark.png" alt="VantaBlack"> | <img src="../../design/screenshots/themes/overview-white.png" alt="VantaWhite"> |
+
+**Formas de la ventana (Ajustes > General > Forma de la ventana)**
+
+| 3:4, pantalla vertical | 9:16, pantalla auxiliar del tamaño de un teléfono |
+|:-:|:-:|
+| <img src="../../design/screenshots/Upright.png" width="420" alt="3:4, pantalla vertical"> | <img src="../../design/screenshots/Narrow.png" width="320" alt="9:16, pantalla auxiliar del tamaño de un teléfono"> |
 
 </div>

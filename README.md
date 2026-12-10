@@ -56,6 +56,7 @@
 - **Inventory and market** - Real sale history, order book, bulk average prices and selling, all in your wallet's own currency.
 - **Product keys** - Paste a list of keys and they are redeemed in the background, one at a time.
 - **Multiple accounts** - Several accounts connected at once, each farming in the background, switchable without losing progress.
+- **Any screen** - Landscape, upright or a phone-sized side screen: pick a window shape and the pages rearrange themselves to fit.
 - **No Steam client** - Talks Steam's own network protocol.
 - **Setup or portable** - Install it with the Setup or extract the archive and run it. Either way your data stays next to the executable, and **Update Now** brings the next version in.
 
@@ -102,6 +103,8 @@ Two ways, same program:
 **Portable.** Download `SteamEdge-v5.0.0-win-x64.rar` (or the `.zip`), extract it anywhere you like and run `SteamEdge.exe`. Nothing is installed and nothing is written outside that folder.
 
 To update, press **Update Now** in the update window: the app downloads the new version from this project's GitHub release, checks its SHA-256 and installs it (an installed copy runs the new Setup, a portable copy has its files replaced in place; settings are kept). Copies older than 3.0.0 cannot update themselves: extract the new version into an empty, new folder and copy the `settings/` folder from the old one into it.
+
+Fixes to 5.0.0 are published on the same release without a new number, so **Update Now** does not offer them: the [FAQ](./docs/FAQ.md) says how to get one.
 
 The `.rar` and the `.zip` hold the portable Windows x64 build of this repository's source, produced by `npm run build` (`@electron/packager`, app code in `resources/app.asar`). The Setup is built from the same folder with Inno Setup (`build/setup.iss`). Nothing in them is minified beyond what Electron itself ships.
 

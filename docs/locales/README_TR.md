@@ -56,6 +56,7 @@
 - **Envanter ve pazar** - Gerçek satış geçmişi, sipariş defteri, toplu ortalama fiyat ve satış, hepsi cüzdanının kendi para biriminde.
 - **Ürün anahtarları** - Anahtar listesini yapıştır; arka planda tek tek etkinleştirilir.
 - **Çoklu hesap** - Birden çok hesap aynı anda bağlı, her biri arka planda çalışır, ilerleme kaybolmadan geçiş yapılır.
+- **Her ekran** - Yatay, dik ya da telefon boyutlu yan ekran: bir pencere şekli seç, sayfalar ona göre dizilir.
 - **Steam istemcisi gerekmez** - Steam'in kendi ağ protokolüyle konuşur.
 - **Setup ya da taşınabilir** - Setup ile kur ya da arşivi çıkarıp çalıştır. İkisinde de verilerin exe'nin yanında durur, **Şimdi Güncelle** yeni sürümü getirir.
 
@@ -102,6 +103,8 @@
 **Taşınabilir.** `SteamEdge-v<sürüm>-win-x64.rar` (ya da `.zip`) dosyasını indir, istediğin yere çıkar ve `SteamEdge.exe` dosyasını çalıştır. Hiçbir şey kurulmaz, o klasörün dışına hiçbir şey yazılmaz.
 
 Güncellemek için güncelleme penceresinde **Şimdi Güncelle**'ye bas: uygulama yeni sürümü bu projenin GitHub yayınından indirir, SHA-256 değerini denetler ve kurar (kurulu kopya yeni Setup'ı çalıştırır, taşınabilir kopyanın dosyaları yerinde değişir; ayarlar korunur). 3.0.0'dan eski kopyalar kendini güncelleyemez: yeni sürümü boş ve yeni bir klasöre çıkar, eski klasördeki `settings/` klasörünü içine kopyala.
+
+5.0.0 düzeltmeleri yeni numara almadan aynı yayına konur, bu yüzden **Şimdi Güncelle** onları önermez: nasıl alınacağı [SSS](./FAQ_TR.md) sayfasında.
 
 Her dosyanın SHA-256 değeri [İngilizce README](../../README.md#install) dosyasında ve yayın notunda yazar. PowerShell'de `Get-FileHash .\<dosya adı>` ile denetleyebilirsin.
 

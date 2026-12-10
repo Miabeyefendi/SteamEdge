@@ -13,7 +13,7 @@
 - **Zamanlayıcı, vekil ve anahtar koruması** - Kart düşürme ve Gerçekçi Mod bir saat aralığında kendiliğinden çalışabilir, her hesap kendi HTTP ya da SOCKS5 vekilini kullanabilir (girişin de bir vekili vardır) ve kayıtlı giriş anahtarları Windows DPAPI ile şifrelenebilir.
 - **Listeler ve süzgeçler** - Kart düşürme için kalıcı kara liste, iade süresindeki oyunları dışarıda bırakan bir süzgeç, listelerin başında duran favori oyunlar ve envanterin CSV olarak dışa aktarımı.
 - **Tema ve dil** - İki tema, VantaBlack ve VantaWhite, giriş ekranı dahil. Türkçe, İngilizce, Almanca, İspanyolca, Geleneksel Çince ve Rusça. Yeni kurulumlar İngilizce başlar.
-- **Ekrana uyar** - Yerleşim 900 x 560'a kadar akışkandır: listeler kenardan taşmak yerine alt satıra geçer, dar pencerede yan menü kendiliğinden kapanır, kısa pencerede arayüz sıkışık moda geçer. Pencere kaldığı yerde, hâlâ var olan bir ekranda açılır. 900 x 560'tan küçük pencerelerde sayfanın tamamı pencereyle birlikte küçülür (675 x 420'ye kadar), düğmeler biçimini korur.
+- **Her ekrana uyar** - Yatay, dik ya da telefon boyutlu yan ekran: **Pencere şekli** (Ayarlar > Genel) pencereyi 16:9, 16:10, 4:3, 1:1, 3:4 ya da 9:16 oranına, sığan en büyük boyutta getirir. Dar pencerede sayfalar küçülmek yerine alt alta dizilir ve yan menü kendiliğinden kapanır, kısa pencerede arayüz sıkışık moda geçer, 4K ekranda sayfa yüzde 150'ye kadar büyür. Pencere 480 x 420'ye kadar küçülür (640 x 560'ın altında sayfanın tamamı ölçeklenir, düğmeler biçimini korur) ve kaldığı yerde, hâlâ var olan bir ekranda açılır.
 - **Modüler** - Kullanmadığın sayfaları kapat (kart, saat, envanter, Gerçekçi Mod, başarım, anahtar, sohbet), kalanları kendi sıranda diz. Kapalı sayfa Steam'den hiçbir şey istemez. Hafif mod zayıf bilgisayarlar için animasyon ve bulanıklığı kapatır, otomatik ayar bunu senin yerine seçer. Küçük özellikler (etkinlik kutusu, favori yıldızları, İlanlarım ve CSV düğmeleri) ve üst çubuk öğeleri (arama, bildirimler, güncellemeler) de kapatılabilir.
 - **Kaldığı yerden sürer** - Uygulama kapanırken, bilgisayar kapanırken ya da uygulama çökerken sürmekte olan bir kart düşürme, saat yükseltme ya da Gerçekçi Mod çalışması, hesap yeniden bağlanınca kaldığı yerden başlar. Uygulamanın çalışmadığı süre sayılmaz: üç saati kalan bir yükseltme yine üç saat sürer.
 - **Okunaklı ve klavye dostu** - Yüzde 80 ile 150 arası arayüz ölçeği (Ctrl + / - / 0 ile de), iki renk teması, Windows'un kendi yüksek karşıtlık modu desteği, 4,5 : 1 ya da daha iyi okunan ve 11 pikselden küçük olmayan metin, klavyeyle ve ekran okuyucuyla çalışan anahtarlar ile yan menü.
@@ -38,5 +38,11 @@
 | VantaBlack | VantaWhite |
 |---|---|
 | <img src="../../design/screenshots/themes/overview-dark.png" alt="VantaBlack"> | <img src="../../design/screenshots/themes/overview-white.png" alt="VantaWhite"> |
+
+**Pencere şekilleri (Ayarlar > Genel > Pencere şekli)**
+
+| 3:4, dik ekran | 9:16, telefon boyutlu yan ekran |
+|:-:|:-:|
+| <img src="../../design/screenshots/Upright.png" width="420" alt="3:4, dik ekran"> | <img src="../../design/screenshots/Narrow.png" width="320" alt="9:16, telefon boyutlu yan ekran"> |
 
 </div>

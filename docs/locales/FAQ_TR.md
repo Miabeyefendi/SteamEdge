@@ -36,3 +36,17 @@ Bazı başarımları oyun sunucusu yazar, istemci değil; Steam hiçbir istemcin
 **Şimdi Güncelle** `settings/`, `cache/` ve `logs/` klasörlerini korur, gerisini değiştirir; başka bir şey gerekmez. Elle güncellediysen yeni sürümün boş ve yeni bir klasöre çıkarıldığından, yalnızca `settings/` klasörünün kopyalandığından emin ol; eski klasörün üzerine çıkarmak iki sürümün dosyalarını karıştırır ve uygulama bunu açılışta söyler. Önce rehberin [sorun giderme bölümüne](./TUTORIAL_TR.md#-sorun-giderme), sonra `logs/` klasöründeki kayıtlara bak (önce Ayarlar > Gelişmiş & Veri > Kayıt dosyası ayarını Ayrıntılı (hata ayıklama) yap). Hâlâ bozuksa bir hata bildirimi aç ve o kayıtları ekle.
 
 </details>
+
+<details>
+<summary><b>Aynı 5.0.0 yayınına konan bir düzeltmeyi nasıl alırım?</b></summary>
+
+5.0.0 düzeltmeleri yeni sürüm numarası almadan aynı 5.0.0 yayınına konur, bu yüzden **Şimdi Güncelle** onları önermez. Yayın notunda Update 1, Update 2 diye listelenirler. Almak için dosyaları [yayınlar sayfasından](https://github.com/Miabeyefendi/SteamEdge/releases/latest) yeniden indir: Setup'ı kurulu kopyanın üzerine çalıştır ya da taşınabilir arşivi boş ve yeni bir klasöre çıkarıp `settings/` klasörünü içine kopyala.
+
+</details>
+
+<details>
+<summary><b>Dik monitörde ya da küçük bir yan ekranda kullanabilir miyim?</b></summary>
+
+Evet. Ayarlar > Genel > Pencere şekli altından bir oran seç: dik monitör için 3:4, telefon boyutlu ekran için 9:16. Dar pencerede sayfalar alt alta dizilir ve yazılar 640 piksel genişliğe kadar gerçek boyutunda kalır; daha darında sayfanın tamamı ölçeklenir.
+
+</details>

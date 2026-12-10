@@ -93,6 +93,8 @@ Uygulama yayımlanmış sürüm numarasına açılıştan birkaç saniye sonra v
 
 Eski bir sürümün yazdığı dosyalar ilk okunduğunda dönüştürülür, yani `settings/` klasörünü kopyalamak yeter. Dönüşüm tek yönlüdür: 1.4.0 bir `settings/` klasörünü açtıktan sonra 1.3.x onu artık kullanamaz; geri dönmek isteyebilirsen bir kopyasını sakla.
 
+5.0.0 düzeltmeleri yeni sürüm numarası almadan aynı 5.0.0 yayınına konur, bu yüzden **Şimdi Güncelle** onları önermez. Yayın notunda Update 1, Update 2 diye listelenirler. Almak için dosyaları [yayınlar sayfasından](https://github.com/Miabeyefendi/SteamEdge/releases/latest) yeniden indir: Setup'ı kurulu kopyanın üzerine çalıştır ya da taşınabilir arşivi boş ve yeni bir klasöre çıkarıp `settings/` klasörünü içine kopyala.
+
 ### Kaldırma
 
 Taşınabilir kopya: klasörü sil, işlemin tamamı bu. Kurulu kopya: SteamEdge'i Windows Ayarlar > Uygulamalar'dan kaldır; sonunda ayarlarını, hesaplarını ve kayıtlı girişini de silmek isteyip istemediğini sorar.
@@ -133,7 +135,7 @@ Her oyun için protokolden okunan gerçek kilitli ve açık durum; üstte toplam
 
 ### Ayarlar
 
-Uygulamaya söylenebilecek her şey, gruplanmış hâlde: Genel, Kart Düşürme, Pazar, Envanter, Saat Yükseltici, Başarımlar, Bildirimler, Gizlilik & Güvenlik, İstatistikler, Gelişmiş & Veri ve Hakkında. Sağ sütun hesabı (seviye, bağlantı durumu, kopyalanabilir Steam kimlikleri) ve yapılandırmayı (son kayıt, kaydedilmemiş değişiklikler) gösterir.
+Uygulamaya söylenebilecek her şey, gruplanmış hâlde: Genel, Kart Düşürme, Pazar, Envanter, Saat Yükseltici, Başarımlar, Bildirimler, Gizlilik & Güvenlik, İstatistikler, Gelişmiş & Veri, Modüller ve Hakkında. Sağ sütun hesabı (seviye, bağlantı durumu, kopyalanabilir Steam kimlikleri) ve yapılandırmayı (son kayıt, kaydedilmemiş değişiklikler) gösterir. İkisinin arasındaki **Profil ayrıntıları** Steam'in hesap hakkında söylediklerini listeler: üyelik tarihi, ülke, gerçek ad, konum, profil gizliliği, yetkili bilgisayarlar, hesap türü (kısıtlı ya da tam), arkadaş ve grup sayısı, son iki haftada oynanan saat. Bir satır yalnızca Steam yanıt verdiyse görünür; kopyalamak için satıra tıkla.
 
 Değişiklikler **Kaydet**'e basana kadar sayfada bekler; öncesinde diske hiçbir şey yazılmaz ve kaydedilmemiş değişiklikle sayfadan çıkarken sorulur. Kaydet'ten sonra, değişen ayarlardan etkilenen bir kart düşürme ya da saat yükseltme yaklaşık beş saniye duraklar ve aynı oyundan yeni değerlerle devam eder; çalışan bir işe dokunmayan ayarlar hemen uygulanır. **Sıfırla** varsayılanları sayfaya yükler, o da Kaydet'i bekler; uygulama dilini değiştirmez.
 
@@ -141,7 +143,9 @@ Tema (Otomatik, VantaBlack, VantaWhite) Genel bölümündedir, giriş ekranına 
 
 Anahtarlar ve yan menü klavyeyle kullanılır: Tab aralarında gezdirir, Enter ya da Boşluk birine basar, ekran okuyucu onları anahtar ve düğme olarak, açık sayfayı da geçerli sayfa olarak duyurur.
 
-Arayüz yoğunluğu varsayılan olarak Otomatiktir: pencere kısayken (yaklaşık 720 pikselin altı) sıkışık olur, pencereyi uzatınca yeniden ferah olur. Yan menü 1000 pikselden dar pencerede kendiliğinden kapanır, pencere boyutunu, yerini ve büyütülmüş olup olmadığını hatırlar. 900 x 560 pikselin altında (giriş ekranı için 900 x 640) düzen daha fazla sıkıştırılmaz: sayfanın tamamı pencereye sığacak şekilde, dörtte üçe kadar küçültülür; böylece 675 x 420'lik bir pencere bile her düğmeyi gösterir.
+Arayüz yoğunluğu varsayılan olarak Otomatiktir: pencere kısayken (yaklaşık 720 pikselin altı) sıkışık olur, pencereyi uzatınca yeniden ferah olur. Yan menü 1000 pikselden dar pencerede kendiliğinden kapanır, pencere boyutunu, yerini ve büyütülmüş olup olmadığını hatırlar. 900 pikselden dar pencerede sayfalar küçülmek yerine alt satıra geçer ve alt alta dizilir, yazılar gerçek boyutunda kalır: telefon genişliğinde Genel Bakış son aktiviteyi Aktif Görev'in üstüne, Başarımlar ayrıntıları listenin üstüne koyar, üst çubukta hesabın yalnızca avatarı kalır. 640 x 560 pikselin altında (giriş ekranı için 900 x 640) sayfanın tamamı pencereye sığacak şekilde küçültülür; böylece en küçük pencere olan 480 x 420 bile her düğmeyi gösterir. 2560 x 1440'tan büyük pencerede (sistem ölçeği %100 olan 4K ekran) sayfa da pencereyle birlikte, yüzde 150'ye kadar büyür.
+
+**Pencere şekli** (Genel altında) pencereyi seçilen en-boy oranına getirir ve ekrana rahatça sığan en büyük boyutu verir: yatay ekran için 16:9, 16:10 ya da 4:3, kare pencere için 1:1, dik duran ekran için 3:4, telefon boyutlu yan ekran için 9:16. Seçtiğin anda uygulanır, Kaydet gerekmez. Kenardan elle boyutlandırırken pencere 9:21 ile 21:9 arasında kalır; ekranı kaplayan pencerede sınır yoktur.
 
 **Modüller** altında sayfaları kapatabilirsin (kart, saat, envanter, Gerçekçi Mod, başarım, anahtar, sohbet) ve kalanları yukarı aşağı taşıyabilirsin. Kapalı sayfa menüden, genel bakıştan ve üst çubuktan kalkar, açılamaz ve Steam'den hiçbir şey istemez; zamanlanmış işler ayarlarına göre arka planda sürer. **Performans modu** Otomatik, Tam ya da Hafif'tir. Hafif animasyonları, geçişleri, bulanıklığı ve gölgeleri kapatır; Otomatik, sistem daha az hareket istediğinde ya da bilgisayar zayıfsa bunu açar, **Bu bilgisayara göre ayarla** ise bulduğu çekirdek ve belleğe göre bir mod seçer. Uygulama ilk açıldığında hangi sayfaları istediğini sorar. Uzun bir envanter arka planda çizilir, böylece 3000 satır gelirken sayfa kullanılabilir kalır. İki kart daha küçük özellikleri (genel bakıştaki etkinlik kutusu, favori yıldızları, İlanlarım ve CSV aktar düğmeleri, diğer oyunların envanter seçicisi) ve üst çubuk öğelerini (arama kutusu, bildirim ve güncelleme düğmeleri) kapatır; ayarlar ve hesap düğmeleri her zaman kalır.
 
@@ -318,7 +322,7 @@ Ayarlar `settings/settings.json` dosyasında durur. Aşağıdaki anahtarların �
 | `startInTray` | `true` | Uygulamayı Windows başlattığında (`autoLaunch`) pencere açılmaz, uygulama tepside çalışır; kendin başlattığında pencere her zaman açılır |
 | `theme` | `auto` | Renk teması: `auto` (VantaBlack), `dark` (VantaBlack), `white` (VantaWhite) |
 | `density` | `auto` | Boşluk ve satır yüksekliği: `auto` (pencere kısayken sıkışık), `comfortable`, `compact` |
-| `uiScale` | `100` | Yüzde olarak arayüz ölçeği: `80`, `90`, `100`, `110`, `125`, `150`. O ölçekte yerleşime yetmeyen pencere ölçeği sığan değere küçültür |
+| `uiScale` | `100` | Yüzde olarak arayüz ölçeği: `80`, `90`, `100`, `110`, `125`, `150`. O ölçekte yerleşime yetmeyen pencere ölçeği sığan değere küçültür. 2560 x 1440'tan büyük pencerede sayfa bunun üstüne 1,5 kata kadar büyür |
 | `perfMode` | `auto` | Performans: `auto`, `full`, `light` (animasyon, bulanıklık ve gölge yok) |
 | `moduleCard`, `moduleInventory`, `moduleHours`, `moduleRealistic`, `moduleAchievements`, `moduleKeys`, `moduleChat` | `true` | Sayfanın kullanılıp kullanılmadığı. Kapalı sayfa menüden kalkar ve Steam'e istek atmaz |
 | `navOrder` | `overview,card,inventory,hours,realistic,achievements,keys` | Yan menü sırası |

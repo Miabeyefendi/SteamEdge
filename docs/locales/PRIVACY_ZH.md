@@ -11,6 +11,7 @@
 | **Steam Guard 验证码** | 只向 Steam 发送一次，随后丢弃，不保存。应用不持有你的验证器密钥（旧的 maFile 功能已在 1.1.9 移除），因此无法替你批准手机确认。|
 | **会话令牌** | 登录后 Steam 会给应用一个刷新令牌，以免再次询问。它不是你的密码。保存在 exe 旁边的 `settings/session.json` 和 `settings/accounts.json`。**默认是明文。** 开启 *设置 > 隐私与安全 > 加密登入权杖* 后，会用 Windows DPAPI 加密，只有这台电脑上你的 Windows 用户能读取。网页 Cookie 只存在内存中。|
 | **Cookie 登录（备用方式）** | 如果用 Cookie 登录而不是正常登录，`settings/web-session.json` 会以明文保存这些 Cookie，直到你退出登录。|
+| **个人资料详情** | 你的 Steam 名称、头像、等级以及*设置 > 个人资料详情*中显示的内容（国家/地区，以及个人资料中填写的真实姓名和所在地）从 Steam 读取，并以明文保存在 `settings/accounts/<steamID>.json` 中，以便下次启动时立即显示。它们不会发送到任何地方，也不包含在设置导出中。|
 | **日志文件** | `logs/` 记录事件（`steamedge.log`）、每次变化各一行（例如发送的在线状态或保存的设置，`events.log`）、Steam 连接的断开与恢复（`connection.log`）以及意外错误（`crash.log`），不会记录密码、令牌或 Cookie。|
 | **导出** | 设置导出不包含令牌、代理地址（含密码）和家长控制 PIN。|
 

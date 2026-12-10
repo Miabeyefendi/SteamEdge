@@ -26,6 +26,9 @@
 - [x] Taşınabilir kopyanın yanında bir Setup ve yeni sürümü indirip denetleyip kuran Şimdi Güncelle (3.0.0 - 4.3.2)
 - [x] İki tema, VantaBlack ve VantaWhite, Vantagraph şemalarından (4.3.4)
 - [x] Steam'e ne gönderildiğini ve ne döndüğünü gösteren olay günlüğü, `logs/events.log` (4.3.3 ve 4.3.5)
+- [x] Özel profil adresi olan hesapların kart listesi yeniden okunuyor (4.4.0)
+- [x] Ayarlar'da hesabın profil ayrıntıları (4.4.3)
+- [x] Her ekrana uyan pencere: 16:9'dan 9:16'ya şekiller, dar pencere yerleşimi, 4K'da büyüyen sayfa (5.0.0)
 - [ ] Daha küçük indirme boyutu
 - [ ] Ekran kartı ve ekran kartı belleğinde daha da az kullanım
 - [ ] Bellekte (RAM) daha da az kullanım
