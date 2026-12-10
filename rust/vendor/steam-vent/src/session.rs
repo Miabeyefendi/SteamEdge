@@ -197,7 +197,8 @@ pub async fn login(
     access_token: &str,
 ) -> Result<Session> {
     let mut ip = CMsgIPAddress::new();
-    ip.set_v4(0);
+    // SteamEdge: a number of its own. Steam ends the older of two sessions with the same number and address, and the Electron version uses 0
+    ip.set_v4(0x5345_5253);
 
     let logon = CMsgClientLogon {
         protocol_version: Some(65580),

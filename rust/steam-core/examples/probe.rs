@@ -3,6 +3,7 @@
 //!   cargo run --example probe -- qr-start          asks Steam for a QR code and stops
 //!   cargo run --example probe -- bad-password      a name that does not exist: the refusal has to come from Steam
 //!   cargo run --example probe -- refused           logs on with a made-up token: the refusal has to come from Steam
+//!   cargo run --example probe -- market            one price without an account: Steam refuses some programs there with 429
 //!   cargo run --example probe -- live <app id>     signs in with a QR code, shows the game as being played for 20 seconds,
 //!                                                  reads its achievements and opens the badge page
 
@@ -10,6 +11,8 @@ use qrcode::{QrCode, render::unicode};
 use std::time::Duration;
 use steam_core::auth::{Auth, Progress};
 use steam_core::client::{Client, Persona};
+use steam_core::network::Network;
+use steam_core::web::Patience;
 
 fn show(url: &str) {
     match QrCode::new(url) {
@@ -21,8 +24,8 @@ fn show(url: &str) {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let http = reqwest::Client::new();
-    let auth = Auth::new(http.clone(), "SteamEdge");
+    let network = Network::new("")?;
+    let auth = Auth::new(network.http().clone(), "SteamEdge");
     match args.first().map(String::as_str) {
         Some("qr-start") => {
             let started = auth.start_qr().await?;
@@ -35,10 +38,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("refused") => {
             // {"iss":"steam","sub":"76561197960287930","exp":4102444800}
             let made_up = "x.eyJpc3MiOiJzdGVhbSIsInN1YiI6Ijc2NTYxMTk3OTYwMjg3OTMwIiwiZXhwIjo0MTAyNDQ0ODAwfQ.x";
-            match Client::log_on(made_up).await {
+            match Client::log_on(&network, made_up).await {
                 Ok(_) => println!("logged on, which must not happen"),
-                Err(e) => println!("refused: {e}"),
+                Err(e) => println!("refused: {e} ({:?})", e.eresult()),
             }
+        }
+        Some("market") => {
+            let url = "https://steamcommunity.com/market/priceoverview/?appid=753&currency=1&market_hash_name=753-Sack%20of%20Gems";
+            let answer = network.http().get(url).send().await?;
+            println!("market: {} {}", answer.status(), answer.text().await?);
         }
         Some("live") => {
             let app_id: u32 = args.get(1).ok_or("app id missing")?.parse()?;
@@ -51,7 +59,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 })
                 .await?;
             println!("1. signed in");
-            let client = Client::log_on(&signed_in.refresh_token).await?;
+            let (client, _events) = Client::log_on(&network, &signed_in.refresh_token).await?;
             println!("2. logged on, profile name received: {}", !client.persona_name.is_empty());
             client.set_persona(Persona::Online).await?;
             client.play(&[app_id]).await?;
@@ -62,20 +70,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 None => println!("4. this game has no achievements"),
             }
-            let cookies = client.web_cookies().await?.join("; ");
-            let page = http
-                .get(format!("https://steamcommunity.com/profiles/{}/badges/?l=english", client.steam_id))
-                .header("Cookie", cookies)
-                .send()
-                .await?;
-            let status = page.status();
-            println!("5. badge page: {status}, signed in: {}", page.text().await?.contains("g_steamID = \""));
+            let web = client.web().await?;
+            let page = web.text(&format!("{}/badges/?l=english", web.profile()), Patience::NORMAL, "badges").await?;
+            println!("5. badge page, signed in: {}", page.contains("g_steamID = \""));
             tokio::time::sleep(Duration::from_secs(20)).await;
             client.play(&[]).await?;
             tokio::time::sleep(Duration::from_secs(1)).await;
             println!("6. game closed");
         }
-        _ => println!("usage: probe qr-start | probe bad-password | probe refused | probe live <app id>"),
+        _ => println!("usage: probe qr-start | probe bad-password | probe refused | probe market | probe live <app id>"),
     }
     Ok(())
 }

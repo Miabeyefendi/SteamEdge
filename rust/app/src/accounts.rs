@@ -29,19 +29,28 @@ pub struct Account {
 impl Account {
     /// The token in plain text; `None` when it was sealed by another Windows user or on another computer.
     pub fn token(&self) -> Option<String> {
-        match self.refresh_token.strip_prefix(SEALED) {
-            Some(sealed) => String::from_utf8(crypt(&BASE64_STANDARD.decode(sealed).ok()?, false)?).ok(),
-            None => Some(self.refresh_token.clone()),
-        }
+        open_text(&self.refresh_token)
     }
 
     // A token that cannot be opened here stays as it is: the account then asks for a sign-in instead of being lost
     fn stored(&self, seal: bool) -> Self {
-        let token = self.token().map(|plain| match seal.then(|| crypt(plain.as_bytes(), true)).flatten() {
-            Some(sealed) => format!("{SEALED}{}", BASE64_STANDARD.encode(sealed)),
-            None => plain,
-        });
+        let token = self.token().map(|plain| seal_text(&plain, seal));
         Account { refresh_token: token.unwrap_or_else(|| self.refresh_token.clone()), ..self.clone() }
+    }
+}
+
+/// A text as it goes into a file: sealed for this Windows user when `seal` asks for it and Windows can.
+pub fn seal_text(plain: &str, seal: bool) -> String {
+    match (seal && !plain.is_empty()).then(|| crypt(plain.as_bytes(), true)).flatten() {
+        Some(sealed) => format!("{SEALED}{}", BASE64_STANDARD.encode(sealed)),
+        None => plain.to_owned(),
+    }
+}
+
+pub fn open_text(stored: &str) -> Option<String> {
+    match stored.strip_prefix(SEALED) {
+        Some(sealed) => String::from_utf8(crypt(&BASE64_STANDARD.decode(sealed).ok()?, false)?).ok(),
+        None => Some(stored.to_owned()),
     }
 }
 
@@ -64,7 +73,7 @@ fn save(storage: &Storage, accounts: &[Account], seal: bool) -> std::io::Result<
     write(storage, ACCOUNTS, serde_json::to_value(stored)?, seal)
 }
 
-fn set_active(storage: &Storage, account: &Account, seal: bool) -> std::io::Result<()> {
+pub fn set_active(storage: &Storage, account: &Account, seal: bool) -> std::io::Result<()> {
     write(storage, SESSION, serde_json::to_value(account.stored(seal))?, seal)
 }
 
@@ -90,6 +99,24 @@ pub fn add(storage: &Storage, new: Account, activate: bool, seal: bool) -> std::
     }
     save(storage, &all, seal)?;
     if activate { set_active(storage, &new, seal) } else { Ok(()) }
+}
+
+/// Takes an account off the list; returns the ones that are left, `None` when it was not there.
+pub fn remove(storage: &Storage, id: &str, seal: bool) -> std::io::Result<Option<Vec<Account>>> {
+    let mut all = list(storage);
+    let before = all.len();
+    all.retain(|a| a.steam_id != id);
+    if all.len() == before {
+        return Ok(None);
+    }
+    save(storage, &all, seal)?;
+    Ok(Some(all))
+}
+
+pub fn mark_needs_login(storage: &Storage, id: &str, seal: bool) -> std::io::Result<()> {
+    let mut all = list(storage);
+    all.iter_mut().filter(|a| a.steam_id == id).for_each(|a| a.needs_login = true);
+    save(storage, &all, seal)
 }
 
 /// Writes both files again the way "Seal login tokens" asks for.
@@ -150,6 +177,12 @@ mod tests {
         assert_eq!(list(&s)[0].refresh_token, "first");
         add(&s, account("1", "renewed"), true, false).unwrap();
         assert_eq!((list(&s).len(), list(&s)[0].refresh_token.as_str()), (2, "renewed"));
+        mark_needs_login(&s, "1", false).unwrap();
+        assert_eq!(list(&s).iter().map(|a| a.needs_login).collect::<Vec<_>>(), [true, false]);
+        add(&s, account("1", "again"), true, false).unwrap();
+        assert!(!list(&s)[0].needs_login, "a new sign-in clears the mark");
+        assert!(remove(&s, "3", false).unwrap().is_none());
+        assert_eq!(remove(&s, "1", false).unwrap().unwrap()[0].steam_id, "2");
     }
 
     #[test]

@@ -41,6 +41,16 @@ impl Settings {
         self.values.get(key).and_then(Value::as_bool).unwrap_or(false)
     }
 
+    pub fn value(&self, key: &str) -> Value {
+        self.values.get(key).cloned().unwrap_or_default()
+    }
+
+    /// Selectors save their numbers as text.
+    pub fn number(&self, key: &str) -> f64 {
+        let value = self.values.get(key);
+        value.and_then(|v| v.as_f64().or_else(|| v.as_str()?.trim().parse().ok())).unwrap_or(0.0)
+    }
+
     pub fn scale(&self) -> i64 {
         self.values.get("uiScale").and_then(whole).unwrap_or(100)
     }

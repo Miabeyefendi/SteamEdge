@@ -126,6 +126,11 @@ impl Connection {
         self.session().ip_country_code.clone()
     }
 
+    /// SteamEdge: waits until the server or the network has ended the connection
+    pub fn closed(&self) -> impl Future<Output = ()> + Send + 'static {
+        self.0.filter.closed().cancelled_owned()
+    }
+
     pub fn set_timeout(&mut self, timeout: Duration) {
         self.0.timeout = timeout;
     }

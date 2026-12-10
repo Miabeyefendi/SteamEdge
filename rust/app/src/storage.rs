@@ -40,13 +40,17 @@ impl Storage {
     }
 
     pub fn at(root: PathBuf) -> std::io::Result<Self> {
-        fs::create_dir_all(root.join("settings"))?;
+        fs::create_dir_all(root.join("settings").join("accounts"))?;
         fs::create_dir_all(root.join("cache"))?;
         Ok(Storage { root, unreadable: Mutex::default() })
     }
 
     pub fn cache(&self, name: &str) -> PathBuf {
         self.root.join("cache").join(name)
+    }
+
+    pub fn exists(&self, name: &str) -> bool {
+        self.file(name).exists()
     }
 
     pub fn root(&self) -> &Path {

@@ -10,6 +10,7 @@ use steam_vent_proto_common::MsgKind;
 use tokio::spawn;
 use tokio::sync::{broadcast, mpsc, oneshot};
 use tokio_stream::StreamExt;
+use tokio_util::sync::CancellationToken;
 use tracing::{debug, error};
 
 #[derive(Clone)]
@@ -57,11 +58,14 @@ pub struct MessageFilter {
     kind_filters: Arc<DashMap<MsgKind, broadcast::Sender<RawNetMessage>>>,
     oneshot_kind_filters: Arc<DashMap<MsgKind, oneshot::Sender<RawNetMessage>>>,
     rest: RingBuffer<RawNetMessage>,
+    // SteamEdge: cancelled when nothing more can arrive
+    closed: CancellationToken,
 }
 
 impl MessageFilter {
     pub fn new<Input: Stream<Item = crate::connection::Result<RawNetMessage>> + Send + 'static>(
         source: Input,
+        stop: CancellationToken,
     ) -> Self {
         let filter = MessageFilter {
             job_id_filters: Default::default(),
@@ -70,12 +74,14 @@ impl MessageFilter {
             notification_filters: Default::default(),
             oneshot_kind_filters: Default::default(),
             rest: RingBuffer::new(32),
+            closed: CancellationToken::new(),
         };
 
         let filter_send = filter.clone();
         spawn(async move {
             let mut source = pin!(source);
-            while let Some(res) = source.next().await {
+            // SteamEdge: also ends with the connection it belongs to, so that its socket is closed
+            while let Some(Some(res)) = stop.run_until_cancelled(source.next()).await {
                 match res {
                     Ok(message) => {
                         debug!(job_id = message.header.target_job_id.0, kind = ?message.kind, "processing message");
@@ -120,8 +126,13 @@ impl MessageFilter {
                     }
                 }
             }
+            filter_send.closed.cancel();
         });
         filter
+    }
+
+    pub fn closed(&self) -> CancellationToken {
+        self.closed.clone()
     }
 
     pub fn on_job_id(&self, id: JobId) -> oneshot::Receiver<RawNetMessage> {

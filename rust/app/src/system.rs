@@ -84,8 +84,8 @@ fn allowed(url: &str) -> bool {
         || rest.strip_prefix("Miabeyefendi/SteamEdge/releases").is_some_and(|r| r.is_empty() || (r.starts_with('/') && plain(r, "_./-")))
 }
 
-pub fn open_folder(path: &Path) -> bool {
-    path.is_dir() && shell_open(&HSTRING::from(path))
+pub fn open_path(path: &Path) -> bool {
+    path.exists() && shell_open(&HSTRING::from(path))
 }
 
 fn shell_open(target: &HSTRING) -> bool {

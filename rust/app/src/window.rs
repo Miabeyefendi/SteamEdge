@@ -2,17 +2,21 @@
 
 use crate::fit::{self, Rect, Size};
 use crate::storage::Read;
-use crate::{App, accounts};
+use crate::{App, accounts, login, session};
 use serde_json::json;
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::webview::{Color, NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::System::RemoteDesktop::{NOTIFY_FOR_THIS_SESSION, WTSRegisterSessionNotification};
 use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
-use windows::Win32::UI::WindowsAndMessaging::{WM_SIZING, WMSZ_BOTTOM, WMSZ_BOTTOMLEFT, WMSZ_LEFT, WMSZ_TOP, WMSZ_TOPLEFT, WMSZ_TOPRIGHT};
+use windows::Win32::UI::WindowsAndMessaging::{
+    PBT_APMRESUMEAUTOMATIC, WM_POWERBROADCAST, WM_SIZING, WM_WTSSESSION_CHANGE, WMSZ_BOTTOM, WMSZ_BOTTOMLEFT, WMSZ_LEFT, WMSZ_TOP,
+    WMSZ_TOPLEFT, WMSZ_TOPRIGHT, WTS_SESSION_UNLOCK,
+};
 
 const FILE: &str = "window.json";
 const TRAY: &str = "tray";
@@ -223,6 +227,88 @@ pub fn open_add_account(app: &AppHandle) {
     }
 }
 
+/// What every window of the app has: the bridge, and only the app's own pages. No popups, no way out of them.
+fn own_pages<'a>(state: &App, window: WebviewWindowBuilder<'a, Wry, AppHandle>) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
+    let bridge = format!(
+        "(() => {{\nconst APP_VERSION = '{}';\n{}\n((require, __dirname) => {{\n{}\n}})((name) => modules[name], '');\n}})();",
+        env!("CARGO_PKG_VERSION"),
+        include_str!("bridge.js"),
+        include_str!("../../../preload.js")
+    );
+    window
+        .browser_accelerator_keys(false)
+        .data_directory(state.storage.cache("webview"))
+        .additional_browser_args(&browser_args(state))
+        .initialization_script(bridge)
+        .on_navigation(|url| url.host_str() == Some("tauri.localhost"))
+        .on_new_window(|_, _| NewWindowResponse::Deny)
+}
+
+// ---- signing in again ----
+
+/// A small window with the sign-in of one saved account. The main window and the other accounts stay as they are.
+pub fn open_relogin(app: &AppHandle, id: &str, name: &str) -> serde_json::Value {
+    let state = app.state::<App>();
+    let same = std::mem::replace(&mut *state.login.expected.lock().unwrap(), id.to_owned()) == id;
+    if let Some(open) = app.get_webview_window(login::AGAIN) {
+        if same {
+            let _ = open.show();
+            let _ = open.set_focus();
+            return json!({ "ok": true });
+        }
+        let _ = open.destroy();
+    }
+    state.login.stop(login::AGAIN);
+    let query = tauri::Url::parse_with_params("http://tauri.localhost/", [("relogin", id), ("name", name)]);
+    let page = format!("{LOGIN_PAGE}?{}", query.ok().and_then(|u| u.query().map(str::to_owned)).unwrap_or_default());
+    let window = own_pages(&state, WebviewWindowBuilder::new(app, login::AGAIN, WebviewUrl::App(page.into())))
+        .title("SteamEdge")
+        .decorations(false)
+        .visible(false)
+        .resizable(false)
+        .skip_taskbar(true)
+        .background_color(Color(0x0f, 0x17, 0x20, 0xff))
+        .inner_size(460.0, 640.0)
+        .center()
+        .on_page_load(|win, load| {
+            // it belongs to the main window: in the tray there is nothing to show it over
+            let wanted = main_window(win.app_handle()).is_some_and(|m| m.is_visible().unwrap_or(false));
+            if load.event() == PageLoadEvent::Finished && wanted {
+                let _ = win.show();
+            }
+        });
+    let window = match main_window(app) {
+        Some(main) => window.parent(&main),
+        None => Ok(window),
+    };
+    match window.and_then(|w| w.build()) {
+        Ok(win) => {
+            let app = app.clone();
+            win.on_window_event(move |event| {
+                if let WindowEvent::Destroyed = event
+                    && app.get_webview_window(login::AGAIN).is_none()
+                {
+                    app.state::<App>().login.stop(login::AGAIN);
+                }
+            });
+            json!({ "ok": true })
+        }
+        Err(e) => json!({ "ok": false, "error": e.to_string() }),
+    }
+}
+
+pub fn close_relogin(app: &AppHandle) {
+    if let Some(open) = app.get_webview_window(login::AGAIN) {
+        let _ = open.destroy();
+    }
+}
+
+/// The page shows that it worked for a moment.
+pub async fn close_relogin_soon(app: &AppHandle) {
+    tokio::time::sleep(Duration::from_millis(1500)).await;
+    close_relogin(app);
+}
+
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let state = app.state::<App>();
     let session = accounts::active(&state.storage).is_some();
@@ -231,27 +317,14 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let (design, page) = if session { (fit::PANEL, PANEL_PAGE) } else { (fit::LOGIN, LOGIN_PAGE) };
     *place(app) = Place { design, normal: Some(start), start: Some(start), ..Place::default() };
 
-    let bridge = format!(
-        "(() => {{\nconst APP_VERSION = '{}';\n{}\n((require, __dirname) => {{\n{}\n}})((name) => modules[name], '');\n}})();",
-        env!("CARGO_PKG_VERSION"),
-        include_str!("bridge.js"),
-        include_str!("../../../preload.js")
-    );
     let first = Mutex::new(Some((session && std::env::args().any(|a| a == START_HIDDEN), maximized)));
-    let win = WebviewWindowBuilder::new(app, "main", WebviewUrl::App(page.into()))
+    let win = own_pages(&state, WebviewWindowBuilder::new(app, "main", WebviewUrl::App(page.into())))
         .title("SteamEdge")
         .decorations(false)
         .visible(false)
         .background_color(Color(0x0f, 0x17, 0x20, 0xff))
         .position(start.x, start.y)
         .inner_size(start.width, start.height)
-        .browser_accelerator_keys(false)
-        .data_directory(state.storage.cache("webview"))
-        .additional_browser_args(&browser_args(&state))
-        .initialization_script(bridge)
-        // only the app's own pages: no popups, no way out of them
-        .on_navigation(|url| url.host_str() == Some("tauri.localhost"))
-        .on_new_window(|_, _| NewWindowResponse::Deny)
         .on_page_load(move |win, load| {
             if load.event() != PageLoadEvent::Finished {
                 return;
@@ -263,10 +336,12 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         })
         .build()?;
     set_minimum(&win, design, area_under(app, start));
-    // SAFETY: the window belongs to this thread and `limit_shape` lives as long as the program.
+    // SAFETY: the window belongs to this thread and `watch` lives as long as the program.
     unsafe {
-        let _ = SetWindowSubclass(win.hwnd()?, Some(limit_shape), 1, 0);
+        let _ = SetWindowSubclass(win.hwnd()?, Some(watch), 1, 0);
+        let _ = WTSRegisterSessionNotification(win.hwnd()?, NOTIFY_FOR_THIS_SESSION);
     }
+    let _ = APP.set(app.clone());
     let handle = app.clone();
     let own = win.clone();
     win.on_window_event(move |event| match event {
@@ -340,8 +415,15 @@ fn browser_args(state: &App) -> String {
     args
 }
 
-// Dragging an edge keeps the window between 9:21 and 21:9; the opposite edge stays where it is
-unsafe extern "system" fn limit_shape(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, _id: usize, _data: usize) -> LRESULT {
+static APP: OnceLock<AppHandle> = OnceLock::new();
+
+// Dragging an edge keeps the window between 9:21 and 21:9; the opposite edge stays where it is. The window also hears when the computer wakes up.
+unsafe extern "system" fn watch(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM, _id: usize, _data: usize) -> LRESULT {
+    let woke = (msg == WM_POWERBROADCAST && w.0 as u32 == PBT_APMRESUMEAUTOMATIC)
+        || (msg == WM_WTSSESSION_CHANGE && w.0 as u32 == WTS_SESSION_UNLOCK);
+    if let Some(app) = APP.get().filter(|_| woke) {
+        session::computer_woke(app);
+    }
     if msg == WM_SIZING {
         // SAFETY: with WM_SIZING the system passes a RECT that may be changed until the call returns.
         let r = unsafe { &mut *(l.0 as *mut RECT) };

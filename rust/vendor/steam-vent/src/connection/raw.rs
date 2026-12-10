@@ -52,8 +52,8 @@ impl RawConnection {
         let sender = sender.with(|msg: RawNetMessage| ready(Ok(msg.into_bytes())));
         let receiver = flatten_multi(receiver.map(|res| res.and_then(RawNetMessage::read)));
 
-        let filter = MessageFilter::new(receiver);
         let heartbeat_cancellation_token = CancellationToken::new();
+        let filter = MessageFilter::new(receiver, heartbeat_cancellation_token.clone());
         let mut connection = RawConnection {
             session: Session::default(),
             filter,

@@ -21,6 +21,7 @@ use tokio::sync::mpsc::channel;
 use tokio::time::sleep;
 use tokio_stream::wrappers::ReceiverStream;
 use tokio_stream::StreamExt;
+use tokio_util::sync::CancellationToken;
 use tracing::debug;
 
 pub struct GameCoordinator {
@@ -109,7 +110,7 @@ impl GameCoordinator {
         hello_msg: HelloFn,
     ) -> Result<(Self, RawNetMessage), NetworkError> {
         let (tx, rx) = channel(10);
-        let filter = MessageFilter::new(ReceiverStream::new(rx));
+        let filter = MessageFilter::new(ReceiverStream::new(rx), CancellationToken::new());
         let gc_messages = connection.on::<ClientFromGcMessage>();
         spawn(async move {
             let mut gc_messages = pin!(gc_messages);
