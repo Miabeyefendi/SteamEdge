@@ -27,7 +27,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("refused") => {
             // {"iss":"steam","sub":"76561197960287930","exp":4102444800}
             let made_up = "x.eyJpc3MiOiJzdGVhbSIsInN1YiI6Ijc2NTYxMTk3OTYwMjg3OTMwIiwiZXhwIjo0MTAyNDQ0ODAwfQ.x";
-            match Client::log_on("steamedge_probe", made_up).await {
+            match Client::log_on(made_up).await {
                 Ok(_) => println!("logged on, which must not happen"),
                 Err(e) => println!("refused: {e}"),
             }
@@ -46,7 +46,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 })
                 .await?;
             println!("1. signed in");
-            let client = Client::log_on(&signed_in.account_name, &signed_in.refresh_token).await?;
+            let client = Client::log_on(&signed_in.refresh_token).await?;
             println!("2. logged on, profile name received: {}", !client.persona_name.is_empty());
             client.set_persona(Persona::Online).await?;
             client.play(&[app_id]).await?;

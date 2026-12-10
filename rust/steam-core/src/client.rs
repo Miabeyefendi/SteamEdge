@@ -33,14 +33,15 @@ pub struct Client {
 }
 
 impl Client {
-    /// Connects and logs on with the name and token of an earlier sign-in. Steam refuses an empty name (InvalidName).
-    pub async fn log_on(account_name: &str, refresh_token: &str) -> Result<Self> {
+    /// Connects and logs on with the token of an earlier sign-in.
+    pub async fn log_on(refresh_token: &str) -> Result<Self> {
         let steam_id = auth::steam_id_of(refresh_token)?;
         let servers = ServerList::discover().await?;
         let waiting = UnAuthenticatedConnection::connect(&servers).await?;
         // Steam sends this right after the logon: listen before it
         let info = waiting.one::<CMsgClientAccountInfo>();
-        let connection = waiting.access(account_name, refresh_token).await?;
+        // no account name: the token says which account it is
+        let connection = waiting.access("", refresh_token).await?;
         let info = tokio::time::timeout(std::time::Duration::from_secs(10), info).await;
         let persona_name = match info {
             Ok(Ok(info)) => info.persona_name().to_owned(),

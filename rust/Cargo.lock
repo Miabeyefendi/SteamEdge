@@ -1851,8 +1851,6 @@ dependencies = [
 [[package]]
 name = "steam-vent"
 version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9d416a5598309a8e526c4a5cc24ee1eaed712390f4a96ecc48db019a6ce1300"
 dependencies = [
  "another-steam-totp",
  "async-stream",
