@@ -87,6 +87,120 @@ impl Network {
     }
 }
 
+/// A proxy on 127.0.0.1 for the app window, as src/core/localProxy.js: the window always goes through it, and it sends the traffic through the
+/// proxy of the account on screen, or directly when that account has none. A browser cannot sign in to a proxy by itself, and the window's proxy
+/// can only be set when it is made; this one changes its way out at once when another account comes on screen.
+pub struct Relay {
+    port: u16,
+    upstream: Arc<std::sync::Mutex<Option<Url>>>,
+}
+
+impl Relay {
+    /// Listens on a free port of 127.0.0.1; `run` has to be called inside the runtime.
+    pub fn bind() -> Result<(Relay, std::net::TcpListener)> {
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0))?;
+        listener.set_nonblocking(true)?;
+        let port = listener.local_addr()?.port();
+        Ok((Relay { port, upstream: Arc::default() }, listener))
+    }
+
+    pub fn port(&self) -> u16 {
+        self.port
+    }
+
+    /// The way out from now on: a proxy address, or an empty text for directly. Connections already open stay as they are.
+    pub fn route(&self, proxy: &str) -> Result<()> {
+        *self.upstream.lock().unwrap() = parse_proxy(proxy)?;
+        Ok(())
+    }
+
+    pub async fn run(&self, listener: std::net::TcpListener) {
+        let Ok(listener) = tokio::net::TcpListener::from_std(listener) else { return };
+        while let Ok((client, _)) = listener.accept().await {
+            let upstream = self.upstream.lock().unwrap().clone();
+            tokio::spawn(async move {
+                let _ = relay_one(client, upstream).await;
+            });
+        }
+    }
+}
+
+async fn open(upstream: Option<&Url>, host: &str, port: u16) -> Result<Box<dyn Pipe>> {
+    match upstream {
+        Some(proxy) => through(proxy, host, port).await,
+        None => Ok(Box::new(TcpStream::connect((host, port)).await?)),
+    }
+}
+
+async fn relay_one(mut client: TcpStream, upstream: Option<Url>) -> Result<()> {
+    // byte by byte up to the empty line: what follows belongs to the target
+    let mut head = Vec::new();
+    while !head.ends_with(b"\r\n\r\n") {
+        if head.len() > 16 * 1024 {
+            return Err(refused("too long a request"));
+        }
+        head.push(client.read_u8().await?);
+    }
+    let text = String::from_utf8_lossy(&head).into_owned();
+    let mut lines = text.split("\r\n");
+    let first = lines.next().unwrap_or_default();
+    let mut parts = first.split(' ');
+    let (method, target, version) =
+        (parts.next().unwrap_or_default(), parts.next().unwrap_or_default(), parts.next().unwrap_or("HTTP/1.1"));
+    if method == "CONNECT" {
+        // https (and anything else over TLS): answered once the tunnel is open
+        let Some((host, port)) = target.rsplit_once(':') else {
+            client.write_all(b"HTTP/1.1 400 Bad Request\r\n\r\n").await?;
+            return Ok(());
+        };
+        let (host, port) = (host.trim_matches(['[', ']']), port.parse::<u16>().unwrap_or(0));
+        if host.is_empty() || port == 0 {
+            client.write_all(b"HTTP/1.1 400 Bad Request\r\n\r\n").await?;
+            return Ok(());
+        }
+        let mut pipe = match open(upstream.as_ref(), host, port).await {
+            Ok(pipe) => pipe,
+            Err(e) => {
+                client.write_all(b"HTTP/1.1 502 Bad Gateway\r\n\r\n").await?;
+                return Err(e);
+            }
+        };
+        client.write_all(b"HTTP/1.1 200 Connection Established\r\n\r\n").await?;
+        tokio::io::copy_bidirectional(&mut client, &mut pipe).await?;
+        return Ok(());
+    }
+    // a plain http request: it comes with the full address and goes out on a connection of its own, closed after the answer
+    let Some(url) = Url::parse(target).ok().filter(|u| u.scheme() == "http") else {
+        client.write_all(b"HTTP/1.1 405 Method Not Allowed\r\nConnection: close\r\n\r\n").await?;
+        return Ok(());
+    };
+    let (Some(host), port) = (url.host_str().map(|h| h.trim_matches(['[', ']']).to_owned()), url.port_or_known_default().unwrap_or(80))
+    else {
+        client.write_all(b"HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n").await?;
+        return Ok(());
+    };
+    let mut pipe = match open(upstream.as_ref(), &host, port).await {
+        Ok(pipe) => pipe,
+        Err(e) => {
+            client.write_all(b"HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n").await?;
+            return Err(e);
+        }
+    };
+    let path = &url[url::Position::BeforePath..url::Position::AfterQuery];
+    let mut out = format!("{method} {path} {version}\r\n");
+    for line in lines.filter(|l| !l.is_empty()) {
+        let name = line.split(':').next().unwrap_or_default().trim().to_ascii_lowercase();
+        if !matches!(name.as_str(), "proxy-connection" | "proxy-authorization" | "connection" | "keep-alive") {
+            out.push_str(line);
+            out.push_str("\r\n");
+        }
+    }
+    out.push_str("Connection: close\r\n\r\n");
+    pipe.write_all(out.as_bytes()).await?;
+    tokio::io::copy_bidirectional(&mut client, &mut pipe).await?;
+    Ok(())
+}
+
 fn parse_proxy(text: &str) -> Result<Option<Url>> {
     let text = text.trim();
     if text.is_empty() {
@@ -224,6 +338,57 @@ mod tests {
             pipe.write_all(b"S").await.unwrap();
         });
         port
+    }
+
+    // The relay without a proxy behind it: a CONNECT reaches the target, and a plain request goes out in origin form with its connection closed
+    #[tokio::test]
+    async fn the_relay_goes_out_directly() {
+        let target = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let target_port = target.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            for _ in 0..2 {
+                let (mut pipe, _) = target.accept().await.unwrap();
+                let mut got = vec![0; 4];
+                pipe.read_exact(&mut got).await.unwrap();
+                if got == b"ping" {
+                    pipe.write_all(b"pong").await.unwrap();
+                } else {
+                    let mut rest = Vec::new();
+                    while !rest.ends_with(b"\r\n\r\n") {
+                        rest.push(pipe.read_u8().await.unwrap());
+                    }
+                    let request = format!("{}{}", String::from_utf8_lossy(&got), String::from_utf8_lossy(&rest));
+                    assert!(request.starts_with("GET /a?b=1 HTTP/1.1\r\n"), "{request}");
+                    assert!(request.contains("Connection: close") && !request.contains("Proxy-Connection"), "{request}");
+                    pipe.write_all(b"HTTP/1.1 204 No Content\r\n\r\n").await.unwrap();
+                }
+            }
+        });
+        let (relay, listener) = Relay::bind().unwrap();
+        let port = relay.port();
+        tokio::spawn(async move { relay.run(listener).await });
+        let mut c = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        c.write_all(format!("CONNECT 127.0.0.1:{target_port} HTTP/1.1\r\nHost: x\r\n\r\n").as_bytes()).await.unwrap();
+        let mut answer = vec![0; b"HTTP/1.1 200 Connection Established\r\n\r\n".len()];
+        c.read_exact(&mut answer).await.unwrap();
+        assert!(answer.starts_with(b"HTTP/1.1 200"));
+        c.write_all(b"ping").await.unwrap();
+        let mut pong = [0; 4];
+        c.read_exact(&mut pong).await.unwrap();
+        assert_eq!(&pong, b"pong");
+        let mut p = TcpStream::connect(("127.0.0.1", port)).await.unwrap();
+        let ask = format!("GET http://127.0.0.1:{target_port}/a?b=1 HTTP/1.1\r\nHost: 127.0.0.1\r\nProxy-Connection: keep-alive\r\n\r\n");
+        p.write_all(ask.as_bytes()).await.unwrap();
+        let mut reply = Vec::new();
+        p.read_to_end(&mut reply).await.unwrap();
+        assert!(reply.starts_with(b"HTTP/1.1 204"));
+    }
+
+    #[test]
+    fn the_relay_takes_only_usable_addresses() {
+        let (relay, _listener) = Relay::bind().unwrap();
+        assert!(relay.route("socks5://u:p@host:1080").is_ok() && relay.route("").is_ok());
+        assert!(relay.route("http://host").is_err());
     }
 
     #[tokio::test]

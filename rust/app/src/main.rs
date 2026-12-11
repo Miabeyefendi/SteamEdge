@@ -17,6 +17,7 @@ mod log;
 mod login;
 mod market;
 mod migrate;
+mod proxy;
 mod realistic;
 mod resume;
 mod schedule;
@@ -37,6 +38,9 @@ use storage::Storage;
 use tauri::async_runtime::{JoinHandle, spawn};
 use tauri::{AppHandle, Emitter, Manager, RunEvent, State};
 use translation::Translation;
+
+/// The app, for the few places that are reached without one (the account on screen changing).
+static APP: std::sync::OnceLock<AppHandle> = std::sync::OnceLock::new();
 
 struct App {
     storage: Storage,
@@ -357,6 +361,12 @@ fn change_account(state: &App, id: &str, values: Vec<(String, Value, bool)>) -> 
     if pin {
         state.apply_parental_pin(id);
     }
+    // the window's traffic follows the account's proxy at once
+    if named.iter().any(|k| k == "proxyUrl")
+        && let Some(app) = APP.get()
+    {
+        proxy::route(app);
+    }
     named.extend(changed.iter().cloned());
     state.log.event(id, "settings.account", &format!("keys={}", named.join(",")));
     changed
@@ -392,6 +402,10 @@ fn main() {
         .manage(state)
         .invoke_handler(tauri::generate_handler![ipc])
         .setup(|app| {
+            let _ = APP.set(app.handle().clone());
+            // before the first window: its traffic goes through the relay
+            proxy::start(&app.state::<App>());
+            proxy::route(app.handle());
             system::apply_login_item(&app.state::<App>());
             window::create_tray(app.handle())?;
             window::create(app.handle())?;

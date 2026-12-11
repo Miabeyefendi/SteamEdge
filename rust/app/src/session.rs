@@ -57,6 +57,9 @@ impl App {
 
     fn set_active(&self, id: &str) {
         *self.active.lock().unwrap() = id.to_owned();
+        if let Some(app) = crate::APP.get() {
+            crate::proxy::route(app);
+        }
     }
 
     fn with_slot<R>(&self, id: &str, work: impl FnOnce(&mut Slot) -> R) -> R {

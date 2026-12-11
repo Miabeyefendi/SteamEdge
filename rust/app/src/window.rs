@@ -407,6 +407,10 @@ fn browser_args(state: &App) -> String {
     let mut args =
         String::from("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required");
     args.push_str(" --disable-gpu-shader-disk-cache --disk-cache-size=52428800");
+    // the same for every window: they share one browser and its arguments
+    if let Some(port) = crate::proxy::port() {
+        args.push_str(&format!(" --proxy-server=http://127.0.0.1:{port} --proxy-bypass-list=<local>"));
+    }
     if !s.on("hwAccel") {
         args.push_str(" --disable-gpu");
     }
