@@ -458,6 +458,7 @@ pub fn stop_all(app: &AppHandle, id: &str) {
     stop_farm(app, id, Cause::User);
     hours::stop_all(app, id);
     realistic::finish(app, id, "user stopped");
+    crate::keys::stop(id);
     app.state::<App>().with_jobs(id, |j| j.waiting = None);
     flush_stats(app, id);
 }
@@ -614,6 +615,7 @@ pub fn connection_changed(app: &AppHandle, id: &str) {
     }
     hours::games_again(app, id);
     realistic::games_again(app, id);
+    crate::keys::resume(app, id);
     let waiting = state.with_jobs(id, |j| {
         let busy = j.farm_running() || hours::running(j) || realistic::running(j);
         j.waiting.clone().filter(|_| j.setting_pause.is_none() && !busy)

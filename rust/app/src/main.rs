@@ -4,12 +4,17 @@
 
 mod accounts;
 mod achievements;
+mod chat;
 mod data;
+mod dialog;
+mod fee;
 mod fit;
 mod hours;
 mod jobs;
+mod keys;
 mod log;
 mod login;
+mod market;
 mod realistic;
 mod session;
 mod settings;
@@ -70,7 +75,16 @@ async fn ipc(app: AppHandle, state: State<'_, App>, channel: String, args: Vec<V
             Some(reply) => reply,
             None => match achievements::answer(&app, &channel, arg).await {
                 Some(reply) => reply,
-                None => answer(&app, &state, &channel, arg, args.get(1))?,
+                None => match market::answer(&app, &channel, arg).await {
+                    Some(reply) => reply,
+                    None => match keys::answer(&app, &channel, arg).await {
+                        Some(reply) => reply,
+                        None => match chat::answer(&app, &channel, arg).await {
+                            Some(reply) => reply,
+                            None => answer(&app, &state, &channel, arg, args.get(1))?,
+                        },
+                    },
+                },
             },
         },
     };
@@ -278,6 +292,10 @@ fn change_settings(app: &AppHandle, state: &App, patch: &Value, from: Option<&Va
         state.log.event("-", "settings.general", &format!("keys={}", keys.join(",")));
     }
     applied.extend(jobs::settings_changed(app, &keys, None));
+    // the default reply text follows the language
+    if keys.iter().any(|k| matches!(k.as_str(), "chatAutoReply" | "chatReplyText" | "chatReplyCooldown" | "language")) {
+        chat::apply_all(app);
+    }
     changed.extend(keys);
     Ok((changed, applied))
 }
@@ -355,6 +373,7 @@ fn main() {
             arm_idle(app.handle());
             session::connect_early(app.handle());
             realistic::setup(&app.state::<App>());
+            market::setup(&app.state::<App>());
             jobs::run(app.handle());
             let handle = app.handle().clone();
             std::panic::set_hook(Box::new(move |what| handle.state::<App>().log.crash(&what.to_string())));

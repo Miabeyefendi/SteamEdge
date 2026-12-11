@@ -10,9 +10,9 @@ license = "AGPL-3.0-only"
 authors = ["Miabeyefendi"]
 repository = "https://github.com/Miabeyefendi/SteamEdge"
 
-# steam-vent 0.5.0 with three changes, marked "SteamEdge" in its source: the logon does not send an account name next to a token and has a
-# number of its own, and a connection
-# says when it has ended (Connection::closed) and closes its socket when it is dropped
+# steam-vent 0.5.0 with four changes, marked "SteamEdge" in its source: the logon does not send an account name next to a token and has a
+# number of its own, a connection says when it has ended (Connection::closed) and closes its socket when it is dropped, and a service
+# notification (a method with no response) can be sent
 [patch.crates-io]
 steam-vent = { path = "vendor/steam-vent" }
 

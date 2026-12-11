@@ -220,6 +220,12 @@ pub trait ConnectionTrait {
         msg: Msg,
     ) -> impl Future<Output = Result<Msg::Response>> + Send;
 
+    /// SteamEdge: send a service notification (a method that has no response), such as a chat read mark
+    fn send_notification<Msg: ServiceMethodRequest>(
+        &self,
+        msg: Msg,
+    ) -> impl Future<Output = Result<()>> + Send;
+
     /// Send a message to steam, waiting for a response with the same job id
     fn job<Msg: NetMessage, Rsp: NetMessage>(
         &self,
@@ -338,6 +344,11 @@ impl<C: ConnectionImpl> ConnectionTrait for C {
             .map_err(|_| NetworkError::EOF)?
             .into_message::<ServiceMethodResponseMessage>()?;
         message.into_response::<Msg>()
+    }
+
+    async fn send_notification<Msg: ServiceMethodRequest>(&self, msg: Msg) -> Result<()> {
+        let header = self.session().header(false);
+        self.raw_send(header, ServiceMethodMessage(msg)).await
     }
 
     async fn job<Msg: NetMessage, Rsp: NetMessage>(&self, msg: Msg) -> Result<Rsp> {

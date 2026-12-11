@@ -81,7 +81,7 @@ impl App {
         }
     }
 
-    fn account(&self, id: &str) -> Option<Account> {
+    pub fn account(&self, id: &str) -> Option<Account> {
         accounts::list(&self.storage)
             .into_iter()
             .find(|a| a.steam_id == id)
@@ -198,6 +198,7 @@ pub async fn connect(app: &AppHandle, id: &str) -> Value {
         (s.needs_login, s.status) = (false, Value::Null);
         let (app, id, number) = (app.clone(), id.to_owned(), s.number);
         let (engine, first) = Engine::start(network, token, options, Box::new(move |event| told(&app, &id, number, event)));
+        crate::chat::apply(&state, &engine);
         s.engine = Some(engine);
         first
     });
@@ -287,6 +288,7 @@ fn told(app: &AppHandle, id: &str, number: u64, event: Event) {
             jobs::playing_elsewhere(app, id, blocked);
         }
         Event::Status(status) => status_changed(app, &state, id, &status),
+        Event::Message { from, persona, text, replied } => crate::chat::incoming(app, id, from, persona, text, replied),
     }
 }
 
@@ -466,6 +468,8 @@ async fn switch(app: &AppHandle, id: &str) -> Value {
         return result;
     }
     show_account(&state, &entry);
+    // the price queue, its waiting and its request line were the old account's
+    crate::market::account_changed(app);
     emit(app, "stats:changed", data::stats(&state, id));
     jobs::send_status(app, id);
     json!({ "ok": true, "persona": result["persona"], "steamID": id, "softSwitch": true })

@@ -56,6 +56,16 @@ impl Web {
         self.http.get(url)
     }
 
+    pub fn post(&self, url: impl reqwest::IntoUrl) -> RequestBuilder {
+        self.http.post(url)
+    }
+
+    /// One try and the answer whatever its status: the market reads its own 429 and refusals.
+    pub(crate) async fn once(&self, request: RequestBuilder, cookies: bool, place: &'static str) -> Result<Response> {
+        let request = if cookies { request.header("Cookie", self.cookie_header()) } else { request };
+        request.timeout(Duration::from_secs(20)).send().await.map_err(|e| Error::At(place, Box::new(Error::Request(e.without_url()))))
+    }
+
     pub async fn text(&self, url: &str, patience: Patience, place: &'static str) -> Result<String> {
         self.send(self.get(url), patience, place).await?.text().await.map_err(|e| Error::At(place, Box::new(e.into())))
     }

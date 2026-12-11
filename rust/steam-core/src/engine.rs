@@ -82,6 +82,13 @@ pub enum Event {
     },
     /// A change worth a line in the event log. Never a token, a password or an address.
     Note(&'static str, String),
+    /// A friend wrote; `replied`: the automatic reply went out to them.
+    Message {
+        from: u64,
+        persona: Option<String>,
+        text: String,
+        replied: bool,
+    },
 }
 
 /// What an account keeps for its connection.
@@ -141,6 +148,11 @@ struct State {
     resend: bool,
     stats: HashMap<u32, (Instant, GameStats)>,
     noted: HashMap<&'static str, String>,
+    // the automatic reply to a message and how long one person waits for the next
+    auto_reply: Option<(String, Duration)>,
+    replied: HashMap<u64, Instant>,
+    // the names of friends the chat page has read
+    people: HashMap<u64, String>,
 }
 
 // What a logon gives. Without a client (the tests) nothing is sent.
@@ -658,6 +670,60 @@ impl Engine {
         s.playing.len()
     }
 
+    // A friend wrote: the automatic reply when it is on and this person did not get one within the waiting time, then the page is told
+    fn message(&self, client: Option<Arc<Client>>, from: u64, text: String) {
+        let (reply, persona) = {
+            let mut s = self.state();
+            let reply = s.auto_reply.clone().filter(|(_, wait)| s.replied.get(&from).is_none_or(|at| at.elapsed() >= *wait));
+            if reply.is_some() {
+                s.replied.insert(from, Instant::now());
+            }
+            (reply.map(|(text, _)| text), s.people.get(&from).cloned())
+        };
+        let replied = match (reply, client) {
+            (Some(answer), Some(client)) => {
+                tokio::spawn(async move {
+                    let _ = client.send_message(from, &answer, false).await;
+                });
+                true
+            }
+            _ => false,
+        };
+        (self.tell)(Event::Message { from, persona, text, replied });
+    }
+
+    /// The automatic reply: the text and the minutes one person waits before getting it again; `None` turns it off.
+    pub fn set_auto_reply(&self, reply: Option<(String, f64)>) {
+        let reply = reply.filter(|(text, _)| !text.trim().is_empty()).map(|(text, minutes)| {
+            let minutes = if minutes.is_nan() || minutes == 0.0 { 60.0 } else { minutes.max(1.0) };
+            (text.trim().to_owned(), Duration::from_secs_f64(minutes * 60.0))
+        });
+        self.state().auto_reply = reply;
+    }
+
+    /// The account's friends (mutual, people only) with their name, picture, state and game.
+    pub async fn friends_people(&self) -> Result<Vec<(u64, crate::client::Person)>> {
+        let client = self.client()?;
+        let ids: Vec<u64> = {
+            let s = self.state();
+            let mut ids: Vec<u64> =
+                s.friends.iter().flatten().filter(|(id, r)| **r == 3 && (**id >> 52) & 0xf == 1).map(|(id, _)| *id).collect();
+            ids.sort_unstable();
+            ids
+        };
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let found = client.people(&ids).await;
+        let mut s = self.state();
+        for (id, person) in &found {
+            if let Some(name) = &person.name {
+                s.people.insert(*id, name.clone());
+            }
+        }
+        Ok(ids.into_iter().map(|id| (id, found.get(&id).cloned().unwrap_or_default())).collect())
+    }
+
     fn down(&self) {
         let mut s = self.state();
         (s.connected, s.client, s.web) = (false, None, None);
@@ -705,6 +771,10 @@ impl Engine {
                     }
                     Happened::Own { state, game } => {
                         self.note("steam.own", format!("state={state} game={game}"));
+                        continue;
+                    }
+                    Happened::Message { from, text } => {
+                        self.message(live.client.clone(), from, text);
                         continue;
                     }
                 },

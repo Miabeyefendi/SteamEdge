@@ -7,6 +7,7 @@ pub mod engine;
 pub mod farm;
 pub mod keyvalues;
 pub mod library;
+pub mod market;
 pub mod network;
 pub mod realistic;
 pub mod stats;
