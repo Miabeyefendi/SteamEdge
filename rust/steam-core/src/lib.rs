@@ -1,5 +1,6 @@
 //! Steam for SteamEdge: sign-in, the connection to Steam's servers and the statistics of a game. No Steam client is needed.
 
+pub mod achievements;
 pub mod auth;
 pub mod client;
 pub mod engine;
@@ -7,6 +8,7 @@ pub mod farm;
 pub mod keyvalues;
 pub mod library;
 pub mod network;
+pub mod realistic;
 pub mod stats;
 pub mod sync;
 pub mod web;

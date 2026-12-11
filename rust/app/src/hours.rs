@@ -636,7 +636,7 @@ pub async fn after_cards(app: &AppHandle, id: &str) {
     let state = app.state::<App>();
     let label = state.account_label(id);
     let Some(engine) = state.engine(id) else { return };
-    if state.with_jobs(id, |j| running(j)) {
+    if state.with_jobs(id, |j| running(j) || crate::realistic::running(j)) {
         return;
     }
     let ids: Vec<u32> = state
@@ -667,7 +667,7 @@ pub async fn after_cards(app: &AppHandle, id: &str) {
         .take(limit)
         .map(|o| Game { app_id: o.app_id, name: o.name.clone(), remaining: 0, playtime_min: o.playtime_min })
         .collect();
-    if games.is_empty() || state.with_jobs(id, |j| running(j)) {
+    if games.is_empty() || state.with_jobs(id, |j| running(j) || crate::realistic::running(j)) {
         return;
     }
     let count = games.len();

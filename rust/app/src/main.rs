@@ -9,6 +9,7 @@ mod hours;
 mod jobs;
 mod log;
 mod login;
+mod realistic;
 mod session;
 mod settings;
 mod storage;
@@ -349,6 +350,7 @@ fn main() {
             window::create(app.handle())?;
             arm_idle(app.handle());
             session::connect_early(app.handle());
+            realistic::setup(&app.state::<App>());
             jobs::run(app.handle());
             let handle = app.handle().clone();
             std::panic::set_hook(Box::new(move |what| handle.state::<App>().log.crash(&what.to_string())));

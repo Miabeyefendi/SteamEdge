@@ -67,7 +67,16 @@ impl Web {
     /// Sends a request with the account's cookies. What passes by itself (no network, 429, 5xx) is tried again after 1.5 s, 3 s...
     /// `place` names the request in the message of an error.
     pub async fn send(&self, request: RequestBuilder, patience: Patience, place: &'static str) -> Result<Response> {
-        let request = request.header("Cookie", self.cookie_header()).timeout(patience.limit).build()?;
+        self.send_as(request.header("Cookie", self.cookie_header()), patience, place).await
+    }
+
+    /// A public address: the account's cookies are not sent where nothing needs them.
+    pub async fn public_json(&self, url: &str, patience: Patience, place: &'static str) -> Result<serde_json::Value> {
+        self.send_as(self.get(url), patience, place).await?.json().await.map_err(|e| Error::At(place, Box::new(e.into())))
+    }
+
+    async fn send_as(&self, request: RequestBuilder, patience: Patience, place: &'static str) -> Result<Response> {
+        let request = request.timeout(patience.limit).build()?;
         let mut tried = 0;
         loop {
             tried += 1;

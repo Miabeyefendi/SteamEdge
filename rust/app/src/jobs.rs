@@ -3,7 +3,7 @@
 //!
 //! One task moves every farm once a second. Nothing here is locked across an await.
 
-use crate::{App, data, emit, hours, now_ms};
+use crate::{App, data, emit, hours, now_ms, realistic};
 use chrono::Local;
 use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
@@ -71,6 +71,7 @@ pub struct Jobs {
     pub(crate) boost_play: Vec<u32>,
     pub(crate) sequential_play: Vec<u32>,
     boost_earned_ms: u64,
+    pub(crate) realistic: Option<realistic::Run>,
 }
 
 impl Jobs {
@@ -79,7 +80,7 @@ impl Jobs {
     }
 
     pub fn running(&self) -> bool {
-        self.farm_running() || hours::running(self)
+        self.farm_running() || hours::running(self) || realistic::running(self)
     }
 
     pub fn kinds(&self) -> Vec<&'static str> {
@@ -89,6 +90,9 @@ impl Jobs {
         }
         if hours::running(self) {
             kinds.push("hours");
+        }
+        if realistic::running(self) {
+            kinds.push("realistic");
         }
         kinds
     }
@@ -103,6 +107,7 @@ impl Jobs {
             out.push(json!({ "kind": "card", "games": names, "more": 0 }));
         }
         out.extend(hours::detail(self));
+        out.extend(realistic::detail(self));
         out.into()
     }
 
@@ -452,6 +457,7 @@ pub fn stop_farm(app: &AppHandle, id: &str, cause: Cause) {
 pub fn stop_all(app: &AppHandle, id: &str) {
     stop_farm(app, id, Cause::User);
     hours::stop_all(app, id);
+    realistic::finish(app, id, "user stopped");
     app.state::<App>().with_jobs(id, |j| j.waiting = None);
     flush_stats(app, id);
 }
@@ -474,13 +480,16 @@ pub fn delay_farm(app: &AppHandle, id: &str, why: &str) -> bool {
     true
 }
 
-/// The paused farm goes on. `force`: even while hour boosting runs (the pause setting was turned off).
+/// The paused farm goes on, never while Realistic Mode runs. `force`: even while hour boosting runs (the pause setting was turned off).
 pub fn resume_farm(app: &AppHandle, id: &str, force: bool) {
     let state = app.state::<App>();
     if state.engine(id).is_none() {
         return;
     }
-    let Some(w) = state.with_jobs(id, |j| if !force && hours::running(j) { None } else { j.waiting.take() }) else { return };
+    let Some(w) = state.with_jobs(id, |j| if realistic::running(j) || (!force && hours::running(j)) { None } else { j.waiting.take() })
+    else {
+        return;
+    };
     start_farm(app, id, w.mode, w.games, w.duration_ms, Some(w.place));
     event(app, id, "cardResumed", "Kaldığı yerden sürüyor.", "Çalışıyor", "Kart Düşürme", json!({}));
 }
@@ -568,6 +577,7 @@ pub fn run(app: &AppHandle) {
                 step_one(&app, id, now);
                 hours::step(&app, id, now, earning);
                 hours::waited(&app, id, now);
+                realistic::step(&app, id, now);
                 count_time(&app, id, now, earning);
             }
             let due: Vec<(String, Waiting)> = state
@@ -603,8 +613,11 @@ pub fn connection_changed(app: &AppHandle, id: &str) {
         engine.play(Owner::Card, &ids);
     }
     hours::games_again(app, id);
-    let waiting =
-        state.with_jobs(id, |j| j.waiting.clone().filter(|_| j.setting_pause.is_none() && !j.farm_running() && !hours::running(j)));
+    realistic::games_again(app, id);
+    let waiting = state.with_jobs(id, |j| {
+        let busy = j.farm_running() || hours::running(j) || realistic::running(j);
+        j.waiting.clone().filter(|_| j.setting_pause.is_none() && !busy)
+    });
     if let Some(w) = waiting.filter(|_| engine.connected()) {
         state.with_jobs(id, |j| j.waiting = None);
         start_farm(app, id, w.mode, w.games, w.duration_ms, Some(w.place));
@@ -1077,7 +1090,10 @@ pub async fn answer(app: &AppHandle, channel: &str, arg: &Value) -> Option<Value
             }
             json!({ "ok": true, "steamID": Some(id).filter(|i| !i.is_empty()) })
         }
-        _ => return hours::answer(app, channel, arg).await,
+        _ => match hours::answer(app, channel, arg).await {
+            Some(reply) => reply,
+            None => return realistic::answer(app, channel, arg).await,
+        },
     })
 }
 

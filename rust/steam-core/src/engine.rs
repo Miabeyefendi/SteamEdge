@@ -3,9 +3,11 @@
 //! A single task owns the connection. Everything the app wants is noted in `State` and sent by that task, so a game, a visibility and a
 //! reconnect can never cross each other.
 
+use crate::achievements::{self, List, NO_SCHEMA, PROTECTED};
 use crate::client::{Client, Happened, MAX_GAMES, Persona, Profile};
 use crate::library::{self, Badges, Owned};
 use crate::network::Network;
+use crate::stats::GameStats;
 use crate::web::{Web, currency_name, xml_text};
 use crate::{Error, Result};
 use futures_util::StreamExt;
@@ -31,6 +33,8 @@ const PULSE: Duration = Duration::from_secs(60);
 /// How long a session that was told nothing about the other device waits before it tries its games again.
 const PLAYING_WAIT: Duration = Duration::from_secs(120);
 /// The access token of the web pages lasts a day.
+// the schema does not change and the values are kept in step with our own writes
+const STATS_LIFE: Duration = Duration::from_secs(300);
 const WEB_LIFE: Duration = Duration::from_secs(12 * 3600);
 
 const LOGGED_IN_ELSEWHERE: i32 = 6;
@@ -50,6 +54,8 @@ fn permanent(eresult: Option<i32>) -> bool {
 /// The jobs that open games, most important first: when more than 32 are wanted, the later ones wait.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Owner {
+    /// A game opened only while an achievement of it is written: some games take a write only while they look played.
+    Writing,
     Realistic,
     Card,
     Hours,
@@ -133,6 +139,7 @@ struct State {
     licenses: Vec<(u32, u32, u64)>,
     // a job sent its games: they go to Steam even when the list is the same (fast mode drops cards on it)
     resend: bool,
+    stats: HashMap<u32, (Instant, GameStats)>,
     noted: HashMap<&'static str, String>,
 }
 
@@ -146,6 +153,12 @@ type Dial = Box<dyn Fn() -> BoxFuture<'static, Result<Live>> + Send + Sync>;
 type Probe = Box<dyn Fn() -> BoxFuture<'static, bool> + Send + Sync>;
 type Tell = Box<dyn Fn(Event) + Send + Sync>;
 type Wakes = mpsc::UnboundedReceiver<Wake>;
+
+fn recount(s: &mut State) {
+    let mut seen = HashSet::new();
+    s.playing = s.owners.values().flatten().copied().filter(|id| seen.insert(*id)).take(MAX_GAMES).collect();
+    s.resend = true;
+}
 
 pub struct Engine {
     pub steam_id: u64,
@@ -261,9 +274,7 @@ impl Engine {
             } else {
                 s.owners.insert(owner, app_ids.to_vec());
             }
-            let mut seen = HashSet::new();
-            s.playing = s.owners.values().flatten().copied().filter(|id| seen.insert(*id)).take(MAX_GAMES).collect();
-            s.resend = true;
+            recount(s);
         });
     }
 
@@ -375,6 +386,114 @@ impl Engine {
         );
         self.note("badges.read", sign);
         Ok(read)
+    }
+
+    // ---- achievements ----
+
+    async fn stats(&self, app_id: u32) -> Result<Option<GameStats>> {
+        if let Some((_, kept)) = self.state().stats.get(&app_id).filter(|(at, _)| at.elapsed() < STATS_LIFE) {
+            return Ok(Some(kept.clone()));
+        }
+        let read = self.client()?.game_stats(app_id).await?;
+        if let Some(stats) = &read {
+            self.state().stats.insert(app_id, (Instant::now(), stats.clone()));
+        }
+        Ok(read)
+    }
+
+    /// `None`: all games, after a change made somewhere else.
+    pub fn forget_stats(&self, app_id: Option<u32>) {
+        let mut s = self.state();
+        match app_id {
+            Some(id) => drop(s.stats.remove(&id)),
+            None => s.stats.clear(),
+        }
+    }
+
+    /// The achievements with their state, rarity and unlock time; `None` when the game has none.
+    pub async fn achievements(&self, app_id: u32, fresh: bool) -> Result<Option<List>> {
+        if fresh {
+            self.forget_stats(Some(app_id));
+        }
+        let Some(stats) = self.stats(app_id).await?.filter(|s| !s.achievements.is_empty()) else { return Ok(None) };
+        let web = self.web().await.ok();
+        let times = async {
+            match &web {
+                Some(w) => achievements::unlock_times(w, self.steam_id, app_id).await,
+                None => HashMap::new(),
+            }
+        };
+        let ((rarity, rarity_ok), times) = futures_util::join!(achievements::rarity(web.as_deref(), app_id), times);
+        Ok(Some(List { achievements: achievements::shown(&stats, &rarity, &times), rarity_ok }))
+    }
+
+    /// Unlocks (true) or locks achievements by their api names; the number sent. Protected ones are left out: Steam refuses them with EResult 8.
+    pub async fn set_achievements(&self, app_id: u32, changes: &[(String, bool)]) -> Result<usize> {
+        let opened = self.hold_open(app_id);
+        if opened {
+            // Steam needs a moment to take the game as played
+            sleep(Duration::from_millis(1200)).await;
+        }
+        let result = self.write_achievements(app_id, changes).await;
+        if opened {
+            self.change(|s| {
+                if let Some(list) = s.owners.get_mut(&Owner::Writing) {
+                    if let Some(i) = list.iter().position(|id| *id == app_id) {
+                        list.remove(i);
+                    }
+                    if list.is_empty() {
+                        s.owners.remove(&Owner::Writing);
+                    }
+                }
+                recount(s);
+            });
+        }
+        result
+    }
+
+    // false when the game is already open, or a game of the account plays on another device (opening one would take that session)
+    fn hold_open(&self, app_id: u32) -> bool {
+        let mut s = self.state();
+        if s.blocked || s.playing.contains(&app_id) {
+            return false;
+        }
+        s.owners.entry(Owner::Writing).or_default().push(app_id);
+        recount(&mut s);
+        drop(s);
+        self.changed.notify_one();
+        true
+    }
+
+    // Steam checks every write against the crc it holds. A refusal on a crc read before someone else's write is tried once more on a fresh read.
+    async fn write_achievements(&self, app_id: u32, changes: &[(String, bool)]) -> Result<usize> {
+        for attempt in 0..2 {
+            let Some(mut stats) = self.stats(app_id).await? else { return Err(Error::Said(NO_SCHEMA)) };
+            let is_protected = |name: &str| stats.achievements.iter().any(|a| a.api_name == name && a.protected);
+            if !changes.is_empty() && changes.iter().all(|(name, _)| is_protected(name)) {
+                return Err(Error::Said(PROTECTED));
+            }
+            let wanted: Vec<(&str, bool)> = changes.iter().map(|(n, u)| (n.as_str(), *u)).collect();
+            let values = stats.changed_values(&wanted);
+            if values.is_empty() {
+                return Ok(0);
+            }
+            match self.client()?.store_stats(&mut stats, values).await {
+                Ok(()) => {
+                    if let Some(kept) = self.state().stats.get_mut(&app_id) {
+                        kept.1 = stats;
+                    }
+                    return Ok(changes.len());
+                }
+                Err(e @ Error::Steam(code)) => {
+                    self.forget_stats(Some(app_id));
+                    if code != 8 || attempt > 0 {
+                        return Err(e);
+                    }
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Err(Error::Steam(8))
     }
 
     pub async fn owned_games(&self) -> Result<Vec<Owned>> {

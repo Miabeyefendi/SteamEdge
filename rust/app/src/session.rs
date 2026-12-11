@@ -246,24 +246,28 @@ fn needs_login(app: &AppHandle, id: &str, eresult: Option<i32>) {
 
 /// Something the user should hear about. The page shows it; for an account in the background it also goes into that account's own feed.
 pub fn account_event(app: &AppHandle, id: &str, mut event: Value) {
-    const FEED: &str = "activityFeed";
     let state = app.state::<App>();
     let active = state.active() == id;
     if !active && event["feedEntry"].is_object() {
-        let mut entry = event["feedEntry"].clone();
-        entry["ts"] = now_ms().into();
-        state.with_data(id, |r| {
-            let mut list = r["entries"][FEED]["v"].as_array().cloned().unwrap_or_default();
-            list.insert(0, entry);
-            list.truncate(30);
-            r["entries"][FEED] = json!({ "v": list, "ts": now_ms() });
-        });
-        data::save_soon(app, id);
+        add_feed(app, id, event["feedEntry"].clone());
     }
     event["steamID"] = id.into();
     event["accountRef"] = state.account_name(id).into();
     event["activeIds"] = active.into();
     emit(app, "account:event", event);
+}
+
+/// A line in the activity feed of an account that is not on screen; the page shows it when that account is opened.
+pub fn add_feed(app: &AppHandle, id: &str, mut entry: Value) {
+    const FEED: &str = "activityFeed";
+    entry["ts"] = now_ms().into();
+    app.state::<App>().with_data(id, |r| {
+        let mut list = r["entries"][FEED]["v"].as_array().cloned().unwrap_or_default();
+        list.insert(0, entry);
+        list.truncate(30);
+        r["entries"][FEED] = json!({ "v": list, "ts": now_ms() });
+    });
+    data::save_soon(app, id);
 }
 
 // ---- what an engine tells ----
