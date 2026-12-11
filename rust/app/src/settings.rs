@@ -23,7 +23,15 @@ impl Settings {
     pub fn load(storage: &Storage) -> Self {
         let mut values = defaults();
         match storage.read(FILE) {
-            Read::Found(Value::Object(saved)) => values.extend(saved),
+            Read::Found(Value::Object(saved)) => {
+                // a file of an older version: old names and removed or merged settings are carried over once
+                let mut saved = crate::migrate::keys(Value::Object(saved)).as_object().cloned().unwrap_or_default();
+                let moved = crate::migrate::settings(&mut saved);
+                values.extend(saved);
+                if moved {
+                    let _ = storage.write(FILE, &Value::Object(values.clone()));
+                }
+            }
             // the welcome window asks which pages to use
             Read::Missing => {
                 values.insert("setupDone".into(), false.into());

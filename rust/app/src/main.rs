@@ -4,6 +4,7 @@
 
 mod accounts;
 mod achievements;
+mod backup;
 mod chat;
 mod data;
 mod dialog;
@@ -15,6 +16,7 @@ mod keys;
 mod log;
 mod login;
 mod market;
+mod migrate;
 mod realistic;
 mod resume;
 mod schedule;
@@ -83,7 +85,10 @@ async fn ipc(app: AppHandle, state: State<'_, App>, channel: String, args: Vec<V
                         Some(reply) => reply,
                         None => match chat::answer(&app, &channel, arg).await {
                             Some(reply) => reply,
-                            None => answer(&app, &state, &channel, arg, args.get(1))?,
+                            None => match backup::answer(&app, &channel).await {
+                                Some(reply) => reply,
+                                None => answer(&app, &state, &channel, arg, args.get(1))?,
+                            },
                         },
                     },
                 },
@@ -220,7 +225,7 @@ fn arm_idle(app: &AppHandle) {
     }
 }
 
-fn settings_for_page(state: &App) -> Value {
+pub(crate) fn settings_for_page(state: &App) -> Value {
     let id = state.active();
     let mut out = state.settings_of(&id);
     let engine = state.engine(&id);
@@ -234,7 +239,6 @@ fn settings_for_page(state: &App) -> Value {
 
 /// Writes what really changed: the account's own values into its file, the rest into the settings. `from` is the account the page showed.
 fn change_settings(app: &AppHandle, state: &App, patch: &Value, from: Option<&Value>) -> Result<(Vec<String>, Vec<Value>), String> {
-    const NOT_WRITTEN: &str = "Ayar dosyası yazılamadı. Açılışta okunamadığı için korunuyor olabilir.";
     let mut patch = patch.as_object().cloned().unwrap_or_default();
     if patch.get("protectTokens") == Some(&true.into()) && !accounts::sealing_works() {
         return Err("Windows şifrelemesi bu bilgisayarda kullanılamıyor.".into());
@@ -262,7 +266,21 @@ fn change_settings(app: &AppHandle, state: &App, patch: &Value, from: Option<&Va
     }
     let mut changed = change_account(state, &id, mine);
     let mut applied = jobs::settings_changed(app, &changed, Some(&id));
+    let (keys, more) = apply_general(app, state, general)?;
+    applied.extend(more);
+    changed.extend(keys);
+    Ok((changed, applied))
+}
 
+/// Writes settings that belong to no account and does what each change needs. Returns the keys that changed.
+pub(crate) fn apply_general(
+    app: &AppHandle,
+    state: &App,
+    general: serde_json::Map<String, Value>,
+) -> Result<(Vec<String>, Vec<Value>), String> {
+    const NOT_WRITTEN: &str = "Ayar dosyası yazılamadı. Açılışta okunamadığı için korunuyor olabilir.";
+    let id = state.active();
+    let mut applied = Vec::new();
     let (keys, language, seal, level) = {
         let mut s = state.settings.lock().unwrap();
         let keys = s.apply(&state.storage, &Value::Object(general))?;
@@ -298,8 +316,7 @@ fn change_settings(app: &AppHandle, state: &App, patch: &Value, from: Option<&Va
     if keys.iter().any(|k| matches!(k.as_str(), "chatAutoReply" | "chatReplyText" | "chatReplyCooldown" | "language")) {
         chat::apply_all(app);
     }
-    changed.extend(keys);
-    Ok((changed, applied))
+    Ok((keys, applied))
 }
 
 fn change_account(state: &App, id: &str, values: Vec<(String, Value, bool)>) -> Vec<String> {

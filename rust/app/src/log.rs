@@ -80,6 +80,15 @@ impl Log {
         };
     }
 
+    /// The danger zone: the log files and the connection history go.
+    pub fn clear(&self) {
+        for name in ["steamedge.log", "connection.log", "crash.log", "events.log"] {
+            let _ = fs::remove_file(self.dir.join(name));
+            let _ = fs::remove_file(self.dir.join(format!("{name}.1")));
+        }
+        self.history.lock().unwrap().clear();
+    }
+
     pub fn dir(&self) -> &Path {
         &self.dir
     }

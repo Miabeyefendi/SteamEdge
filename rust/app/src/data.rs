@@ -117,6 +117,12 @@ impl App {
         }
     }
 
+    /// The danger zone: every account's data is dropped without being written.
+    pub fn forget_all_data(&self) {
+        self.data.pending.lock().unwrap().clear();
+        self.data.known.lock().unwrap().clear();
+    }
+
     pub fn data_text(&self, id: &str, key: &str) -> String {
         self.with_data(id, |r| r[key].as_str().unwrap_or_default().to_owned())
     }

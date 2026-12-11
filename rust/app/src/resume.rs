@@ -294,6 +294,15 @@ pub fn keep(app: &AppHandle, id: &str) {
     }
 }
 
+/// Every local file goes (the danger zone): nothing is written down any more until the next start.
+pub fn clear_all(app: &AppHandle) {
+    let state = app.state::<App>();
+    with(|s| {
+        clear(&state, s);
+        s.ended = true;
+    });
+}
+
 /// What an account that is gone had left running is not started again.
 pub fn forget(id: &str) {
     with(|s| s.pending.remove(id));

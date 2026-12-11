@@ -747,7 +747,7 @@ async fn export_csv(app: &AppHandle, rows: &Value) -> Value {
     let stamp = chrono::Utc::now().format("%Y-%m-%d");
     let folder = crate::dialog::documents().unwrap_or_else(|| state.storage.root().to_path_buf());
     let default = folder.join(format!("steamedge-inventory-{stamp}.csv"));
-    let file = match crate::dialog::save_csv(app, state.t("Envanteri CSV olarak kaydet"), default).await {
+    let file = match crate::dialog::save(app, state.t("Envanteri CSV olarak kaydet"), crate::dialog::CSV, default).await {
         Ok(Some(file)) => file,
         Ok(None) => return json!({ "ok": false, "canceled": true }),
         Err(e) => return json!({ "ok": false, "error": e }),
