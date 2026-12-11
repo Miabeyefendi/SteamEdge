@@ -60,7 +60,8 @@ fn gcm(key: &[u8], nonce: &[u8], body: &[u8], tag: &[u8]) -> Option<Vec<u8>> {
         };
         let mut out = vec![0u8; body.len()];
         let mut written = 0u32;
-        let done = BCryptDecrypt(handle, Some(body), Some(std::ptr::from_ref(&info).cast()), None, Some(&mut out), &mut written, BCRYPT_FLAGS(0));
+        let done =
+            BCryptDecrypt(handle, Some(body), Some(std::ptr::from_ref(&info).cast()), None, Some(&mut out), &mut written, BCRYPT_FLAGS(0));
         let _ = BCryptDestroyKey(handle);
         done.ok().ok()?;
         out.truncate(written as usize);
