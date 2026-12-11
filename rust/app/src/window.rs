@@ -164,6 +164,13 @@ fn changed(app: &AppHandle, win: &WebviewWindow) {
     }
 }
 
+static LOADED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The main page has loaded once: what is sent to it from now on is heard.
+pub fn page_loaded() -> bool {
+    LOADED.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 fn keep_quiet(app: &AppHandle) {
     place(app).quiet_until = Instant::now() + Duration::from_millis(1500);
 }
@@ -329,6 +336,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
             if load.event() != PageLoadEvent::Finished {
                 return;
             }
+            LOADED.store(true, std::sync::atomic::Ordering::Relaxed);
             apply_zoom(win.app_handle());
             if let Some((hidden, maximized)) = first.lock().unwrap().take() {
                 first_show(win.app_handle(), hidden, maximized);

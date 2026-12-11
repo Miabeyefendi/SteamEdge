@@ -222,6 +222,13 @@ pub async fn connect(app: &AppHandle, id: &str) -> Value {
 fn needs_login(app: &AppHandle, id: &str, eresult: Option<i32>) {
     let state = app.state::<App>();
     let Some(entry) = state.account(id) else { return };
+    // its jobs stop and wait for the next login, as after a restart
+    if state.with_jobs(id, |j| j.running() || j.waiting.is_some()) {
+        if state.settings.lock().unwrap().value("resumeJobs") != false {
+            crate::resume::keep(app, id);
+        }
+        jobs::stop_all(app, id);
+    }
     let engine = state.with_slot(id, |s| {
         s.needs_login = true;
         s.engine.take()
@@ -488,6 +495,7 @@ async fn remove(app: &AppHandle, id: &str) -> Value {
     let seal = state.settings.lock().unwrap().on("protectTokens");
     let Ok(Some(left)) = accounts::remove(&state.storage, id, seal) else { return refused(NO_ACCOUNT) };
     end(app, id);
+    crate::resume::forget(id);
     // otherwise the old lists would be back when the account is added again
     state.forget_data(id);
     if !was_active {

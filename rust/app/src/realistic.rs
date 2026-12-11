@@ -70,9 +70,35 @@ pub struct Run {
     active: Active,
     writing: bool,
     unlocked_now: HashMap<u32, usize>,
+    /// the options as the page gave them, for a restart to write down
+    option_list: Value,
 }
 
 static SERIAL: AtomicU64 = AtomicU64::new(1);
+
+/// The run as a restart writes it down: what is still to be unlocked in each game and the time that is left. Not one the schedule started.
+pub fn saved(j: &Jobs, now: u64) -> Option<Value> {
+    let r = j.realistic.as_ref().filter(|_| !j.gr_schedule_started)?;
+    let a = &r.active;
+    let rest = a.queue.get(a.index..).unwrap_or_default();
+    let mut games = Vec::new();
+    for (i, (app_id, name)) in r.games.iter().enumerate().skip(r.index) {
+        // the games at the same time: one merged list, what is left of it is counted per game
+        let left = if a.parallel {
+            rest.iter().filter(|x| x.app_id == *app_id).count()
+        } else if i == r.index {
+            rest.len()
+        } else {
+            r.ready.get(app_id).map_or(0, |g| g.h.queue.len())
+        };
+        if left > 0 {
+            games.push(json!({ "appid": app_id, "name": name.chars().take(120).collect::<String>(), "left": left }));
+        }
+    }
+    games.truncate(64);
+    (!games.is_empty())
+        .then(|| json!({ "games": games, "remainingMs": r.finish_time.saturating_sub(now).max(60_000), "options": r.option_list }))
+}
 
 pub fn running(j: &Jobs) -> bool {
     j.realistic.is_some()
@@ -817,6 +843,7 @@ pub async fn start_for(app: &AppHandle, id: &str, arg: &Value, from_schedule: bo
         },
         writing: false,
         unlocked_now: HashMap::new(),
+        option_list: if arg["optionList"].is_object() { arg["optionList"].clone() } else { json!({}) },
     };
     // the first unlock is not at once: an achievement the moment a game opens is not realistic
     let initial = if run.active.queue.is_empty() { run.active.finish_time.saturating_sub(now) } else { next_delay(&run, now) };

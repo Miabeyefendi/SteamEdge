@@ -72,6 +72,13 @@ pub struct Jobs {
     pub(crate) sequential_play: Vec<u32>,
     boost_earned_ms: u64,
     pub(crate) realistic: Option<realistic::Run>,
+    /// The schedule started this farm: it stops it when its range closes, and a restart does not write it down
+    pub(crate) schedule_started: bool,
+    pub(crate) schedule_key: Option<String>,
+    pub(crate) schedule_busy: bool,
+    pub(crate) gr_schedule_started: bool,
+    pub(crate) gr_schedule_key: Option<String>,
+    pub(crate) gr_schedule_busy: bool,
 }
 
 impl Jobs {
@@ -481,6 +488,29 @@ pub fn delay_farm(app: &AppHandle, id: &str, why: &str) -> bool {
     true
 }
 
+/// The farm as a restart writes it down: the running one, else the one that waits (`paused`). Not one the schedule started.
+pub fn farm_saved(j: &mut Jobs, now: u64) -> Option<Value> {
+    if j.schedule_started {
+        return None;
+    }
+    let entry = |mode: Mode, games: &[Game], duration_ms: u64, place: &Place, paused: bool| {
+        json!({
+            "mode": mode.name(), "games": games_json(games), "durationMs": duration_ms, "index": place.index, "passedMs": place.passed_ms,
+            "sessionElapsedMs": if place.session_start > 0 { now.saturating_sub(place.session_start) } else { 0 }, "paused": paused,
+        })
+    };
+    if let Some(farm) = j.farm.as_mut().filter(|f| f.running) {
+        let place = farm.place(now);
+        return Some(entry(farm.mode, &farm.games, farm.duration_ms, &place, false));
+    }
+    j.waiting.as_ref().map(|w| entry(w.mode, &w.games, w.duration_ms, &w.place, true))
+}
+
+/// A farm written down while it waited goes back to waiting, to go on when what paused it ends.
+pub fn hold_farm(app: &AppHandle, id: &str, mode: Mode, games: Vec<Game>, duration_ms: u64, place: Place) {
+    app.state::<App>().with_jobs(id, |j| j.waiting = Some(Waiting { mode, games, duration_ms, place }));
+}
+
 /// The paused farm goes on, never while Realistic Mode runs. `force`: even while hour boosting runs (the pause setting was turned off).
 pub fn resume_farm(app: &AppHandle, id: &str, force: bool) {
     let state = app.state::<App>();
@@ -616,6 +646,9 @@ pub fn connection_changed(app: &AppHandle, id: &str) {
     hours::games_again(app, id);
     realistic::games_again(app, id);
     crate::keys::resume(app, id);
+    if engine.connected() {
+        crate::resume::after_connect(app, id);
+    }
     let waiting = state.with_jobs(id, |j| {
         let busy = j.farm_running() || hours::running(j) || realistic::running(j);
         j.waiting.clone().filter(|_| j.setting_pause.is_none() && !busy)
@@ -701,7 +734,7 @@ fn card_settings_changed(app: &AppHandle, keys: &[String], only: Option<&str>) -
 
 // ---- the badge page ----
 
-fn game_of(drop: &steam_core::library::Drop, playtime: u32) -> Game {
+pub(crate) fn game_of(drop: &steam_core::library::Drop, playtime: u32) -> Game {
     Game { app_id: drop.app_id, name: drop.name.clone(), remaining: drop.remaining, playtime_min: playtime }
 }
 
@@ -938,7 +971,7 @@ const REFUND_KEEP_MS: u64 = 10 * 60_000;
 
 // Games that can still be refunded: got in the last 14 days and played under 2 hours. Kept ten minutes; when Steam does not answer it is "none",
 // so a failed lookup does not hold the farm back.
-async fn refundable(state: &App, id: &str, playtimes: &HashMap<u32, u32>) -> Vec<u32> {
+pub(crate) async fn refundable(state: &App, id: &str, playtimes: &HashMap<u32, u32>) -> Vec<u32> {
     let now = now_ms();
     let kept = state.with_jobs(id, |j| j.refundable.clone().filter(|(at, _)| now - at < REFUND_KEEP_MS));
     let ids = match kept {

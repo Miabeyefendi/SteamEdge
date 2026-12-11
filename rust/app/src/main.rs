@@ -16,6 +16,8 @@ mod log;
 mod login;
 mod market;
 mod realistic;
+mod resume;
+mod schedule;
 mod session;
 mod settings;
 mod storage;
@@ -371,10 +373,13 @@ fn main() {
             window::create_tray(app.handle())?;
             window::create(app.handle())?;
             arm_idle(app.handle());
+            // before the accounts connect: what an earlier run left running is read first
+            resume::start_up(app.handle());
             session::connect_early(app.handle());
             realistic::setup(&app.state::<App>());
             market::setup(&app.state::<App>());
             jobs::run(app.handle());
+            schedule::run(app.handle());
             let handle = app.handle().clone();
             std::panic::set_hook(Box::new(move |what| handle.state::<App>().log.crash(&what.to_string())));
             Ok(())
@@ -383,6 +388,7 @@ fn main() {
         .expect("SteamEdge could not start")
         .run(|app, event| {
             if let RunEvent::Exit = event {
+                resume::save(app, true);
                 let state = app.state::<App>();
                 state.save_pending();
                 state.log.connection("-", "stopped", &[], None);

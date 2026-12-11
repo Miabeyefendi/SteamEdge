@@ -6,7 +6,7 @@ use crate::{App, data, now_ms};
 use serde_json::{Value, json};
 use std::time::Duration;
 use steam_core::engine::Owner;
-use steam_core::farm::{Cause, Farm, Game, Mode, Options, Out};
+use steam_core::farm::{Cause, Farm, Game, Mode, Options, Out, Place};
 use steam_core::sync::{self, Ledger, Shown, Step, Want};
 use tauri::{AppHandle, Manager};
 
@@ -143,6 +143,28 @@ fn sync_target(state: &App, id: &str, games: &[Game]) -> u32 {
         "library" => number(state, id, "boostSyncLibraryMaxMin").max(0.0) as u32,
         _ => games.iter().map(|g| g.playtime_min).max().unwrap_or(0),
     }
+}
+
+/// The boost and the sequential boost as a restart writes them down.
+pub fn saved(j: &mut Jobs, now: u64) -> (Option<Value>, Option<Value>) {
+    let boost = j.boost.as_ref().filter(|_| boost_running(j)).map(|b| {
+        let r = &b.request;
+        let sync = b.sync.is_some();
+        json!({
+            "appids": r.appids.iter().take(64).collect::<Vec<_>>(), "durationMs": r.duration_ms,
+            "games": r.games.as_deref().map(jobs::games_json), "allItems": r.all.as_deref().map(jobs::games_json),
+            // a synchronising boost works out its own length from the playtimes of the moment, so only the plain ones carry the time already run
+            "sync": sync, "elapsedMs": if !sync && b.start_point > 0 { now.saturating_sub(b.start_point) } else { 0 },
+        })
+    });
+    let sequential = j.hours.as_mut().filter(|f| f.running).map(|f| {
+        let place = f.place(now);
+        json!({
+            "games": jobs::games_json(&f.games), "durationMs": f.duration_ms, "loop": f.options.looping, "index": place.index, "passedMs": place.passed_ms,
+            "sessionElapsedMs": if place.session_start > 0 { now.saturating_sub(place.session_start) } else { 0 },
+        })
+    });
+    (boost, sequential)
 }
 
 /// Starts simultaneous hour boosting, or hour sync when it is on.
@@ -525,7 +547,8 @@ fn handle_sequential(app: &AppHandle, id: &str, out: Vec<Out>) {
 }
 
 /// Hour Booster with "simultaneous" off: the games one by one, `duration_ms` each.
-pub fn start_sequential(app: &AppHandle, id: &str, games: Vec<Game>, duration_ms: u64, looping: bool) -> Value {
+/// `from`: where a run written down at the end of the app was.
+pub fn start_sequential(app: &AppHandle, id: &str, games: Vec<Game>, duration_ms: u64, looping: bool, from: Option<Place>) -> Value {
     let state = app.state::<App>();
     if state.engine(id).is_none() {
         return json!({ "ok": false, "error": "Bağlı değil." });
@@ -538,7 +561,7 @@ pub fn start_sequential(app: &AppHandle, id: &str, games: Vec<Game>, duration_ms
     }
     // the order shows on the profile here, so shuffling only means something in this mode
     let options = Options { looping, shuffle: state.setting_for(id, "shuffleBoost") == true, ..Options::default() };
-    let mut farm = Farm::start(Mode::Sequential, games, duration_ms, options, None, now_ms());
+    let mut farm = Farm::start(Mode::Sequential, games, duration_ms, options, from, now_ms());
     let out = farm.take();
     state.with_jobs(id, |j| j.hours = Some(farm));
     handle_sequential(app, id, out);
@@ -754,7 +777,7 @@ pub async fn answer(app: &AppHandle, channel: &str, arg: &Value) -> Option<Value
         "engine:boostStartSeq" => {
             if some {
                 let duration_ms = arg["durationMs"].as_f64().unwrap_or(0.0).max(0.0) as u64;
-                start_sequential(app, &id, jobs::games_from(&arg["games"]), duration_ms, arg["loop"] != false);
+                start_sequential(app, &id, jobs::games_from(&arg["games"]), duration_ms, arg["loop"] != false, None);
             }
             Value::Null
         }
