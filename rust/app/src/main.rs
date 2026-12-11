@@ -364,6 +364,8 @@ fn change_account(state: &App, id: &str, values: Vec<(String, Value, bool)>) -> 
 
 fn main() {
     let storage = Storage::open().expect("a folder for the settings");
+    // the tokens of an Electron version's folder open here too
+    accounts::read_electron_key(&storage);
     let settings = Settings::load(&storage);
     let translation = Translation::new(settings.text("language"));
     system::register(&storage);
