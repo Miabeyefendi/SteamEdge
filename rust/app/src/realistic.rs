@@ -332,7 +332,7 @@ fn written(
             // while the connection is down it waits for it and that is not a try. A refusal (an EResult, a protected achievement) is final.
             let refused = matches!(e, Error::Steam(_) | Error::Said(PROTECTED));
             let down = !engine.connected();
-            let why = state.explain(&e);
+            let why = crate::achievements::explain_write(&state, &e);
             if !refused {
                 let again = state.with_jobs(id, |j| {
                     let r = j.realistic.as_mut()?;

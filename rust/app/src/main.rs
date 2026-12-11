@@ -3,6 +3,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod accounts;
+mod achievements;
 mod data;
 mod fit;
 mod hours;
@@ -67,7 +68,10 @@ async fn ipc(app: AppHandle, state: State<'_, App>, channel: String, args: Vec<V
         Some(reply) => reply,
         None => match jobs::answer(&app, &channel, arg).await {
             Some(reply) => reply,
-            None => answer(&app, &state, &channel, arg, args.get(1))?,
+            None => match achievements::answer(&app, &channel, arg).await {
+                Some(reply) => reply,
+                None => answer(&app, &state, &channel, arg, args.get(1))?,
+            },
         },
     };
     for key in ["error", "failure"] {
