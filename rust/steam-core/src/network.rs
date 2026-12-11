@@ -46,6 +46,20 @@ impl Network {
         &self.http
     }
 
+    /// A client for GitHub's release files: it follows a redirect only to one of `hosts` over https, at most five times.
+    pub(crate) fn release_client(&self, hosts: &'static [&'static str]) -> Result<reqwest::Client> {
+        let policy = reqwest::redirect::Policy::custom(move |attempt| {
+            let url = attempt.url();
+            let allowed = url.scheme() == "https" && url.host_str().is_some_and(|h| hosts.contains(&h));
+            if attempt.previous().len() > 5 || !allowed { attempt.stop() } else { attempt.follow() }
+        });
+        let mut http = reqwest::Client::builder().user_agent("SteamEdge").connect_timeout(Duration::from_secs(12)).redirect(policy);
+        if let Some(url) = &self.proxy {
+            http = http.proxy(reqwest::Proxy::all(url.as_str())?);
+        }
+        Ok(http.build()?)
+    }
+
     /// Whether Steam answers at all, whatever the answer is.
     pub async fn steam_answers(&self) -> bool {
         let url = "https://api.steampowered.com/ISteamWebAPIUtil/GetServerInfo/v1/";

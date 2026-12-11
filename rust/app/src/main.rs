@@ -25,6 +25,7 @@ mod settings;
 mod storage;
 mod system;
 mod translation;
+mod update;
 mod window;
 
 use serde_json::{Value, json};
@@ -87,7 +88,10 @@ async fn ipc(app: AppHandle, state: State<'_, App>, channel: String, args: Vec<V
                             Some(reply) => reply,
                             None => match backup::answer(&app, &channel).await {
                                 Some(reply) => reply,
-                                None => answer(&app, &state, &channel, arg, args.get(1))?,
+                                None => match update::answer(&app, &channel).await {
+                                    Some(reply) => reply,
+                                    None => answer(&app, &state, &channel, arg, args.get(1))?,
+                                },
                             },
                         },
                     },
@@ -397,6 +401,7 @@ fn main() {
             market::setup(&app.state::<App>());
             jobs::run(app.handle());
             schedule::run(app.handle());
+            update::start_up(app.handle());
             let handle = app.handle().clone();
             std::panic::set_hook(Box::new(move |what| handle.state::<App>().log.crash(&what.to_string())));
             Ok(())

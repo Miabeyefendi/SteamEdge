@@ -12,6 +12,7 @@ pub mod network;
 pub mod realistic;
 pub mod stats;
 pub mod sync;
+pub mod update;
 pub mod web;
 
 /// What can go wrong between the app and Steam.
