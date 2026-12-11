@@ -5,6 +5,7 @@
 mod accounts;
 mod data;
 mod fit;
+mod hours;
 mod jobs;
 mod log;
 mod login;

@@ -8,6 +8,7 @@ pub mod keyvalues;
 pub mod library;
 pub mod network;
 pub mod stats;
+pub mod sync;
 pub mod web;
 
 /// What can go wrong between the app and Steam.

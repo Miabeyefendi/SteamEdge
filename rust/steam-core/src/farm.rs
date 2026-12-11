@@ -428,6 +428,11 @@ impl Farm {
         self.take()
     }
 
+    /// "Shuffle the game order" changed while it runs: the next round follows it.
+    pub fn set_shuffle(&mut self, on: bool) {
+        self.options.shuffle = on;
+    }
+
     pub fn held(&self) -> bool {
         self.held_at.is_some()
     }

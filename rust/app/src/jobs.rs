@@ -3,7 +3,7 @@
 //!
 //! One task moves every farm once a second. Nothing here is locked across an await.
 
-use crate::{App, data, emit, now_ms};
+use crate::{App, data, emit, hours, now_ms};
 use chrono::Local;
 use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
@@ -65,6 +65,12 @@ pub struct Jobs {
     earned_ms: u64,
     stats_at: u64,
     refundable: Option<(u64, HashSet<u32>)>,
+    pub(crate) boost: Option<hours::Boost>,
+    pub(crate) hours: Option<Farm>,
+    pub(crate) boost_wait: Option<(u64, hours::Request)>,
+    pub(crate) boost_play: Vec<u32>,
+    pub(crate) sequential_play: Vec<u32>,
+    boost_earned_ms: u64,
 }
 
 impl Jobs {
@@ -73,20 +79,31 @@ impl Jobs {
     }
 
     pub fn running(&self) -> bool {
-        self.farm_running()
+        self.farm_running() || hours::running(self)
     }
 
     pub fn kinds(&self) -> Vec<&'static str> {
-        if self.farm_running() { vec!["card"] } else { Vec::new() }
+        let mut kinds = Vec::new();
+        if self.farm_running() {
+            kinds.push("card");
+        }
+        if hours::running(self) {
+            kinds.push("hours");
+        }
+        kinds
     }
 
     /// What runs, with its games, for the account list: [{ kind, games: [names], more }].
     pub fn detail(&self) -> Value {
-        let Some(farm) = self.farm.as_ref().filter(|f| f.running) else { return json!([]) };
-        let game = farm.games.iter().find(|g| Some(g.app_id) == farm.current).or_else(|| farm.games.first());
-        let names: Vec<String> =
-            game.map(|g| if g.name.is_empty() { format!("App {}", g.app_id) } else { g.name.clone() }).into_iter().collect();
-        json!([{ "kind": "card", "games": names, "more": 0 }])
+        let mut out = Vec::new();
+        if let Some(farm) = self.farm.as_ref().filter(|f| f.running) {
+            let game = farm.games.iter().find(|g| Some(g.app_id) == farm.current).or_else(|| farm.games.first());
+            let names: Vec<String> =
+                game.map(|g| if g.name.is_empty() { format!("App {}", g.app_id) } else { g.name.clone() }).into_iter().collect();
+            out.push(json!({ "kind": "card", "games": names, "more": 0 }));
+        }
+        out.extend(hours::detail(self));
+        out.into()
     }
 
     pub fn finished(&self) -> Value {
@@ -106,7 +123,7 @@ impl App {
     }
 }
 
-fn number(app: &App, id: &str, key: &str) -> f64 {
+pub(crate) fn number(app: &App, id: &str, key: &str) -> f64 {
     let value = app.setting_for(id, key);
     value.as_f64().or_else(|| value.as_str()?.trim().parse().ok()).unwrap_or(0.0)
 }
@@ -130,7 +147,7 @@ fn card_options(app: &App, id: &str) -> Options {
 
 // ---- what the page is told ----
 
-fn tick_json(tick: &Tick, open: Vec<u32>) -> Value {
+pub(crate) fn tick_json(tick: &Tick, open: Vec<u32>) -> Value {
     let mut out = json!({
         "running": true, "mode": tick.mode.name(), "activeAppids": tick.open.clone().unwrap_or(open), "currentAppid": tick.current,
         "elapsedMs": tick.elapsed_ms, "durationMs": tick.duration_ms, "held": tick.held, "sessionStart": tick.session_start, "gameCount": tick.game_count,
@@ -142,7 +159,7 @@ fn tick_json(tick: &Tick, open: Vec<u32>) -> Value {
 }
 
 /// A job message of an account: kept for when the account comes on screen, sent now when it is on screen.
-fn broadcast(app: &AppHandle, id: &str, channel: &'static str, mut payload: Value) {
+pub(crate) fn broadcast(app: &AppHandle, id: &str, channel: &'static str, mut payload: Value) {
     let state = app.state::<App>();
     payload["steamID"] = id.into();
     state.with_jobs(id, |j| j.last.insert(channel, payload.clone()));
@@ -329,7 +346,8 @@ fn farm_ended(app: &AppHandle, id: &str, cause: Cause, was_running: bool) {
             match state.setting_for(id, "farmFinishedAction").as_str() {
                 Some("exit") => exit_when_idle(app, id),
                 Some("boost") => {
-                    state.log.write(crate::log::Level::Warn, &format!("[{name}] cards done: hour boosting is not in the Rust version yet"));
+                    let (app, id) = (app.clone(), id.to_owned());
+                    tauri::async_runtime::spawn(async move { hours::after_cards(&app, &id).await });
                 }
                 _ => {}
             }
@@ -433,24 +451,48 @@ pub fn stop_farm(app: &AppHandle, id: &str, cause: Cause) {
 /// Every job of an account ends: the account was disconnected, removed or signed out.
 pub fn stop_all(app: &AppHandle, id: &str) {
     stop_farm(app, id, Cause::User);
+    hours::stop_all(app, id);
+    app.state::<App>().with_jobs(id, |j| j.waiting = None);
     flush_stats(app, id);
+}
+
+/// "Pause card farming while boosting hours": the farm stops and is kept, to go on where it was when the boosting ends.
+pub fn delay_farm(app: &AppHandle, id: &str, why: &str) -> bool {
+    let state = app.state::<App>();
+    let now = now_ms();
+    let out = state.with_jobs(id, |j| {
+        let farm = j.farm.as_mut().filter(|f| f.running)?;
+        let place = farm.place(now);
+        j.waiting = Some(Waiting { mode: farm.mode, games: farm.games.clone(), duration_ms: farm.duration_ms, place });
+        farm.stop(Cause::Boost);
+        Some(farm.take())
+    });
+    let Some(out) = out else { return false };
+    handle(app, id, out);
+    state.log.write(crate::log::Level::Info, &format!("[{}] card farming paused: {why}", state.account_label(id)));
+    event(app, id, "cardPaused", "Saat yükseltme sürerken duraklatıldı.", "Uyarı", "Kart Düşürme", json!({}));
+    true
+}
+
+/// The paused farm goes on. `force`: even while hour boosting runs (the pause setting was turned off).
+pub fn resume_farm(app: &AppHandle, id: &str, force: bool) {
+    let state = app.state::<App>();
+    if state.engine(id).is_none() {
+        return;
+    }
+    let Some(w) = state.with_jobs(id, |j| if !force && hours::running(j) { None } else { j.waiting.take() }) else { return };
+    start_farm(app, id, w.mode, w.games, w.duration_ms, Some(w.place));
+    event(app, id, "cardResumed", "Kaldığı yerden sürüyor.", "Çalışıyor", "Kart Düşürme", json!({}));
 }
 
 fn step_one(app: &AppHandle, id: &str, now: u64) {
     let state = app.state::<App>();
     let engine = state.session_engine(id);
-    let earning = engine.as_ref().is_some_and(|e| e.connected() && !e.playing_blocked());
-    let (out, tick, read, unlock, flush) = state.with_jobs(id, |j| {
-        let Some(farm) = j.farm.as_mut().filter(|f| f.running) else { return (Vec::new(), None, false, false, false) };
+    let (out, tick, read, unlock) = state.with_jobs(id, |j| {
+        let Some(farm) = j.farm.as_mut().filter(|f| f.running) else { return (Vec::new(), None, false, false) };
         let out = farm.step(now);
         let tick = farm.tick(now);
-        // the time a job earns: connected, and no game of the account open elsewhere
-        let since = now.saturating_sub(j.stats_at);
-        if earning && since < 10 * 60_000 {
-            j.earned_ms += since;
-        }
-        j.stats_at = now;
-        let Some(watch) = j.watch.as_mut() else { return (out, tick, false, false, false) };
+        let Some(watch) = j.watch.as_mut() else { return (out, tick, false, false) };
         let read = !watch.reading && now >= watch.next_read;
         if read {
             (watch.reading, watch.next_read) = (true, now + CARD_WATCH_MS);
@@ -459,15 +501,12 @@ fn step_one(app: &AppHandle, id: &str, now: u64) {
         if unlock {
             watch.next_achievement = now + ACHIEVEMENT_CHECK_MS;
         }
-        (out, tick, read, unlock, j.earned_ms >= STATS_EVERY_MS)
+        (out, tick, read, unlock)
     });
     handle(app, id, out);
     if let Some(tick) = tick {
         let open = engine.map(|e| e.open_games(Owner::Card)).unwrap_or_default();
         broadcast(app, id, "farm:tick", tick_json(&tick, open));
-    }
-    if flush {
-        flush_stats(app, id);
     }
     if read {
         let (app, id) = (app.clone(), id.to_owned());
@@ -479,10 +518,31 @@ fn step_one(app: &AppHandle, id: &str, now: u64) {
     }
 }
 
+// The time a job earns: connected, and no game of the account open elsewhere. Card farming is `totalRuntimeMs`, hour boosting `boostRuntimeMs`.
+fn count_time(app: &AppHandle, id: &str, now: u64, earning: bool) {
+    let flush = app.state::<App>().with_jobs(id, |j| {
+        let since = now.saturating_sub(j.stats_at);
+        j.stats_at = now;
+        if earning && since < 10 * 60_000 {
+            if j.farm_running() {
+                j.earned_ms += since;
+            }
+            if hours::running(j) {
+                j.boost_earned_ms += since;
+            }
+        }
+        j.earned_ms + j.boost_earned_ms >= STATS_EVERY_MS
+    });
+    if flush {
+        flush_stats(app, id);
+    }
+}
+
 fn flush_stats(app: &AppHandle, id: &str) {
-    let earned = app.state::<App>().with_jobs(id, |j| std::mem::take(&mut j.earned_ms));
-    if earned > 0 {
-        add_stat(app, id, &[("totalRuntimeMs", earned)]);
+    let (cards, boost) = app.state::<App>().with_jobs(id, |j| (std::mem::take(&mut j.earned_ms), std::mem::take(&mut j.boost_earned_ms)));
+    let patch: Vec<(&str, u64)> = [("totalRuntimeMs", cards), ("boostRuntimeMs", boost)].into_iter().filter(|(_, ms)| *ms > 0).collect();
+    if !patch.is_empty() {
+        add_stat(app, id, &patch);
     }
 }
 
@@ -495,8 +555,21 @@ pub fn run(app: &AppHandle) {
             every.tick().await;
             let now = now_ms();
             let state = app.state::<App>();
-            let ids: Vec<String> = state.jobs.lock().unwrap().iter().filter(|(_, j)| j.farm_running()).map(|(id, _)| id.clone()).collect();
-            ids.iter().for_each(|id| step_one(&app, id, now));
+            let ids: Vec<String> = state
+                .jobs
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|(_, j)| j.running() || j.boost_wait.is_some())
+                .map(|(id, _)| id.clone())
+                .collect();
+            for id in &ids {
+                let earning = state.session_engine(id).is_some_and(|e| e.connected() && !e.playing_blocked());
+                step_one(&app, id, now);
+                hours::step(&app, id, now, earning);
+                hours::waited(&app, id, now);
+                count_time(&app, id, now, earning);
+            }
             let due: Vec<(String, Waiting)> = state
                 .jobs
                 .lock()
@@ -529,7 +602,9 @@ pub fn connection_changed(app: &AppHandle, id: &str) {
     if let Some(ids) = play.filter(|p| !p.is_empty()) {
         engine.play(Owner::Card, &ids);
     }
-    let waiting = state.with_jobs(id, |j| j.waiting.clone().filter(|_| j.setting_pause.is_none() && !j.farm_running()));
+    hours::games_again(app, id);
+    let waiting =
+        state.with_jobs(id, |j| j.waiting.clone().filter(|_| j.setting_pause.is_none() && !j.farm_running() && !hours::running(j)));
     if let Some(w) = waiting.filter(|_| engine.connected()) {
         state.with_jobs(id, |j| j.waiting = None);
         start_farm(app, id, w.mode, w.games, w.duration_ms, Some(w.place));
@@ -553,10 +628,26 @@ pub fn playing_elsewhere(app: &AppHandle, id: &str, blocked: bool) {
     if let Some(out) = out {
         handle(app, id, out);
     }
+    hours::playing_elsewhere(app, id, blocked);
+}
+
+/// Settings that reach running jobs: card farming pauses and goes on, hour boosting takes the new limit or order.
+pub fn settings_changed(app: &AppHandle, keys: &[String], only: Option<&str>) -> Vec<Value> {
+    let mut applied = card_settings_changed(app, keys, only);
+    let state = app.state::<App>();
+    let ids: Vec<String> = state.jobs.lock().unwrap().keys().cloned().collect();
+    for id in ids.into_iter().filter(|id| only.is_none_or(|o| o == id)) {
+        let own = state.with_data(&id, |r| r.get("jobSettings").and_then(Value::as_object).cloned().unwrap_or_default());
+        let here: Vec<&String> = keys.iter().filter(|k| only.is_some() || !data::is_scoped(k) || !own.contains_key(*k)).collect();
+        if !here.is_empty() {
+            applied.extend(hours::settings_changed(app, &id, &here));
+        }
+    }
+    applied
 }
 
 /// The card settings changed: a running farm stops for a moment and goes on with them where it was.
-pub fn settings_changed(app: &AppHandle, keys: &[String], only: Option<&str>) -> Vec<Value> {
+fn card_settings_changed(app: &AppHandle, keys: &[String], only: Option<&str>) -> Vec<Value> {
     let state = app.state::<App>();
     if !keys.iter().any(|k| CARD_SETTINGS.contains(&k.as_str())) {
         return Vec::new();
@@ -986,7 +1077,7 @@ pub async fn answer(app: &AppHandle, channel: &str, arg: &Value) -> Option<Value
             }
             json!({ "ok": true, "steamID": Some(id).filter(|i| !i.is_empty()) })
         }
-        _ => return None,
+        _ => return hours::answer(app, channel, arg).await,
     })
 }
 
