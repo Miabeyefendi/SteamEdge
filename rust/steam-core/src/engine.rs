@@ -153,6 +153,8 @@ struct State {
     replied: HashMap<u64, Instant>,
     // the names of friends the chat page has read
     people: HashMap<u64, String>,
+    // friends' last state and game Steam pushed
+    presence: HashMap<u64, (u32, Option<String>)>,
 }
 
 // What a logon gives. Without a client (the tests) nothing is sent.
@@ -714,14 +716,24 @@ impl Engine {
         if ids.is_empty() {
             return Ok(Vec::new());
         }
-        let found = client.people(&ids).await;
+        let mut found = client.people(&ids).await;
         let mut s = self.state();
-        for (id, person) in &found {
-            if let Some(name) = &person.name {
-                s.people.insert(*id, name.clone());
-            }
-        }
-        Ok(ids.into_iter().map(|id| (id, found.get(&id).cloned().unwrap_or_default())).collect())
+        let list = ids
+            .into_iter()
+            .map(|id| {
+                let mut person = found.remove(&id).unwrap_or_default();
+                if let Some(name) = &person.name {
+                    s.people.insert(id, name.clone());
+                }
+                // the answer left the state out: what Steam pushed, and offline when it pushed nothing since the logon
+                if person.state.is_none() {
+                    let (state, game) = s.presence.get(&id).cloned().unwrap_or_default();
+                    (person.state, person.game) = (Some(state), person.game.take().or(game));
+                }
+                (id, person)
+            })
+            .collect();
+        Ok(list)
     }
 
     fn down(&self) {
@@ -763,6 +775,10 @@ impl Engine {
                             known.clear();
                         }
                         known.extend(list);
+                        continue;
+                    }
+                    Happened::Presence(seen) => {
+                        self.state().presence.extend(seen.into_iter().map(|(id, state, game)| (id, (state, game))));
                         continue;
                     }
                     Happened::Licenses(list) => {

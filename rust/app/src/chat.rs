@@ -88,8 +88,9 @@ fn friends_json(state: &App, people: Vec<(u64, steam_core::client::Person)>) -> 
         .map(|(id, p)| {
             let sid = id.to_string();
             let persona = p.name.unwrap_or_else(|| state.t("Kullanıcı #").replace('#', &sid[sid.len().saturating_sub(4)..]));
-            let row = json!({ "steamid": sid, "persona": persona, "avatar": p.avatar, "condition": p.state, "gameEntry": p.game });
-            (p.state > 0, persona.to_lowercase(), row)
+            let condition = p.state.unwrap_or(0);
+            let row = json!({ "steamid": sid, "persona": persona, "avatar": p.avatar, "condition": condition, "gameEntry": p.game });
+            (condition > 0, persona.to_lowercase(), row)
         })
         .collect();
     list.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
