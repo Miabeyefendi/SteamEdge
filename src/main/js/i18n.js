@@ -72,7 +72,8 @@
       const table = I18N[uiLang];
       if (!table) return src;
       const flat = String(src).replace(/\s+/g, ' ').trim();
-      if (!flat) return src;
+      // Counters and clocks are redrawn every second and hold no word: nothing to look up (no dictionary key is without a letter)
+      if (!flat || !/\p{L}/u.test(flat)) return src;
       let goal = table[flat];
       if (goal === undefined) {
         const keyName = i18nNormKey(flat);
