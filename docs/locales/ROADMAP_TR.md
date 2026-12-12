@@ -34,6 +34,6 @@
 - [ ] Bellekte (RAM) daha da az kullanım
 - [ ] Kalan sayfaların tasarım şablonuna göre yenilenmesi, sürüm başına bir sayfa
 - [ ] **Linux ve macOS: yardım lazım.** İkisini de deneyemiyorum. O sistemleri kullananlar sürümleri denemeye gönüllü olursa yaparım; test edecek kimse yoksa dokunmam.
-- Vazgeçilen: başka bir dile ya da çatıya (Tauri, Wails, Rust) geçmek. Araştırıldı; kazanç, özelliklere ve görünüme gelecek riski karşılamıyor. SteamEdge Electron'da kalıyor. Sıra: önce indirme boyutu, sonra ekran kartı belleği, sonra RAM.
+- Sürüyor: SteamEdge Rust (V1), aynı uygulamanın Rust ve Tauri ile, Windows'la gelen WebView2 üzerinde yazılan ikinci sürümü. Görünüm, ayarlar ve özellikler aynı; `rust/` klasöründe duruyor ve Electron sürümünün ayarlarını okuyor. Ana program Electron sürümü (V5) olarak kalıyor, release'lerde ikisi de bulunur. Sıra: önce indirme boyutu, sonra ekran kartı belleği, sonra RAM.
 
 Buradakilerin hiçbiri söz değil. Bu kişisel bir proje ve öncelikler değişince liste de değişir.

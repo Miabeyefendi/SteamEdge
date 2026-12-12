@@ -19,6 +19,13 @@ pub fn defaults() -> Map<String, Value> {
     serde_json::from_str(include_str!("../settings-defaults.json")).expect("settings-defaults.json is valid")
 }
 
+/// The Setup leaves the language the app should open in next to the exe, first install only.
+fn setup_language() -> Option<String> {
+    let exe = std::env::current_exe().ok()?;
+    let code = std::fs::read_to_string(exe.parent()?.join("setup-language.txt")).ok()?.trim().to_lowercase();
+    ["tr", "en", "de", "es", "zh", "ru"].contains(&code.as_str()).then_some(code)
+}
+
 impl Settings {
     pub fn load(storage: &Storage) -> Self {
         let mut values = defaults();
@@ -35,6 +42,12 @@ impl Settings {
             // the welcome window asks which pages to use
             Read::Missing => {
                 values.insert("setupDone".into(), false.into());
+                // the language chosen in the Setup (an installed copy only; a portable copy has no such file), as installMode.setupLanguage
+                if !cfg!(debug_assertions)
+                    && let Some(code) = setup_language()
+                {
+                    values.insert("language".into(), code.into());
+                }
             }
             _ => {}
         }

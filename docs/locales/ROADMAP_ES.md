@@ -34,6 +34,6 @@
 - [ ] Aún menos uso de memoria (RAM)
 - [ ] Las páginas restantes rehechas según el diseño, una por versión
 - [ ] **Linux y macOS: hace falta ayuda.** No puedo probar ninguno. Si hay gente en esos sistemas dispuesta a probar versiones, las haré; sin probadores, no los toco.
-- Descartado: reescribir en otro lenguaje o framework (Tauri, Wails, Rust). Se investigó y la ganancia no compensa el riesgo para las funciones y el aspecto. SteamEdge sigue en Electron. Orden: primero el tamaño de la descarga, luego la memoria de vídeo, luego la RAM.
+- En curso: SteamEdge Rust (V1), una segunda versión de la misma aplicación, hecha con Rust y Tauri sobre el WebView2 que trae Windows. El mismo aspecto, los mismos ajustes, las mismas funciones; está en `rust/` y lee los ajustes de la versión Electron. La versión Electron (V5) sigue siendo el programa principal y las versiones publicadas incluyen las dos. Orden: primero el tamaño de la descarga, luego la memoria de vídeo, luego la RAM.
 
 Nada de esto es una promesa. Es un proyecto personal y la lista se mueve cuando cambian mis prioridades.
