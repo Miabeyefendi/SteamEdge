@@ -173,21 +173,44 @@
     // Page JS files keep redrawing with innerHTML; instead of calling it by hand after every draw
     // we watch the changes. Our own change is protected with a flag
     // so it does not trigger again.
-    let i18nTime = null;
+    // Only what changed is translated, right in the observer's callback: it runs before the next paint, so the Turkish source text is never on screen.
+    // It used to be the whole page 30 ms later; WebView2 (the Rust version) paints in between, and every redraw of a page that redraws each second
+    // showed the Turkish text for a moment and then the translation.
+    function i18nNode(node) {
+      if (node.nodeType === 3) {
+        if (!node.parentNode || I18N_SKIP.has(node.parentNode.nodeName)) return;
+        const rawText = node.nodeValue;
+        if (!rawText || !rawText.trim()) return;
+        const newItem = t(rawText);
+        if (newItem !== rawText) node.nodeValue = newItem;
+      } else if (node.nodeType === 1 && !I18N_SKIP.has(node.nodeName)) {
+        ['placeholder', 'title', 'data-tip'].forEach((a) => {
+          const v = node.getAttribute(a);
+          if (!v) return;
+          const newItem = t(v);
+          if (newItem !== v) node.setAttribute(a, newItem);
+        });
+        applyI18n(node);
+      }
+    }
     function i18nWatch() {
       const goal = document.body;
       if (!goal || typeof MutationObserver === 'undefined') return;
-      new MutationObserver((records) => {
+      const watcher = new MutationObserver((records) => {
         if (i18nApplying || uiLang === 'tr') return;
-        let touched = false;
+        const changed = new Set();
         for (const k of records) {
-          if (k.type === 'childList' && (k.addedNodes.length || k.removedNodes.length)) { touched = true; break; }
-          if (k.type === 'characterData') { touched = true; break; }
+          if (k.type === 'childList') k.addedNodes.forEach((n) => changed.add(n));
+          else if (k.type === 'characterData') changed.add(k.target);
         }
-        if (!touched) return;
-        clearTimeout(i18nTime);
-        i18nTime = setTimeout(() => applyI18n(), 30);
-      }).observe(goal, { childList: true, subtree: true, characterData: true });
+        if (!changed.size) return;
+        i18nApplying = true;
+        try { changed.forEach((n) => { if (n.isConnected) i18nNode(n); }); }
+        finally { i18nApplying = false; }
+        // the translation's own changes do not need to come back
+        watcher.takeRecords();
+      });
+      watcher.observe(goal, { childList: true, subtree: true, characterData: true });
     }
 
     // Language change. Going back to Turkish cannot translate the texts back (translation is one-way), so
