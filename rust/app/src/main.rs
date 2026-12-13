@@ -147,9 +147,9 @@ fn answer(app: &AppHandle, state: &App, channel: &str, arg: &Value, account: Opt
             "packaged": !cfg!(debug_assertions),
         }),
         "app:hardware" => system::hardware(app),
-        "app:memory" => memory::read(state.settings.lock().unwrap().on("hwAccel")),
+        "app:memory" => memory::read(app, state.settings.lock().unwrap().on("hwAccel")),
         "app:memoryClear" => {
-            let reply = memory::give_back();
+            let reply = memory::give_back(app);
             state.log.write(log::Level::Info, &format!("memory given back: {} MB", reply["gainKb"].as_u64().unwrap_or(0) / 1024));
             reply
         }

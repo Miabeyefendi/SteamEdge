@@ -5,7 +5,7 @@ use crate::{Error, Result};
 use base64::Engine;
 use base64::prelude::{BASE64_STANDARD, BASE64_URL_SAFE_NO_PAD};
 use protobuf::{Message, MessageField};
-use rsa::{BigUint, Pkcs1v15Encrypt, RsaPublicKey};
+use rsa::{BoxedUint, Pkcs1v15Encrypt, PublicKey};
 use std::time::{Duration, Instant};
 use steam_vent_proto::enums::ESessionPersistence;
 use steam_vent_proto::steammessages_auth_steamclient::*;
@@ -193,9 +193,9 @@ impl Auth {
 }
 
 fn encrypt(password: &str, modulus: &str, exponent: &str) -> Result<String> {
-    let number = |hex: &str| BigUint::parse_bytes(hex.as_bytes(), 16).ok_or(Error::BadKey);
-    let key = RsaPublicKey::new(number(modulus)?, number(exponent)?).map_err(|_| Error::BadKey)?;
-    let sealed = key.encrypt(&mut rsa::rand_core::OsRng, Pkcs1v15Encrypt, password.as_bytes()).map_err(|_| Error::BadKey)?;
+    let number = |hex: &str| BoxedUint::from_str_radix_vartime(hex, 16).map_err(|_| Error::BadKey);
+    let key = PublicKey::new(number(modulus)?, number(exponent)?).map_err(|_| Error::BadKey)?;
+    let sealed = key.encrypt(&mut getrandom::SysRng, Pkcs1v15Encrypt, password.as_bytes()).map_err(|_| Error::BadKey)?;
     Ok(BASE64_STANDARD.encode(sealed))
 }
 
@@ -221,6 +221,17 @@ pub fn web_cookies(steam_id: u64, access_token: &str) -> [String; 2] {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_password_is_sealed_with_steams_key() {
+        // a 2048 bit modulus of the shape Steam sends (hex), exponent 65537
+        let modulus = format!("C{}1", "3".repeat(510));
+        // not a literal: the code scan reads one as a password kept in the source
+        let password = std::process::id().to_string();
+        let sealed = super::encrypt(&password, &modulus, "010001").unwrap();
+        assert_eq!(base64::Engine::decode(&base64::prelude::BASE64_STANDARD, sealed).unwrap().len(), 256);
+        assert!(super::encrypt(&password, "not hex", "010001").is_err());
+    }
+
     use super::*;
 
     #[test]

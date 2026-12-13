@@ -119,6 +119,32 @@ SHA-256 of `SteamEdge-v5.0.0-win-x64.rar`:
 
 Check one in PowerShell with `Get-FileHash .\<file name>`.
 
+### SteamEdge Rust (V1)
+
+A second build of the same app, written in Rust on Tauri. Same pages, same settings, same features; it draws its window with the WebView2 that comes with Windows instead of shipping its own browser. The Electron build above stays the main program.
+
+| | Electron 5.0.0 | Rust 1.0.0 |
+|---|---|---|
+| Download | 132 MB zip | 5.5 MB zip, 6.7 MB Setup |
+| On disk | about 300 MB | 11.4 MB |
+| Memory after start (private) | about 143 MB | about 129 MB |
+
+Measured on the same machine with the same settings, both started in the tray. Needs Windows 10 or 11, 64 bit, with Microsoft Edge WebView2 (built into Windows 11, installed on most Windows 10 machines).
+
+**Installed.** `SteamEdge-Rust-Setup-v1.0.0.exe` ([rust-1.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-1.0.0)). It installs into its own folder (`SteamEdge Rust`), next to the Electron build if you have both.
+
+**Portable.** `SteamEdge-Rust-v1.0.0-win-x64.zip`, extract and run `SteamEdge.exe`. Keep `WebView2Loader.dll` next to it.
+
+**Moving over from the Electron build.** Copy its `settings` folder and its `cache\chromium\Local State` file into the same places next to the Rust `SteamEdge.exe`. Your accounts open signed in.
+
+Built from `rust/` with `cargo build --release -p steamedge` and packaged by `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
+
+SHA-256 of `SteamEdge-Rust-Setup-v1.0.0.exe`:
+`28489ebe8c42fb4c7d22382435f9157db5c74d3b6f42ba938cb61bf5fc7f8b1b`
+
+SHA-256 of `SteamEdge-Rust-v1.0.0-win-x64.zip`:
+`ab3de3527f7b61ce093862e39c62a293a25a591e6f30077d08985ad006079af0`
+
 ---
 
 ## 🚀 Quick Start

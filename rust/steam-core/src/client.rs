@@ -60,6 +60,8 @@ pub enum Happened {
         state: u32,
         game: u64,
     },
+    /// Friends' states and games as Steam tells them when they change
+    Presence(Vec<(u64, u32, Option<String>)>),
     /// The packages of the account: number, when it was got (Unix seconds), its access token
     Licenses(Vec<(u32, u32, u64)>),
     /// A friend wrote to the account (not an echo of what it sent itself, not "typing")
@@ -113,6 +115,16 @@ impl Client {
             told(&waiting, move |m: CMsgClientPersonaState| {
                 let own = m.friends.iter().find(|f| f.friendid() == steam_id && f.persona_state.is_some())?;
                 Some(Happened::Own { state: own.persona_state(), game: own.gameid() })
+            }),
+            // The states of the friends come only in these: an answer to a request for a person leaves the state out (steam-user keeps them the same way)
+            told(&waiting, |m: CMsgClientPersonaState| {
+                let seen: Vec<_> = m
+                    .friends
+                    .iter()
+                    .filter(|f| f.persona_state.is_some())
+                    .map(|f| (f.friendid(), f.persona_state(), f.game_name.clone().filter(|g| !g.is_empty())))
+                    .collect();
+                (!seen.is_empty()).then_some(Happened::Presence(seen))
             }),
             told(&waiting, |m: CMsgClientLicenseList| {
                 Some(Happened::Licenses(m.licenses.iter().map(|l| (l.package_id(), l.time_created(), l.access_token())).collect()))
@@ -257,7 +269,9 @@ impl Client {
     pub async fn people(&self, ids: &[u64]) -> HashMap<u64, Person> {
         const ALL: u32 = 0x7fff;
         let mut out = HashMap::new();
-        for group in ids.chunks(100) {
+        // Steam answers every person in a message of its own, and steam-vent keeps 16 messages of a kind for a listener: with more in one
+        // request the rest were dropped (a lagged stream) and the whole list came without names or states
+        for group in ids.chunks(10) {
             let mut answers = Box::pin(self.connection.on::<CMsgClientPersonaState>());
             let mut request = CMsgClientRequestFriendData::new();
             request.set_persona_state_requested(ALL);
@@ -269,11 +283,12 @@ impl Client {
             let found = async {
                 while let Some(answer) = answers.next().await {
                     for f in answer.map(|a| a.friends).unwrap_or_default() {
-                        if wanted.contains(&f.friendid()) && f.persona_state.is_some() {
+                        // the state is mostly left out here; the engine fills it in from what Steam pushed
+                        if wanted.contains(&f.friendid()) && (f.persona_state.is_some() || f.player_name.is_some()) {
                             let person = Person {
                                 name: f.player_name.clone().filter(|n| !n.is_empty()),
                                 avatar: f.avatar_hash.as_deref().map(|h| avatar_url(h).replace("_full.jpg", "_medium.jpg")),
-                                state: f.persona_state(),
+                                state: f.persona_state,
                                 game: f.game_name.clone().filter(|g| !g.is_empty()),
                             };
                             out.insert(f.friendid(), person);
@@ -420,8 +435,8 @@ pub const INDIVIDUAL: u64 = 76_561_197_960_265_728;
 pub struct Person {
     pub name: Option<String>,
     pub avatar: Option<String>,
-    /// 0 offline, 1 online, the others busy, away and the rest
-    pub state: u32,
+    /// 0 offline, 1 online, the others busy, away and the rest; `None` when the answer did not say
+    pub state: Option<u32>,
     pub game: Option<String>,
 }
 

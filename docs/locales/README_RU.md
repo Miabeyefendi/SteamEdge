@@ -113,6 +113,32 @@
 
 SHA-256 каждого файла указан в [английском README](../../README.md#install) и в заметках к выпуску. Проверить его можно в PowerShell командой `Get-FileHash .\<имя файла>`.
 
+### SteamEdge Rust (V1)
+
+Вторая сборка того же приложения, написанная на Rust с Tauri. Те же страницы, те же настройки, те же функции; окно рисуется через WebView2, который входит в Windows, вместо собственного браузера. Основной программой остаётся сборка на Electron выше.
+
+| | Electron 5.0.0 | Rust 1.0.0 |
+|---|---|---|
+| Загрузка | zip 132 МБ | zip 5,5 МБ, Setup 6,7 МБ |
+| На диске | около 300 МБ | 11,4 МБ |
+| Память после запуска (частная) | около 143 МБ | около 129 МБ |
+
+Измерено на одном компьютере с одними настройками, обе запущены в трее. Нужна 64-битная Windows 10 или 11 с Microsoft Edge WebView2 (входит в Windows 11, установлен на большинстве компьютеров с Windows 10).
+
+**Установка.** `SteamEdge-Rust-Setup-v1.0.0.exe` ([rust-1.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-1.0.0)). Ставится в свою папку (`SteamEdge Rust`), рядом со сборкой Electron, если есть обе.
+
+**Портативная.** Распакуй `SteamEdge-Rust-v1.0.0-win-x64.zip` и запусти `SteamEdge.exe`. `WebView2Loader.dll` должен лежать рядом.
+
+**Переход со сборки Electron.** Скопируй её папку `settings` и файл `cache\chromium\Local State` в те же места рядом с `SteamEdge.exe` версии Rust. Аккаунты откроются с выполненным входом.
+
+Собирается из `rust/` командой `cargo build --release -p steamedge` и упаковывается `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
+
+SHA-256 `SteamEdge-Rust-Setup-v1.0.0.exe`:
+`28489ebe8c42fb4c7d22382435f9157db5c74d3b6f42ba938cb61bf5fc7f8b1b`
+
+SHA-256 `SteamEdge-Rust-v1.0.0-win-x64.zip`:
+`ab3de3527f7b61ce093862e39c62a293a25a591e6f30077d08985ad006079af0`
+
 ---
 
 ## 🚀 Быстрый старт

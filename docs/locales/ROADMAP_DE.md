@@ -34,6 +34,6 @@
 - [ ] Noch weniger Arbeitsspeicher (RAM)
 - [ ] Die übrigen Seiten nach der Designvorgabe neu bauen, eine Version nach der anderen
 - [ ] **Linux und macOS - Hilfe gesucht.** Ich kann beides nicht testen. Wenn Leute mit diesen Systemen anbieten, Builds zu testen, baue ich sie; ohne Tester lasse ich es.
-- Dagegen entschieden: eine Neufassung in einer anderen Sprache oder einem anderen Framework (Tauri, Wails, Rust). Es wurde untersucht, und der Gewinn rechtfertigt das Risiko für Funktionen und Aussehen nicht. SteamEdge bleibt bei Electron. Zuerst zählt die Downloadgröße, dann der Grafikspeicher, dann der RAM.
+- Veröffentlicht: SteamEdge Rust (V1), eine zweite Version derselben App, gebaut mit Rust und Tauri auf dem WebView2, das mit Windows kommt. Gleiches Aussehen, gleiche Einstellungen, gleiche Funktionen; sie liegt in `rust/` und liest die Einstellungen der Electron-Version. Die Electron-Version (V5) bleibt das Hauptprogramm, die Releases enthalten beide. Zuerst zählt die Downloadgröße, dann der Grafikspeicher, dann der RAM.
 
 Nichts davon ist ein Versprechen. Dies ist ein persönliches Projekt, und die Liste verschiebt sich mit meinen Prioritäten.
