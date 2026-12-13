@@ -108,6 +108,32 @@ Las correcciones de la 5.0.0 se publican en la misma versión sin número nuevo,
 
 El SHA-256 de cada archivo está en el [README en inglés](../../README.md#install) y en la nota de la versión. Compruébalo en PowerShell con `Get-FileHash .\<nombre del archivo>`.
 
+### SteamEdge Rust (V1)
+
+Una segunda compilación de la misma aplicación, escrita en Rust con Tauri. Las mismas páginas, los mismos ajustes, las mismas funciones; dibuja su ventana con el WebView2 que trae Windows en lugar de llevar su propio navegador. La compilación Electron de arriba sigue siendo el programa principal.
+
+| | Electron 5.0.0 | Rust 1.0.0 |
+|---|---|---|
+| Descarga | zip de 132 MB | zip de 5,5 MB, Setup de 6,7 MB |
+| En disco | unos 300 MB | 11,4 MB |
+| Memoria tras el inicio (privada) | unos 143 MB | unos 129 MB |
+
+Medido en el mismo equipo con los mismos ajustes, las dos iniciadas en la bandeja. Necesita Windows 10 u 11 de 64 bits con Microsoft Edge WebView2 (incluido en Windows 11, instalado en la mayoría de equipos con Windows 10).
+
+**Instalada.** `SteamEdge-Rust-Setup-v1.0.0.exe` ([rust-1.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-1.0.0)). Se instala en su propia carpeta (`SteamEdge Rust`), junto a la compilación Electron si tienes las dos.
+
+**Portable.** `SteamEdge-Rust-v1.0.0-win-x64.zip`, descomprime y ejecuta `SteamEdge.exe`. Deja `WebView2Loader.dll` a su lado.
+
+**Pasar desde la compilación Electron.** Copia su carpeta `settings` y su archivo `cache\chromium\Local State` a los mismos sitios junto al `SteamEdge.exe` de Rust. Tus cuentas se abren con la sesión iniciada.
+
+Se compila desde `rust/` con `cargo build --release -p steamedge` y se empaqueta con `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
+
+SHA-256 de `SteamEdge-Rust-Setup-v1.0.0.exe`:
+`b421b0858b8961eb96f56da4bce3793075693f2f9daed4ac3a0342238f923a70`
+
+SHA-256 de `SteamEdge-Rust-v1.0.0-win-x64.zip`:
+`bb6fd40693012a7385f21daa7f31a13bbc7a70ee1d99caa74ce95dbba6e29b6d`
+
 ---
 
 ## 🚀 Inicio rápido

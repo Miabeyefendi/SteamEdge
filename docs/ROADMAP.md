@@ -34,6 +34,6 @@
 - [ ] Even less memory (RAM)
 - [ ] The remaining pages rebuilt to the design spec, one release at a time
 - [ ] **Linux and macOS - help needed.** I cannot test either. If people on those systems offer to test builds I will make them; without testers I leave them alone.
-- In progress: SteamEdge Rust (V1), a second version of the same app, built on Rust and Tauri with the WebView2 that comes with Windows. Same look, same settings, same features; it lives in `rust/` and reads the settings of the Electron version. The Electron version (V5) stays the main program and releases carry both. Download size comes first, then graphics memory, then RAM.
+- Released: SteamEdge Rust (V1), a second version of the same app, built on Rust and Tauri with the WebView2 that comes with Windows. Same look, same settings, same features; it lives in `rust/` and reads the settings of the Electron version. The Electron version (V5) stays the main program and releases carry both. Download size comes first, then graphics memory, then RAM.
 
 Nothing here is a promise. This is a personal project and the list moves when my priorities move.
