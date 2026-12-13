@@ -4292,6 +4292,7 @@ dependencies = [
  "base64 0.22.1",
  "bytes",
  "futures-util",
+ "getrandom 0.4.4",
  "percent-encoding",
  "protobuf",
  "qrcode",

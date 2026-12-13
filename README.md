@@ -140,10 +140,10 @@ Measured on the same machine with the same settings, both started in the tray. N
 Built from `rust/` with `cargo build --release -p steamedge` and packaged by `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
 
 SHA-256 of `SteamEdge-Rust-Setup-v1.0.0.exe`:
-`b421b0858b8961eb96f56da4bce3793075693f2f9daed4ac3a0342238f923a70`
+`28489ebe8c42fb4c7d22382435f9157db5c74d3b6f42ba938cb61bf5fc7f8b1b`
 
 SHA-256 of `SteamEdge-Rust-v1.0.0-win-x64.zip`:
-`bb6fd40693012a7385f21daa7f31a13bbc7a70ee1d99caa74ce95dbba6e29b6d`
+`ab3de3527f7b61ce093862e39c62a293a25a591e6f30077d08985ad006079af0`
 
 ---
 
