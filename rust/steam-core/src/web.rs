@@ -23,15 +23,16 @@ impl Patience {
 /// The web session of one account. No `Debug`: the cookies are the account.
 pub struct Web {
     http: reqwest::Client,
+    still: reqwest::Client,
     steam_id: u64,
     access_token: String,
     cookies: Mutex<Vec<String>>,
 }
 
 impl Web {
-    pub fn new(http: reqwest::Client, steam_id: u64, access_token: String) -> Self {
+    pub fn new(http: reqwest::Client, still: reqwest::Client, steam_id: u64, access_token: String) -> Self {
         let cookies = Mutex::new(auth::web_cookies(steam_id, &access_token).to_vec());
-        Web { http, steam_id, access_token, cookies }
+        Web { http, still, steam_id, access_token, cookies }
     }
 
     pub fn access_token(&self) -> &str {
@@ -139,22 +140,58 @@ impl Web {
         Ok(())
     }
 
-    /// The currency of the account's market, as the market page itself names it.
+    /// The inventory page at `base`. Steam sends a new session through its market eligibility check first, which hands out a cookie on a
+    /// redirect and sends it round again until it comes back with it.
+    pub async fn inventory_page(&self, base: &str) -> Result<String> {
+        let url = format!("{base}/inventory/?l=english");
+        self.collect_eligibility(&url).await;
+        self.text(&url, Patience::SHORT, "Envanter").await
+    }
+
+    // Best effort: without the cookie the page request says itself what is wrong
+    async fn collect_eligibility(&self, start: &str) {
+        const NAME: &str = "webTradeEligibility=";
+        if self.cookies.lock().unwrap().iter().any(|c| c.starts_with(NAME)) {
+            return;
+        }
+        let mut url = start.to_owned();
+        for _ in 0..4 {
+            let request = self.still.get(&url).header("Cookie", self.cookie_header()).timeout(Duration::from_secs(20));
+            let Ok(answer) = request.send().await else { return };
+            let given = answer.headers().get_all("set-cookie").iter().filter_map(|c| c.to_str().ok()?.split(';').next());
+            if let Some(cookie) = given.into_iter().find(|c| c.starts_with(NAME)) {
+                self.cookies.lock().unwrap().push(cookie.to_owned());
+                return;
+            }
+            let Some(next) = answer.headers().get("location").and_then(|v| v.to_str().ok()) else { return };
+            // the cookies go nowhere else
+            if !next.starts_with(&format!("{COMMUNITY}/")) {
+                return;
+            }
+            url = next.to_owned();
+        }
+    }
+
+    /// The wallet of the account as the market knows it (`g_rgWalletInfo` of the old pages).
+    pub async fn wallet(&self) -> Result<serde_json::Value> {
+        let request =
+            self.get(format!("{COMMUNITY}/market/actions?q=QueryUserBillingInfo&qp=%5B%5D")).header("x-valve-request-type", "queryAction");
+        let answer = self.send(request, Patience::SHORT, "Pazar").await?;
+        let mut j: serde_json::Value = answer.json().await.map_err(|e| Error::At("Pazar", Box::new(e.into())))?;
+        Ok(j["data"]["wallet_info"].take())
+    }
+
+    /// The currency of the account's market.
     pub async fn market_currency(&self) -> Result<Option<&'static str>> {
-        let page = self.text(&format!("{COMMUNITY}/market/?l=english"), Patience::SHORT, "Pazar kuru").await?;
-        Ok(number_after(&page, "\"wallet_currency\"").and_then(currency_name))
+        let number = &self.wallet().await?["wallet_currency"];
+        let number = number.as_u64().or_else(|| number.as_str()?.parse().ok());
+        Ok(number.and_then(|n| currency_name(n.try_into().ok()?)))
     }
 
     /// The profile page in its XML form.
     pub async fn profile_xml(&self) -> Result<String> {
         self.text(&format!("{}/?xml=1", self.profile()), Patience::ONCE, "Steam profili").await
     }
-}
-
-fn number_after(text: &str, key: &str) -> Option<i32> {
-    let rest = text[text.find(key)? + key.len()..].trim_start().strip_prefix(':')?.trim_start();
-    let end = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
-    rest[..end].parse().ok()
 }
 
 /// The text of the first element of that name, with or without CDATA.
@@ -184,8 +221,6 @@ mod tests {
     fn currencies() {
         assert_eq!([1, 17, 34, 47].map(currency_name), [Some("USD"), Some("TRY"), Some("ARS"), Some("RON")]);
         assert_eq!([-1, 0, 33, 48].map(currency_name), [None; 4]);
-        assert_eq!(number_after(r#"{"wallet_currency" : 17,"x":1}"#, "\"wallet_currency\""), Some(17));
-        assert_eq!(number_after("nothing", "\"wallet_currency\""), None);
     }
 
     #[test]
@@ -199,7 +234,7 @@ mod tests {
 
     #[test]
     fn the_cookies_of_a_request() {
-        let web = Web::new(reqwest::Client::new(), 1, "a.b.c".into());
+        let web = Web::new(reqwest::Client::new(), reqwest::Client::new(), 1, "a.b.c".into());
         assert_eq!(web.session_id().len(), 24);
         assert!(web.cookie_header().starts_with("steamLoginSecure=1%7C%7Ca.b.c; sessionid="));
         assert!(web.cookie_header().ends_with("; Steam_Language=english"));

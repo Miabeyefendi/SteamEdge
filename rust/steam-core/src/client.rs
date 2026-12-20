@@ -196,7 +196,7 @@ impl Client {
         request.set_refresh_token(self.refresh_token.clone());
         request.set_steamid(self.steam_id);
         let answer = self.connection.service_method(request).await?;
-        Ok(Web::new(self.network.http().clone(), self.steam_id, answer.access_token().to_owned()))
+        Ok(Web::new(self.network.http().clone(), self.network.still().clone(), self.steam_id, answer.access_token().to_owned()))
     }
 
     /// A part Steam does not answer is left out.

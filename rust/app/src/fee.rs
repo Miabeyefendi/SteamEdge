@@ -13,7 +13,8 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 use tokio::sync::oneshot;
 
 const LABEL: &str = "fee";
-const BLANK: &str = "data:text/html;charset=utf-8,%3C!doctype%20html%3E%3Ctitle%3E0%3C/title%3E";
+// an empty page of the app (build.rs). Tauri refuses a data: address, and about:blank never says it has loaded
+const BLANK: &str = "fee.html";
 /// the window closes after a sale session ends
 const SHUTDOWN: Duration = Duration::from_secs(5 * 60);
 const ANSWER: Duration = Duration::from_secs(25);
@@ -92,14 +93,13 @@ async fn prepare(app: &AppHandle, web: &Web) -> Result<(), String> {
     let script = steam_core::market::fee_script(web).await.map_err(|e| e.to_string())?;
     let (loaded, ready) = oneshot::channel();
     let loaded = Mutex::new(Some(loaded));
-    let blank = BLANK.parse().map_err(|_| "Steam ücret işlevi yüklenemedi")?;
-    let built = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::External(blank))
+    let built = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App(BLANK.into()))
         .visible(false)
         .focused(false)
         .skip_taskbar(true)
         .incognito(true)
         .inner_size(100.0, 100.0)
-        .on_navigation(|url| url.scheme() == "data")
+        .on_navigation(|url| url.host_str() == Some("tauri.localhost") && url.path().strip_prefix('/') == Some(BLANK))
         .on_document_title_changed(|_, title| heard(&title))
         .on_page_load(move |_, load| {
             if load.event() == PageLoadEvent::Finished

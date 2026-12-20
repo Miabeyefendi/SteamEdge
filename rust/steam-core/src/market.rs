@@ -528,13 +528,13 @@ pub async fn sell_item(
     Ok(j)
 }
 
-fn listing_of(l: &Value, assets: &Value) -> Value {
+/// One entry of `QueryMyListings`: the listing and the description of its item.
+fn listing_of(entry: &Value) -> Value {
+    let (l, d) = (&entry["listing"], &entry["description"]);
     let a = &l["asset"];
     let id_text = |v: &Value| v.as_str().map(str::to_owned).or_else(|| v.as_u64().map(|n| n.to_string()));
-    let (app, context, asset) = (id_text(&a["appid"]).unwrap_or_default(), id_text(&a["contextid"]).unwrap_or_default(), id_text(&a["id"]));
-    let described = &assets[&app][&context][asset.clone().unwrap_or_default()];
-    let d = if described.is_object() { described } else { a };
     let number = |v: &Value| v.as_f64().or_else(|| v.as_str()?.trim().parse().ok()).unwrap_or(0.0);
+    let asset = id_text(&a["id"]);
     let seller = number(&l["price"]);
     let listing = id_text(&l["listingid"]).unwrap_or_default();
     let text = |k: &str| d[k].as_str().filter(|s| !s.is_empty()).map(str::to_owned);
@@ -551,48 +551,51 @@ fn listing_of(l: &Value, assets: &Value) -> Value {
     })
 }
 
-fn as_list(v: &Value) -> Vec<&Value> {
-    match v {
-        Value::Array(a) => a.iter().collect(),
-        Value::Object(o) => o.values().collect(),
-        _ => Vec::new(),
+/// A query of the market page (`/market/actions`). `norender=1` of `market/mylistings` answers 404 since December 2026.
+async fn market_query(web: &Web, name: &str, args: Value) -> Result<Value> {
+    let args = args.to_string();
+    let request = web
+        .get(format!("{COMMUNITY}/market/actions"))
+        .query(&[("q", name), ("qp", args.as_str())])
+        .header("x-valve-request-type", "queryAction");
+    let mut j: Value = web
+        .send(request, Patience::NORMAL, "Pazar ilanları")
+        .await?
+        .json()
+        .await
+        .map_err(|e| Error::At("Pazar ilanları", Box::new(e.into())))?;
+    if j["data"]["eResult"] != 1 {
+        return Err(Error::Said("Pazar yanıtı beklenen biçimde değil"));
     }
+    Ok(j["data"].take())
 }
 
 /// The account's own listings: on sale, waiting for a confirmation, on hold, and the number of buy orders.
 pub async fn my_listings(web: &Web) -> Result<Value> {
     const PAGE: u64 = 100;
-    let (mut listings, mut to_confirm, mut on_hold, mut buy_orders) = (Vec::new(), Vec::new(), Vec::new(), 0usize);
-    let mut seen = std::collections::HashSet::new();
-    let mut start = 0;
-    for _ in 0..30 {
-        let url = format!("{COMMUNITY}/market/mylistings/?norender=1&count={PAGE}&start={start}");
-        let j = web.json(&url, Patience::NORMAL, "Pazar ilanları").await?;
-        if j["success"] != true && j["success"] != 1 {
-            return Err(Error::Said("Pazar yanıtı beklenen biçimde değil"));
-        }
-        let assets = &j["assets"];
-        let page = as_list(&j["listings"]);
-        for l in &page {
-            let id = l["listingid"].to_string();
-            if !l["listingid"].is_null() && seen.insert(id) {
-                listings.push(listing_of(l, assets));
+    let mut lists = Vec::new();
+    for category in ["active", "pendingconfirmation", "onhold"] {
+        let (mut found, mut seen) = (Vec::new(), std::collections::HashSet::new());
+        for page in 0..30 {
+            let args = json!([page * PAGE, PAGE, { "category": category, "bGetAllData": true }]);
+            let data = market_query(web, "QueryMyListings", args).await?;
+            let items = data["rgItems"].as_array().map(Vec::as_slice).unwrap_or_default();
+            for entry in items {
+                let id = entry["listing"]["listingid"].to_string();
+                if !entry["listing"]["listingid"].is_null() && seen.insert(id) {
+                    found.push(listing_of(entry));
+                }
+            }
+            if items.is_empty() || (page + 1) * PAGE >= data["cTotal"].as_u64().unwrap_or(0) {
+                break;
             }
         }
-        if start == 0 {
-            to_confirm.extend(
-                as_list(&j["listings_to_confirm"]).into_iter().filter(|l| !l["listingid"].is_null()).map(|l| listing_of(l, assets)),
-            );
-            on_hold
-                .extend(as_list(&j["listings_on_hold"]).into_iter().filter(|l| !l["listingid"].is_null()).map(|l| listing_of(l, assets)));
-            buy_orders = as_list(&j["buy_orders"]).len();
-        }
-        let total = j["total_count"].as_u64().unwrap_or(0);
-        if (page.len() as u64) < PAGE || start + PAGE >= total {
-            break;
-        }
-        start += PAGE;
+        lists.push(found);
     }
+    // Only for the line under the list: its failure does not take the listings with it
+    let buy_orders =
+        market_query(web, "QueryMyBuyOrders", json!([0, PAGE, false])).await.ok().and_then(|d| d["cTotal"].as_u64()).unwrap_or(0);
+    let [listings, to_confirm, on_hold]: [Vec<Value>; 3] = lists.try_into().unwrap_or_default();
     Ok(json!({ "listings": listings, "toConfirm": to_confirm, "onHold": on_hold, "buyOrders": buy_orders }))
 }
 
@@ -618,15 +621,8 @@ pub async fn remove_listing(web: &Web, listing_id: &str) -> std::result::Result<
 
 // ---- the fee fields ----
 
-/// The fee fields of `g_rgWalletInfo` on a market or inventory page; the balance is never kept.
-pub fn read_wallet(html: &str) -> Option<serde_json::Map<String, Value>> {
-    let at = html.find("g_rgWalletInfo")?;
-    let rest = html[at + "g_rgWalletInfo".len()..].trim_start().strip_prefix('=')?.trim_start();
-    if !rest.starts_with('{') {
-        return None;
-    }
-    let raw = &rest[..rest.find("};")? + 1];
-    let all: serde_json::Map<String, Value> = serde_json::from_str(raw).ok()?;
+/// The fields the fee is worked out from; the balance is never kept.
+pub fn fee_fields(wallet: &Value) -> Option<serde_json::Map<String, Value>> {
     const FIELDS: [&str; 8] = [
         "wallet_currency",
         "wallet_fee",
@@ -638,18 +634,12 @@ pub fn read_wallet(html: &str) -> Option<serde_json::Map<String, Value>> {
         "wallet_currency_increment",
     ];
     let kept: serde_json::Map<String, Value> =
-        FIELDS.iter().filter_map(|k| Some((k.to_string(), all.get(*k).filter(|v| !v.is_null())?.clone()))).collect();
+        FIELDS.iter().filter_map(|k| Some((k.to_string(), wallet.get(k).filter(|v| !v.is_null())?.clone()))).collect();
     (kept.contains_key("wallet_fee_percent") || kept.contains_key("wallet_publisher_fee_percent_default")).then_some(kept)
 }
 
-/// The fee fields: the market page, else the inventory page (the sale window is there).
-pub async fn wallet_info(web: &Web, base: &str) -> Result<serde_json::Map<String, Value>> {
-    let page = web.text(&format!("{COMMUNITY}/market/?l=english"), Patience::SHORT, "Pazar").await?;
-    if let Some(w) = read_wallet(&page) {
-        return Ok(w);
-    }
-    let page = web.text(&format!("{base}/inventory/?l=english"), Patience::SHORT, "Envanter").await?;
-    read_wallet(&page).ok_or(Error::Said(WALLET_UNREADABLE))
+pub async fn wallet_info(web: &Web) -> Result<serde_json::Map<String, Value>> {
+    fee_fields(&web.wallet().await?).ok_or(Error::Said(WALLET_UNREADABLE))
 }
 
 // ---- Steam's own fee script ----
@@ -887,7 +877,7 @@ pub fn fallback_sources() -> Vec<Value> {
 
 /// (found, list): the games with items, or the usual ones when the page had no list.
 pub async fn inventory_sources(web: &Web, base: &str) -> Result<(bool, Vec<Value>)> {
-    let page = web.text(&format!("{base}/inventory/?l=english"), Patience::SHORT, "Envanter").await?;
+    let page = web.inventory_page(base).await?;
     Ok(match parse_app_contexts(&page) {
         Some(list) => (true, list),
         None => (false, fallback_sources()),
@@ -993,10 +983,10 @@ mod tests {
 
     #[test]
     fn wallet_and_contexts() {
-        let page =
-            r#"var g_rgWalletInfo = {"wallet_currency":17,"wallet_balance":"999","wallet_fee_percent":"0.05","wallet_fee_base":"0"};"#;
-        let w = read_wallet(page).unwrap();
+        let wallet = json!({ "wallet_currency": 17, "wallet_balance": "999", "wallet_fee_percent": "0.05", "wallet_fee_base": "0" });
+        let w = fee_fields(&wallet).unwrap();
         assert_eq!((w.len(), w.contains_key("wallet_balance")), (3, false));
+        assert!(fee_fields(&Value::Null).is_none());
         let html = r#"var g_rgAppContextData = {"730":{"appid":730,"name":"Counter-Strike 2","rgContexts":{"2":{"id":"2","name":"Backpack","asset_count":12}}},
             "753":{"appid":753,"name":"Steam","rgContexts":{"6":{"id":"6","name":"Community","asset_count":3}}},
             "440":{"appid":440,"name":"Team \"Fortress\" {2}","rgContexts":{"2":{"id":"2","name":"Backpack","asset_count":0}}}};"#;

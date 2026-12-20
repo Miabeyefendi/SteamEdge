@@ -34,7 +34,7 @@ pub struct List {
 
 pub fn shown(stats: &GameStats, rarity: &HashMap<String, f64>, times: &HashMap<String, u64>) -> Vec<Shown> {
     let url = |file: &Option<String>| {
-        file.as_ref().map(|f| format!("https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/{}/{f}", stats.app_id))
+        file.as_ref().map(|f| format!("https://shared.akamai.steamstatic.com/community_assets/images/apps/{}/{f}", stats.app_id))
     };
     stats
         .achievements
