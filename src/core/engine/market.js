@@ -226,46 +226,50 @@ module.exports = function engine_market({ SteamEngine }) {
     },
 
     // ---- ACTIVE MARKET LISTINGS ----
-    // `norender=1` makes Steam answer with structured JSON instead of the HTML fragment. The shape is read
-    // defensively: `listings` can be an array or an object keyed by listing id, and the descriptions of the
-    // items live in `assets[appid][contextid][assetid]`.
+    // The queries of the market page (`/market/actions`); `market/mylistings/?norender=1` answers 404 since December 2026.
+    async _marketQuery(name, args) {
+      const url = `https://steamcommunity.com/market/actions?q=${name}&qp=${encodeURIComponent(JSON.stringify(args))}`;
+      const r = await this._requestItem(url, { headers: { 'x-valve-request-type': 'queryAction' } }, 'Pazar ilanları');
+      const j = await r.json().catch(() => null);
+      if (!j || !j.data || j.data.eResult !== 1) throw new Error(translation.t('Pazar yanıtı beklenen biçimde değil'));
+      return j.data;
+    },
+
     async getMyListings() {
       if (!this.cookies) throw new Error(translation.t('web oturumu yok'));
-      const asList = (x) => (Array.isArray(x) ? x : Object.values(x || {}));
-      const out = { listings: [], toConfirm: [], onHold: [], buyOrders: 0 };
-      const seen = new Set();
-      const PAGE = 100;
-      for (let start = 0, guard = 0; guard < 30; guard++, start += PAGE) {
-        const r = await this._requestItem(`https://steamcommunity.com/market/mylistings/?norender=1&count=${PAGE}&start=${start}`, {}, 'Pazar ilanları');
-        const j = await r.json().catch(() => null);
-        if (!j || !j.success) throw new Error(translation.t('Pazar yanıtı beklenen biçimde değil'));
-        const assets = j.assets || {};
-        const describe = (l) => {
-          const a = l.asset || {};
-          const d = (assets[a.appid] && assets[a.appid][a.contextid] && assets[a.appid][a.contextid][a.id]) || a;
-          const seller = +l.price || 0;
-          return {
-            listingId: String(l.listingid),
-            name: d.name || d.market_hash_name || ('#' + (a.id || l.listingid)),
-            marketHashName: d.market_hash_name || null,
-            iconUrl: d.icon_url ? `https://community.cloudflare.steamstatic.com/economy/image/${d.icon_url}/96fx96f` : null,
-            appid: +a.appid || 0,
-            assetId: a.id != null ? String(a.id) : null,
-            sellerCents: seller,
-            buyerCents: seller + (+l.fee || 0),
-            created: (+l.time_created || 0) * 1000,
-          };
+      const describe = ({ listing: l, description }) => {
+        const a = l.asset || {};
+        const d = description || {};
+        const seller = +l.price || 0;
+        return {
+          listingId: String(l.listingid),
+          name: d.name || d.market_hash_name || ('#' + (a.id || l.listingid)),
+          marketHashName: d.market_hash_name || null,
+          iconUrl: d.icon_url ? `https://community.cloudflare.steamstatic.com/economy/image/${d.icon_url}/96fx96f` : null,
+          appid: +a.appid || 0,
+          assetId: a.id != null ? String(a.id) : null,
+          sellerCents: seller,
+          buyerCents: seller + (+l.fee || 0),
+          created: (+l.time_created || 0) * 1000,
         };
-        const page = asList(j.listings);
-        page.forEach((l) => { if (l && l.listingid && !seen.has(String(l.listingid))) { seen.add(String(l.listingid)); out.listings.push(describe(l)); } });
-        if (start === 0) {
-          asList(j.listings_to_confirm).forEach((l) => { if (l && l.listingid) out.toConfirm.push(describe(l)); });
-          asList(j.listings_on_hold).forEach((l) => { if (l && l.listingid) out.onHold.push(describe(l)); });
-          out.buyOrders = asList(j.buy_orders).length;
+      };
+      const out = { listings: [], toConfirm: [], onHold: [], buyOrders: 0 };
+      const PAGE = 100;
+      for (const [category, list] of [['active', out.listings], ['pendingconfirmation', out.toConfirm], ['onhold', out.onHold]]) {
+        const seen = new Set();
+        for (let page = 0; page < 30; page++) {
+          const data = await this._marketQuery('QueryMyListings', [page * PAGE, PAGE, { category, bGetAllData: true }]);
+          const items = data.rgItems || [];
+          items.forEach((e) => {
+            const id = e && e.listing && e.listing.listingid;
+            if (id && !seen.has(String(id))) { seen.add(String(id)); list.push(describe(e)); }
+          });
+          if (!items.length || (page + 1) * PAGE >= (+data.cTotal || 0)) break;
         }
-        const total = +j.total_count || 0;
-        if (page.length < PAGE || start + PAGE >= total) break;
       }
+      // Only for the line under the list: its failure does not take the listings with it
+      const orders = await this._marketQuery('QueryMyBuyOrders', [0, PAGE, false]).catch(() => null);
+      out.buyOrders = (orders && +orders.cTotal) || 0;
       return out;
     },
 

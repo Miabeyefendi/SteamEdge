@@ -27,6 +27,7 @@ impl<T: AsyncRead + AsyncWrite + Unpin + Send> Pipe for T {}
 #[derive(Clone)]
 pub struct Network {
     http: reqwest::Client,
+    still: reqwest::Client,
     proxy: Option<Url>,
 }
 
@@ -34,12 +35,21 @@ impl Network {
     /// An empty text means no proxy; `Error::BadProxy` is an address that cannot be used.
     pub fn new(proxy: &str) -> Result<Self> {
         let proxy = parse_proxy(proxy)?;
-        let mut http = reqwest::Client::builder().user_agent(USER_AGENT).connect_timeout(Duration::from_secs(20));
-        http = match &proxy {
-            Some(url) => http.proxy(reqwest::Proxy::all(url.as_str())?),
-            None => http,
+        let builder = || -> Result<reqwest::ClientBuilder> {
+            let http = reqwest::Client::builder().user_agent(USER_AGENT).connect_timeout(Duration::from_secs(20));
+            Ok(match &proxy {
+                Some(url) => http.proxy(reqwest::Proxy::all(url.as_str())?),
+                None => http,
+            })
         };
-        Ok(Network { http: http.build()?, proxy })
+        let http = builder()?.build()?;
+        let still = builder()?.redirect(reqwest::redirect::Policy::none()).build()?;
+        Ok(Network { http, still, proxy })
+    }
+
+    /// The same client that does not follow redirects: a cookie that comes with one can be read.
+    pub(crate) fn still(&self) -> &reqwest::Client {
+        &self.still
     }
 
     pub fn http(&self) -> &reqwest::Client {

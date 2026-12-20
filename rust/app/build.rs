@@ -11,6 +11,8 @@ fn main() {
         println!("cargo:rerun-if-changed=../../src/{part}");
         copy(&source.join(part), &dist.join("src").join(part));
     }
+    // the page of the hidden window that runs Steam's fee script (fee.rs)
+    fs::write(dist.join("fee.html"), "<!doctype html><title>0</title>").unwrap();
     println!("cargo:rerun-if-changed=../../preload.js");
     tauri_build::build();
 }

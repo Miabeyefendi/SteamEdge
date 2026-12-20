@@ -108,7 +108,7 @@ module.exports = function engine_achievements({ SteamEngine }) {
       // so when you come back to the page the tick of the achievement we unlocked is not lost.
       const raw = await this._statsCached(appid);
       if (!raw || !raw.defs.length) return null;
-      const iconUrl = (f) => (f ? `https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps/${appid}/${f}` : null);
+      const iconUrl = (f) => (f ? `https://shared.akamai.steamstatic.com/community_assets/images/apps/${appid}/${f}` : null);
       const [rarity, unlockMap] = await Promise.all([
         this.fetchAchievementRarity(appid),
         this.getAchievementUnlockTimes(appid),

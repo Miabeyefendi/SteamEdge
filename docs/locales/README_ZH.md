@@ -112,7 +112,7 @@
 
 同一应用的第二个构建，用 Rust 在 Tauri 上编写。页面、设置和功能都相同；窗口使用 Windows 自带的 WebView2 绘制，不再自带浏览器。上面的 Electron 构建仍是主程序。
 
-| | Electron 5.0.0 | Rust 1.0.0 |
+| | Electron 5.0.0 | Rust 2.0.0 |
 |---|---|---|
 | 下载 | 132 MB zip | 5.5 MB zip，6.7 MB Setup |
 | 磁盘占用 | 约 300 MB | 11.4 MB |
@@ -120,19 +120,19 @@
 
 在同一台电脑、相同设置下测量，两者都在托盘中启动。需要 64 位 Windows 10 或 11，以及 Microsoft Edge WebView2（Windows 11 自带，大多数 Windows 10 已安装）。
 
-**安装版。** `SteamEdge-Rust-Setup-v1.0.0.exe` ([rust-1.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-1.0.0))。安装到单独的文件夹（`SteamEdge Rust`），两者都有时与 Electron 构建并存。
+**安装版。** `SteamEdge-Rust-Setup-v2.0.0.exe` ([rust-2.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-2.0.0))。安装到单独的文件夹（`SteamEdge Rust`），两者都有时与 Electron 构建并存。
 
-**便携版。** 解压 `SteamEdge-Rust-v1.0.0-win-x64.zip` 并运行 `SteamEdge.exe`。`WebView2Loader.dll` 需留在旁边。
+**便携版。** 解压 `SteamEdge-Rust-v2.0.0-win-x64.zip` 并运行 `SteamEdge.exe`。`WebView2Loader.dll` 需留在旁边。
 
 **从 Electron 构建迁移。** 把它的 `settings` 文件夹和 `cache\chromium\Local State` 文件复制到 Rust `SteamEdge.exe` 旁边的相同位置。账号会保持登录打开。
 
 从 `rust/` 用 `cargo build --release -p steamedge` 构建，由 `node rust/package.js` 打包（Setup：Inno Setup，`rust/setup.iss`）。
 
-`SteamEdge-Rust-Setup-v1.0.0.exe` 的 SHA-256：
-`28489ebe8c42fb4c7d22382435f9157db5c74d3b6f42ba938cb61bf5fc7f8b1b`
+`SteamEdge-Rust-Setup-v2.0.0.exe` 的 SHA-256：
+`49d604e220fd10ba004cd25f92c545d7801da7377cacdbede35f5f9c6d2eb32a`
 
-`SteamEdge-Rust-v1.0.0-win-x64.zip` 的 SHA-256：
-`ab3de3527f7b61ce093862e39c62a293a25a591e6f30077d08985ad006079af0`
+`SteamEdge-Rust-v2.0.0-win-x64.zip` 的 SHA-256：
+`b8af757bd519582f5802f995282892f9bfd248380133ba840920290529d2aad0`
 
 ---
 

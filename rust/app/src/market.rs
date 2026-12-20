@@ -604,8 +604,7 @@ async fn wallet_of(app: &AppHandle, engine: &Engine) -> Result<Value, String> {
         return Ok(kept);
     }
     let web = engine.web().await.map_err(|e| state.explain(&e))?;
-    let base = m::profile_base(&web, engine.vanity().await.as_deref());
-    let read = tokio::time::timeout(REQUEST_TIMEOUT, gate(app, 0, m::wallet_info(&web, &base))).await;
+    let read = tokio::time::timeout(REQUEST_TIMEOUT, gate(app, 0, m::wallet_info(&web))).await;
     let wallet = match read {
         Err(_) => return Err(state.t("zaman aşımı")),
         Ok(Err(e)) => return Err(state.explain(&e)),

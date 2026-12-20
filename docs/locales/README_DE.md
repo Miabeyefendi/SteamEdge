@@ -112,7 +112,7 @@ Den SHA-256 jeder Datei findest du in der [englischen README](../../README.md#in
 
 Ein zweiter Build derselben App, in Rust mit Tauri geschrieben. Gleiche Seiten, gleiche Einstellungen, gleiche Funktionen; das Fenster wird mit dem WebView2 gezeichnet, das mit Windows kommt, statt einen eigenen Browser mitzuliefern. Der Electron-Build oben bleibt das Hauptprogramm.
 
-| | Electron 5.0.0 | Rust 1.0.0 |
+| | Electron 5.0.0 | Rust 2.0.0 |
 |---|---|---|
 | Download | 132 MB zip | 5,5 MB zip, 6,7 MB Setup |
 | Auf der Platte | etwa 300 MB | 11,4 MB |
@@ -120,19 +120,19 @@ Ein zweiter Build derselben App, in Rust mit Tauri geschrieben. Gleiche Seiten, 
 
 Gemessen auf demselben Rechner mit denselben Einstellungen, beide im Infobereich gestartet. Braucht Windows 10 oder 11, 64 Bit, mit Microsoft Edge WebView2 (in Windows 11 enthalten, auf den meisten Windows-10-Rechnern installiert).
 
-**Installiert.** `SteamEdge-Rust-Setup-v1.0.0.exe` ([rust-1.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-1.0.0)). Es installiert in einen eigenen Ordner (`SteamEdge Rust`), neben dem Electron-Build, wenn du beide hast.
+**Installiert.** `SteamEdge-Rust-Setup-v2.0.0.exe` ([rust-2.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-2.0.0)). Es installiert in einen eigenen Ordner (`SteamEdge Rust`), neben dem Electron-Build, wenn du beide hast.
 
-**Portabel.** `SteamEdge-Rust-v1.0.0-win-x64.zip` entpacken und `SteamEdge.exe` starten. `WebView2Loader.dll` muss daneben bleiben.
+**Portabel.** `SteamEdge-Rust-v2.0.0-win-x64.zip` entpacken und `SteamEdge.exe` starten. `WebView2Loader.dll` muss daneben bleiben.
 
 **Umstieg vom Electron-Build.** Kopiere dessen Ordner `settings` und die Datei `cache\chromium\Local State` an dieselben Stellen neben der Rust-`SteamEdge.exe`. Deine Konten öffnen sich angemeldet.
 
 Gebaut aus `rust/` mit `cargo build --release -p steamedge`, verpackt mit `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
 
-SHA-256 von `SteamEdge-Rust-Setup-v1.0.0.exe`:
-`28489ebe8c42fb4c7d22382435f9157db5c74d3b6f42ba938cb61bf5fc7f8b1b`
+SHA-256 von `SteamEdge-Rust-Setup-v2.0.0.exe`:
+`49d604e220fd10ba004cd25f92c545d7801da7377cacdbede35f5f9c6d2eb32a`
 
-SHA-256 von `SteamEdge-Rust-v1.0.0-win-x64.zip`:
-`ab3de3527f7b61ce093862e39c62a293a25a591e6f30077d08985ad006079af0`
+SHA-256 von `SteamEdge-Rust-v2.0.0-win-x64.zip`:
+`b8af757bd519582f5802f995282892f9bfd248380133ba840920290529d2aad0`
 
 ---
 

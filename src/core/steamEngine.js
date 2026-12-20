@@ -214,20 +214,24 @@ class SteamEngine {
     throw errorInfo;
   }
 
+  // The wallet of the account as the market knows it (`g_rgWalletInfo` of the old market page, which was rebuilt in December 2026).
+  async _queryWallet(where) {
+    const url = 'https://steamcommunity.com/market/actions?q=QueryUserBillingInfo&qp=%5B%5D';
+    const r = await this._requestItem(url, { attemptCount: 2, headers: { 'x-valve-request-type': 'queryAction' } }, where);
+    const j = await r.json().catch(() => null);
+    return (j && j.data && j.data.wallet_info) || null;
+  }
+
   // Reads the account's MARKET currency straight from the Steam Community Market.
   // Why the protocol's 'wallet' event is not enough: it only arrives for accounts that have a wallet and
   // not always on time; when it did not arrive the currency was guessed and prices were
-  // fetched in the wrong currency. The market page embeds the `wallet_currency` field in `g_rgWalletInfo`
-  // for a logged in user - exactly the currency the user sees in their market.
+  // fetched in the wrong currency. The wallet query answers with the currency the user sees in their market.
   async detectMarketCurrency() {
     if (!this.cookies) return null;
     try {
-      const r = await this._requestItem('https://steamcommunity.com/market/?l=english', { attemptCount: 2 }, 'Pazar kuru');
-      const html = await r.text();
-      this._readWallet(html);
-      const m = html.match(/"wallet_currency"\s*:\s*(\d+)/);
-      if (!m) return null;
-      const code = SteamEngine.currencyName(+m[1]);
+      const wallet = await this._queryWallet('Pazar kuru');
+      this._readWallet(wallet);
+      const code = wallet && SteamEngine.currencyName(+wallet.wallet_currency);
       if (!code) return null;
       this.walletCurrency = code;
       this._currency = code;
@@ -235,32 +239,24 @@ class SteamEngine {
     } catch (_) { return null; }
   }
 
-  // Inputs of the sale fee. Steam embeds these in the page as `g_rgWalletInfo` and its own
-  // fee calculation (economy_common.js) works with this object. Only the fee fields are kept;
-  // fields like the wallet balance are not kept in memory at all.
-  _readWallet(html) {
-    const m = String(html || '').match(/g_rgWalletInfo\s*=\s*(\{[\s\S]*?\});/);
-    if (!m) return null;
-    let rawText;
-    try { rawText = JSON.parse(m[1]); } catch (_) { return null; }
+  // Inputs of the sale fee: Steam's own fee calculation (economy_common.js) works with this object. Only the fee fields are
+  // kept; fields like the wallet balance are not kept in memory at all.
+  _readWallet(wallet) {
+    if (!wallet) return null;
     const fields = ['wallet_currency', 'wallet_fee', 'wallet_fee_minimum', 'wallet_fee_percent',
       'wallet_publisher_fee_percent_default', 'wallet_fee_base', 'wallet_market_minimum', 'wallet_currency_increment'];
     const c = {};
-    fields.forEach((k) => { if (rawText[k] != null) c[k] = rawText[k]; });
+    fields.forEach((k) => { if (wallet[k] != null) c[k] = wallet[k]; });
     if (c.wallet_fee_percent == null && c.wallet_publisher_fee_percent_default == null) return null;
     this._wallet = c;
     this._walletTs = Date.now();
     return c;
   }
-  // Fee fields. If they are not found on the market page the inventory page is checked (the sale
-  // window is there). Kept in memory for one hour.
+  // Fee fields, kept in memory for one hour.
   async walletInfo() {
     if (this._wallet && Date.now() - (this._walletTs || 0) < 3600000) return this._wallet;
     if (!this.cookies) throw new Error(translation.t('web oturumu yok'));
-    const r1 = await this._requestItem('https://steamcommunity.com/market/?l=english', { attemptCount: 2 }, 'Pazar');
-    if (this._readWallet(await r1.text())) return this._wallet;
-    const r2 = await this._requestItem(`${await this._profileBase()}/inventory/?l=english`, { attemptCount: 2 }, 'Envanter');
-    if (this._readWallet(await r2.text())) return this._wallet;
+    if (this._readWallet(await this._queryWallet('Pazar'))) return this._wallet;
     throw new Error(translation.t('Steam cüzdan bilgisi okunamadı'));
   }
   // Automatic reply setting. If text is empty/off only a notification is shown, no reply is written.
