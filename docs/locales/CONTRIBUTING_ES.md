@@ -91,12 +91,14 @@ Esto no es Google ni Microsoft. No traigas una arquitectura empresarial de 50 ca
 - **El código, en inglés.** Identificadores, comentarios, mensajes de registro, ids de
   elementos, nombres de canales IPC, claves de ajustes y nombres de archivo van en
   inglés. El texto que ve el usuario es la excepción: su idioma de origen es el turco, y
-  el propio texto turco es la clave en los cinco diccionarios de `src/main/js/lang/`
+  el propio texto turco es la clave en los cinco diccionarios de `rust/ui/lang/`
   (`en`, `de`, `es`, `zh`, `ru`). Un texto nuevo necesita una entrada en los cinco.
-- **Ejecuta las comprobaciones.** `npm run verify` (comprobaciones estáticas) y
-  `npm run lang` (revisión de los diccionarios) deben pasar antes de abrir un PR.
+- **Ejecuta las comprobaciones.** En `rust/` deben pasar `cargo test` (también compara
+  los diccionarios), `cargo clippy --all-targets` y `cargo fmt --check` antes de abrir un PR.
+- **Las correcciones de la versión Electron van a la rama `electron`.** Allí las
+  comprobaciones son `npm run verify`, `npm run lang` y `npm test`.
 - **Renombrar datos guardados.** Si renombras una clave que se escribe en un archivo de
-  `settings/` o `cache/`, añade el nombre antiguo a `src/core/keyMigration.js` para que
+  `settings/` o `cache/`, añade el nombre antiguo a `rust/ui/key-migration.json` para que
   los archivos de versiones anteriores sigan funcionando.
 
 Cómo está organizado y cómo se prueba el código se explica en

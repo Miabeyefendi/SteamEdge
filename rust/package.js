@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Packages the Rust version from its release build, the way build/build.js and build/installer.js package the Electron version:
+ * Packages the Rust version from its release build, the way build/build.js and build/installer.js of the electron branch do it:
  *   releases/SteamEdge-Rust-v<version>-win-x64/        the portable folder (SteamEdge.exe, README.txt, CHANGELOG.md, licenses)
  *   releases/SteamEdge-Rust-v<version>-win-x64.zip     portable copies update themselves from this
  *   releases/SteamEdge-Rust-Setup-v<version>.exe       the Setup (rust/setup.iss, Inno Setup)
@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
-const { fitLicense } = require('../build/licenseFit');
+const { fitLicense } = require('./licenseFit');
 
 const ROOT = path.join(__dirname, '..');
 const version = /^version\s*=\s*"([^"]+)"/m.exec(fs.readFileSync(path.join(__dirname, 'Cargo.toml'), 'utf8'))[1];
@@ -96,7 +96,7 @@ https://github.com/Miabeyefendi/SteamEdge
 function zip() {
   const file = path.join(OUT, NAME + '.zip');
   fs.rmSync(file, { force: true });
-  // Windows' own tar by its full path, as build/installer.js
+  // Windows' own tar by its full path, not one from PATH
   const tar = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
   execFileSync(tar, ['-a', '-c', '-f', file, '-C', OUT, NAME], { stdio: 'inherit' });
   console.log('  zip      : ' + file + ' (' + mb(file) + ')\n             SHA-256 ' + sha256(file));

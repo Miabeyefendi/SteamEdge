@@ -99,14 +99,16 @@ Konzernarchitektur mit 50 Schichten mit.
   Namen von IPC-Kanälen, Einstellungsschlüssel und Dateinamen sind englisch. Die
   Ausnahme ist Text, den der Nutzer sieht: Seine Ausgangssprache ist Türkisch, und
   der türkische Text selbst ist der Schlüssel in den fünf Wörterbüchern unter
-  `src/main/js/lang/` (`en`, `de`, `es`, `zh`, `ru`). Neuer Oberflächentext braucht
+  `rust/ui/lang/` (`en`, `de`, `es`, `zh`, `ru`). Neuer Oberflächentext braucht
   einen Eintrag in allen fünf.
-- **Führe die Prüfungen aus.** `npm run verify` (statische Prüfungen) und
-  `npm run lang` (Prüfung der Wörterbücher) müssen beide bestehen, bevor du einen PR
-  öffnest.
+- **Führe die Prüfungen aus.** In `rust/` müssen `cargo test` (vergleicht auch die
+  Wörterbücher), `cargo clippy --all-targets` und `cargo fmt --check` bestehen, bevor
+  du einen PR öffnest.
+- **Korrekturen an der Electron-Version gehen auf den Branch `electron`.** Dort prüfst
+  du mit `npm run verify`, `npm run lang` und `npm test`.
 - **Gespeicherte Daten umbenennen.** Wenn du einen Schlüssel umbenennst, der in eine
   Datei unter `settings/` oder `cache/` geschrieben wird, trage den alten Namen in
-  `src/core/keyMigration.js` ein, damit Dateien älterer Versionen weiter
+  `rust/ui/key-migration.json` ein, damit Dateien älterer Versionen weiter
   funktionieren.
 
 Wie der Code aufgebaut ist und getestet wird, steht unter

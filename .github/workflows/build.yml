@@ -1,20 +1,14 @@
 name: Build
 
-# Purpose: check that the repository builds from a clean checkout. The published archive
-# is produced by hand (WinRAR, -m5); the .zip this workflow makes is kept as an artifact
-# for verification only and is not attached to the release.
-#
-# Fixed in 1.1.8. The earlier version never ran, for two separate reasons: the tag filter
-# was "v*" but versions are tagged without the v (1.1.7), and the build output was looked
-# up in a folder called "Release V*" - that name has not existed since the repository was renamed.
-# Again in 1.2.0: the output folder moved from the parent directory to releases/, and the
-# zip step was still looking in the old place.
+# Purpose: check that the Rust version builds from a clean checkout. The published files are
+# made by hand with rust/package.js; the exe kept here is for verification only and is not
+# attached to the release. The Electron version has its own copy of this file on the electron branch.
 
 on:
   workflow_dispatch:
   push:
     tags:
-      - "[0-9]+.[0-9]+.[0-9]+"
+      - "rust-[0-9]+.[0-9]+.[0-9]+"
 
 permissions:
   contents: read
@@ -27,42 +21,26 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: rust
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Static checks
-        run: npm run verify
-
-      - name: Language audit
-        run: npm run lang
-
-      - name: Read version
-        id: ver
-        shell: bash
-        run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: Build portable app
-        run: npm run build
-
-      - name: Zip
-        shell: pwsh
+      # The MinGW of the runner brings gcc and windres, as on the machine the releases are built on
+      - name: Install Rust
         run: |
-          $name = "SteamEdge-v${{ steps.ver.outputs.v }}-win-x64"
-          # build.js has written under releases/ since 1.1.11 (standard tree), not the parent folder.
-          $src = Join-Path $PWD "releases\$name"
-          if (-not (Test-Path $src)) { throw "Build output folder not found: $src" }
-          Compress-Archive -Path "$src\*" -DestinationPath "$name.zip"
+          rustup toolchain install 1.100.1-x86_64-pc-windows-gnu --profile minimal
+          rustup default 1.100.1-x86_64-pc-windows-gnu
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --release --locked -p steamedge
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SteamEdge-win-x64
-          path: SteamEdge-v${{ steps.ver.outputs.v }}-win-x64.zip
+          name: SteamEdge-Rust-exe
+          path: rust/target/release/steamedge.exe
           retention-days: 14

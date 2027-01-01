@@ -29,7 +29,7 @@
 
 **How the app window is locked down**: it can only load its own files, it cannot open web pages, and Node access is off inside it (context isolation and a Content Security Policy).
 
-**How to check all this yourself**: the code is open (AGPL-3.0), every change is scanned by CodeQL, the SHA-256 of each release file is published, and you can build it yourself with `npm run build`.
+**How to check all this yourself**: the code is open (AGPL-3.0), every change is scanned by CodeQL, the SHA-256 of each release file is published, and you can build it yourself with `cargo build --release -p steamedge`.
 
 **Protect yourself**
 - Never share your `settings/` folder (zip files, screenshots, support requests). It can hold your token.

@@ -21,7 +21,7 @@ const RUN_NAME: &str = "SteamEdge Rust";
 /// Windows drops the notifications of a program it has no name for.
 pub fn register(storage: &Storage) {
     let icon = storage.cache("icon.png");
-    let _ = std::fs::write(&icon, include_bytes!("../../../../src/assets/icon.png"));
+    let _ = std::fs::write(&icon, include_bytes!("../../assets/icon.png"));
     if let Ok(key) = CURRENT_USER.create(format!(r"Software\Classes\AppUserModelId\{APP_ID}")) {
         let _ = key.set_string("DisplayName", "SteamEdge");
         let _ = key.set_string("IconUri", icon.to_string_lossy());

@@ -1,7 +1,7 @@
 // The license page of the Setup (Inno Setup) draws the text in a small box with a proportional font. NOTICE and LICENSE are written in 80 columns with
 // hard line breaks, so every line was wrapped a second time by the box, the rules of "=" ran over, and the page looked broken. This makes the text fit the
 // box without touching a word: the lines of a paragraph that was wrapped by hand are joined (the box wraps them where it must), list items, headings and
-// short lines keep their own line, and the rule lines are shortened. Only spaces and line breaks change; the test (tests/unit/setup-license.test.js) checks it.
+// short lines keep their own line, and the rule lines are shortened. Only spaces and line breaks change.
 const RULE_WIDTH = 48;       // "=" is a wide character: 48 of them leave room on the right of the box at the usual screen scalings
 const WRAPPED_AT = 60;       // a line this long, with more text under it, was wrapped by hand
 

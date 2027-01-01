@@ -126,6 +126,8 @@
 
 **从 Electron 构建迁移。** 把它的 `settings` 文件夹和 `cache\chromium\Local State` 文件复制到 Rust `SteamEdge.exe` 旁边的相同位置。账号会保持登录打开。
 
+Rust 版本的源代码在 `main` 分支，Electron 版本的源代码在 [`electron`](https://github.com/Miabeyefendi/SteamEdge/tree/electron) 分支。
+
 从 `rust/` 用 `cargo build --release -p steamedge` 构建，由 `node rust/package.js` 打包（Setup：Inno Setup，`rust/setup.iss`）。
 
 `SteamEdge-Rust-Setup-v3.0.0.exe` 的 SHA-256：

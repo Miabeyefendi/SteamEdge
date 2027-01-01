@@ -28,7 +28,7 @@ const CLASS: PCWSTR = if cfg!(debug_assertions) { w!("SteamEdgeRustTrayDev") } e
 const MUTEX: PCWSTR = if cfg!(debug_assertions) { w!("SteamEdgeRustDev") } else { w!("SteamEdgeRust") };
 const CLICKED: u32 = WM_APP + 1;
 const SHOW: u32 = WM_APP + 2;
-const ICON: &[u8] = include_bytes!("../../../src/assets/icon.ico");
+const ICON: &[u8] = include_bytes!("../assets/icon.ico");
 
 static MAIN: AtomicIsize = AtomicIsize::new(0);
 static APP: OnceLock<AppHandle> = OnceLock::new();

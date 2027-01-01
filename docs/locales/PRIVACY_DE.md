@@ -29,7 +29,7 @@
 
 **Wie das App-Fenster abgesichert ist**: Es kann nur eigene Dateien laden, keine Webseiten öffnen, und der Node-Zugriff darin ist aus (Kontextisolierung und eine Content Security Policy).
 
-**Wie du das alles selbst prüfst**: Der Code ist offen (AGPL-3.0), jede Änderung wird von CodeQL untersucht, der SHA-256 jeder Release-Datei ist veröffentlicht, und du kannst die App mit `npm run build` selbst bauen.
+**Wie du das alles selbst prüfst**: Der Code ist offen (AGPL-3.0), jede Änderung wird von CodeQL untersucht, der SHA-256 jeder Release-Datei ist veröffentlicht, und du kannst die App mit `cargo build --release -p steamedge` selbst bauen.
 
 **Schütze dich**
 - Gib deinen Ordner `settings/` nie weiter (Zip-Dateien, Screenshots, Support-Anfragen). Er kann dein Token enthalten.

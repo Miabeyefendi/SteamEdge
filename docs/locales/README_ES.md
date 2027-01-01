@@ -126,6 +126,8 @@ Medido en el mismo equipo con los mismos ajustes, las dos iniciadas en la bandej
 
 **Pasar desde la compilación Electron.** Copia su carpeta `settings` y su archivo `cache\chromium\Local State` a los mismos sitios junto al `SteamEdge.exe` de Rust. Tus cuentas se abren con la sesión iniciada.
 
+El código de la versión Rust está en `main` y el de la versión Electron en la rama [`electron`](https://github.com/Miabeyefendi/SteamEdge/tree/electron).
+
 Se compila desde `rust/` con `cargo build --release -p steamedge` y se empaqueta con `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
 
 SHA-256 de `SteamEdge-Rust-Setup-v3.0.0.exe`:

@@ -4,13 +4,13 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn main() {
-    println!("cargo:rerun-if-changed=../../src/assets/icon.ico");
+    println!("cargo:rerun-if-changed=assets/icon.ico");
     println!("cargo:rerun-if-env-changed=WINDRES");
     let root = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default());
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap_or_default());
     let version = std::env::var("CARGO_PKG_VERSION").unwrap_or_default();
     let numbers = format!("{},0", version.replace('.', ","));
-    let icon = root.join("../../src/assets/icon.ico").to_string_lossy().replace('\\', "/");
+    let icon = root.join("assets/icon.ico").to_string_lossy().replace('\\', "/");
     let script = format!(
         r#"1 ICON "{icon}"
 1 VERSIONINFO

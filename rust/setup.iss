@@ -1,11 +1,11 @@
 ﻿; SteamEdge Rust Setup. Built by rust/package.js: ISCC /DAppVersion=x /DSourceDir=<packaged folder> /DOutDir=<releases>
-; The same Setup as build/setup.iss with its own AppId and folder, so the Electron and the Rust version can be installed side by side.
+; The same Setup as build/setup.iss of the Electron version (branch electron) with its own AppId and folder, so the Electron and the Rust version can be installed side by side.
 ; The portable folder stays as it is. The Setup only wraps the same files.
 ; Data of an installed copy sits next to the exe like a portable copy (settings, cache, logs): the [Dirs] entries let normal users write there,
-; and an update never touches them (see src/core/installMode.js, rust/ui/src/engine/storage.rs).
+; and an update never touches them (see rust/ui/src/engine/storage.rs).
 #define AppName "SteamEdge"
 #define Title "SteamEdge Rust"
-#define Art SourcePath + "..\build\setup-art"
+#define Art SourcePath + "setup-art"
 #ifndef AppVersion
   #error AppVersion is not defined
 #endif
@@ -33,15 +33,15 @@ CloseApplications=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 AppCopyright=Copyright (C) 2026 Mustafa Ihsan Albayrak (Miabeyefendi)
-; The license page: the author notice (NOTICE) and the full license text, joined by build/installer.js
+; The license page: the author notice (NOTICE) and the full license text, joined by rust/package.js
 LicenseFile={#LicenseText}
-SetupIconFile={#SourcePath}\..\src\assets\icon.ico
+SetupIconFile={#SourcePath}\ui\assets\icon.ico
 UninstallDisplayIcon={app}\{#AppName}.exe
 OutputDir={#OutDir}
 OutputBaseFilename=SteamEdge-Rust-Setup-v{#AppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
-; Follows the Windows app mode (light or dark). The images are drawn by build/make-setup-art.py from the app's own palette
+; Follows the Windows app mode (light or dark). The images were drawn by build/make-setup-art.py (branch electron) from the app's own palette
 WizardStyle=modern dynamic
 WizardImageFile={#Art}\wizard-light-164x314.png,{#Art}\wizard-light-192x386.png,{#Art}\wizard-light-246x459.png,{#Art}\wizard-light-328x604.png
 WizardImageFileDynamicDark={#Art}\wizard-dark-164x314.png,{#Art}\wizard-dark-192x386.png,{#Art}\wizard-dark-246x459.png,{#Art}\wizard-dark-328x604.png

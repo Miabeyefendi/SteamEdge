@@ -29,7 +29,7 @@
 
 **Uygulama penceresi nasıl kilitli**: yalnızca kendi dosyalarını yükler, web sayfası açamaz ve içinde Node erişimi kapalıdır (bağlam yalıtımı ve İçerik Güvenlik Politikası).
 
-**Bunları kendin nasıl denetlersin**: kod açık (AGPL-3.0), her değişiklik CodeQL ile taranır, her sürüm dosyasının SHA-256 değeri yayımlanır ve `npm run build` ile kendin derleyebilirsin.
+**Bunları kendin nasıl denetlersin**: kod açık (AGPL-3.0), her değişiklik CodeQL ile taranır, her sürüm dosyasının SHA-256 değeri yayımlanır ve `cargo build --release -p steamedge` ile kendin derleyebilirsin.
 
 **Kendini koru**
 - `settings/` klasörünü kimseyle paylaşma (zip, ekran görüntüsü, destek isteği). İçinde anahtarın olabilir.
