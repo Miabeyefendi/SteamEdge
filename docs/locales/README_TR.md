@@ -108,31 +108,31 @@ Güncellemek için güncelleme penceresinde **Şimdi Güncelle**'ye bas: uygulam
 
 Her dosyanın SHA-256 değeri [İngilizce README](../../README.md#install) dosyasında ve yayın notunda yazar. PowerShell'de `Get-FileHash .\<dosya adı>` ile denetleyebilirsin.
 
-### SteamEdge Rust (V1)
+### SteamEdge Rust
 
-Aynı uygulamanın Rust ile, Tauri üzerinde yazılmış ikinci derlemesi. Sayfalar, ayarlar ve özellikler aynı; kendi tarayıcısını taşımak yerine penceresini Windows'la gelen WebView2 ile çiziyor. Ana program yukarıdaki Electron derlemesi olarak kalıyor.
+Aynı uygulamanın Rust ile yazılmış, arayüzü GPUI ile çizilen ikinci derlemesi. Sayfalar, ayarlar ve özellikler aynı; tek bir exe'dir, tarayıcı bileşeni istemez. Ana program yukarıdaki Electron derlemesi olarak kalıyor.
 
-| | Electron 5.0.0 | Rust 2.0.0 |
+| | Electron 5.0.0 | Rust 3.0.0 |
 |---|---|---|
-| İndirme | 132 MB zip | 5,5 MB zip, 6,7 MB Setup |
-| Diskte | yaklaşık 300 MB | 11,4 MB |
-| Açılıştan sonra bellek (özel) | yaklaşık 143 MB | yaklaşık 129 MB |
+| İndirme | 132 MB zip | 10,8 MB zip, 9,7 MB Setup |
+| Diskte | yaklaşık 300 MB | 23,9 MB |
+| Açılıştan sonra bellek (özel) | yaklaşık 143 MB | yaklaşık 96 MB |
 
-Aynı bilgisayarda, aynı ayarlarla, ikisi de tepside başlatılarak ölçüldü. Windows 10 ya da 11, 64 bit ve Microsoft Edge WebView2 gerekir (Windows 11'de hazır gelir, çoğu Windows 10'da kuruludur).
+Aynı bilgisayarda, aynı ayarlarla, ikisi de tepside başlatılarak ölçüldü. 64 bit Windows 10 (1903 ve sonrası) ya da 11 ve DirectX 11 destekli ekran kartı gerekir.
 
-**Kurulu.** `SteamEdge-Rust-Setup-v2.0.0.exe` ([rust-2.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-2.0.0)). Kendi klasörüne (`SteamEdge Rust`) kurulur; ikisi de varsa Electron derlemesinin yanında durur.
+**Kurulu.** `SteamEdge-Rust-Setup-v3.0.0.exe` ([rust-3.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-3.0.0)). Kendi klasörüne (`SteamEdge Rust`) kurulur; ikisi de varsa Electron derlemesinin yanında durur.
 
-**Taşınabilir.** `SteamEdge-Rust-v2.0.0-win-x64.zip`, aç ve `SteamEdge.exe`'yi çalıştır. `WebView2Loader.dll` yanında kalmalı.
+**Taşınabilir.** `SteamEdge-Rust-v3.0.0-win-x64.zip`, aç ve `SteamEdge.exe`'yi çalıştır.
 
 **Electron derlemesinden geçiş.** Onun `settings` klasörünü ve `cache\chromium\Local State` dosyasını Rust `SteamEdge.exe`'nin yanında aynı yerlere kopyala. Hesapların oturumu açık olarak gelir.
 
 `rust/` klasöründen `cargo build --release -p steamedge` ile derlenir, `node rust/package.js` ile paketlenir (Setup: Inno Setup, `rust/setup.iss`).
 
-`SteamEdge-Rust-Setup-v2.0.0.exe` SHA-256:
-`49d604e220fd10ba004cd25f92c545d7801da7377cacdbede35f5f9c6d2eb32a`
+`SteamEdge-Rust-Setup-v3.0.0.exe` SHA-256:
+`8444aad4b1f8221dd770cfa5f6d25fe2d82a435764a74bcd097360da9d217f4c`
 
-`SteamEdge-Rust-v2.0.0-win-x64.zip` SHA-256:
-`b8af757bd519582f5802f995282892f9bfd248380133ba840920290529d2aad0`
+`SteamEdge-Rust-v3.0.0-win-x64.zip` SHA-256:
+`e8c6c47bf52b250fc2976cc576db66c3a77058580bc707d9f2b98bdeb0f931e5`
 
 ---
 

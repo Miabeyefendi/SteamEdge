@@ -108,31 +108,31 @@
 
 每个文件的 SHA-256 写在[英文 README](../../README.md#install) 和版本说明中。可在 PowerShell 中用 `Get-FileHash .\<文件名>` 校验。
 
-### SteamEdge Rust（V1）
+### SteamEdge Rust
 
-同一应用的第二个构建，用 Rust 在 Tauri 上编写。页面、设置和功能都相同；窗口使用 Windows 自带的 WebView2 绘制，不再自带浏览器。上面的 Electron 构建仍是主程序。
+同一应用的第二个构建，用 Rust 编写，界面由 GPUI 绘制。页面、设置和功能都相同；只有一个 exe，不需要浏览器组件。上面的 Electron 构建仍是主程序。
 
-| | Electron 5.0.0 | Rust 2.0.0 |
+| | Electron 5.0.0 | Rust 3.0.0 |
 |---|---|---|
-| 下载 | 132 MB zip | 5.5 MB zip，6.7 MB Setup |
-| 磁盘占用 | 约 300 MB | 11.4 MB |
-| 启动后内存（私有） | 约 143 MB | 约 129 MB |
+| 下载 | 132 MB zip | 10.8 MB zip，9.7 MB Setup |
+| 磁盘占用 | 约 300 MB | 23.9 MB |
+| 启动后内存（私有） | 约 143 MB | 约 96 MB |
 
-在同一台电脑、相同设置下测量，两者都在托盘中启动。需要 64 位 Windows 10 或 11，以及 Microsoft Edge WebView2（Windows 11 自带，大多数 Windows 10 已安装）。
+在同一台电脑、相同设置下测量，两者都在托盘中启动。需要 64 位 Windows 10（1903 或更新）或 11，以及支持 DirectX 11 的显卡。
 
-**安装版。** `SteamEdge-Rust-Setup-v2.0.0.exe` ([rust-2.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-2.0.0))。安装到单独的文件夹（`SteamEdge Rust`），两者都有时与 Electron 构建并存。
+**安装版。** `SteamEdge-Rust-Setup-v3.0.0.exe` ([rust-3.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-3.0.0))。安装到单独的文件夹（`SteamEdge Rust`），两者都有时与 Electron 构建并存。
 
-**便携版。** 解压 `SteamEdge-Rust-v2.0.0-win-x64.zip` 并运行 `SteamEdge.exe`。`WebView2Loader.dll` 需留在旁边。
+**便携版。** 解压 `SteamEdge-Rust-v3.0.0-win-x64.zip` 并运行 `SteamEdge.exe`。
 
 **从 Electron 构建迁移。** 把它的 `settings` 文件夹和 `cache\chromium\Local State` 文件复制到 Rust `SteamEdge.exe` 旁边的相同位置。账号会保持登录打开。
 
 从 `rust/` 用 `cargo build --release -p steamedge` 构建，由 `node rust/package.js` 打包（Setup：Inno Setup，`rust/setup.iss`）。
 
-`SteamEdge-Rust-Setup-v2.0.0.exe` 的 SHA-256：
-`49d604e220fd10ba004cd25f92c545d7801da7377cacdbede35f5f9c6d2eb32a`
+`SteamEdge-Rust-Setup-v3.0.0.exe` 的 SHA-256：
+`8444aad4b1f8221dd770cfa5f6d25fe2d82a435764a74bcd097360da9d217f4c`
 
-`SteamEdge-Rust-v2.0.0-win-x64.zip` 的 SHA-256：
-`b8af757bd519582f5802f995282892f9bfd248380133ba840920290529d2aad0`
+`SteamEdge-Rust-v3.0.0-win-x64.zip` 的 SHA-256：
+`e8c6c47bf52b250fc2976cc576db66c3a77058580bc707d9f2b98bdeb0f931e5`
 
 ---
 

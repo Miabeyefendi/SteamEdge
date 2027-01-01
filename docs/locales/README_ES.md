@@ -108,31 +108,31 @@ Las correcciones de la 5.0.0 se publican en la misma versión sin número nuevo,
 
 El SHA-256 de cada archivo está en el [README en inglés](../../README.md#install) y en la nota de la versión. Compruébalo en PowerShell con `Get-FileHash .\<nombre del archivo>`.
 
-### SteamEdge Rust (V1)
+### SteamEdge Rust
 
-Una segunda compilación de la misma aplicación, escrita en Rust con Tauri. Las mismas páginas, los mismos ajustes, las mismas funciones; dibuja su ventana con el WebView2 que trae Windows en lugar de llevar su propio navegador. La compilación Electron de arriba sigue siendo el programa principal.
+Una segunda compilación de la misma aplicación, escrita en Rust y con la interfaz dibujada con GPUI. Las mismas páginas, los mismos ajustes, las mismas funciones; es un único exe y no necesita ningún componente de navegador. La compilación Electron de arriba sigue siendo el programa principal.
 
-| | Electron 5.0.0 | Rust 2.0.0 |
+| | Electron 5.0.0 | Rust 3.0.0 |
 |---|---|---|
-| Descarga | zip de 132 MB | zip de 5,5 MB, Setup de 6,7 MB |
-| En disco | unos 300 MB | 11,4 MB |
-| Memoria tras el inicio (privada) | unos 143 MB | unos 129 MB |
+| Descarga | zip de 132 MB | zip de 10,8 MB, Setup de 9,7 MB |
+| En disco | unos 300 MB | 23,9 MB |
+| Memoria tras el inicio (privada) | unos 143 MB | unos 96 MB |
 
-Medido en el mismo equipo con los mismos ajustes, las dos iniciadas en la bandeja. Necesita Windows 10 u 11 de 64 bits con Microsoft Edge WebView2 (incluido en Windows 11, instalado en la mayoría de equipos con Windows 10).
+Medido en el mismo equipo con los mismos ajustes, las dos iniciadas en la bandeja. Necesita Windows 10 (1903 o posterior) u 11 de 64 bits y una tarjeta gráfica compatible con DirectX 11.
 
-**Instalada.** `SteamEdge-Rust-Setup-v2.0.0.exe` ([rust-2.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-2.0.0)). Se instala en su propia carpeta (`SteamEdge Rust`), junto a la compilación Electron si tienes las dos.
+**Instalada.** `SteamEdge-Rust-Setup-v3.0.0.exe` ([rust-3.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-3.0.0)). Se instala en su propia carpeta (`SteamEdge Rust`), junto a la compilación Electron si tienes las dos.
 
-**Portable.** `SteamEdge-Rust-v2.0.0-win-x64.zip`, descomprime y ejecuta `SteamEdge.exe`. Deja `WebView2Loader.dll` a su lado.
+**Portable.** `SteamEdge-Rust-v3.0.0-win-x64.zip`, descomprime y ejecuta `SteamEdge.exe`.
 
 **Pasar desde la compilación Electron.** Copia su carpeta `settings` y su archivo `cache\chromium\Local State` a los mismos sitios junto al `SteamEdge.exe` de Rust. Tus cuentas se abren con la sesión iniciada.
 
 Se compila desde `rust/` con `cargo build --release -p steamedge` y se empaqueta con `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
 
-SHA-256 de `SteamEdge-Rust-Setup-v2.0.0.exe`:
-`49d604e220fd10ba004cd25f92c545d7801da7377cacdbede35f5f9c6d2eb32a`
+SHA-256 de `SteamEdge-Rust-Setup-v3.0.0.exe`:
+`8444aad4b1f8221dd770cfa5f6d25fe2d82a435764a74bcd097360da9d217f4c`
 
-SHA-256 de `SteamEdge-Rust-v2.0.0-win-x64.zip`:
-`b8af757bd519582f5802f995282892f9bfd248380133ba840920290529d2aad0`
+SHA-256 de `SteamEdge-Rust-v3.0.0-win-x64.zip`:
+`e8c6c47bf52b250fc2976cc576db66c3a77058580bc707d9f2b98bdeb0f931e5`
 
 ---
 
