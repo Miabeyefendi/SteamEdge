@@ -1,5 +1,5 @@
-// The Rust version has the same settings: rust/app/settings-defaults.json holds the values of src/core/settingsDefaults.js, rust/app/account-defaults.json what
-// src/backend/accountdata.js keeps per account and the statistics of main.js, rust/app/key-migration.json the old key names and setting values of
+// The Rust version has the same settings: rust/ui/settings-defaults.json holds the values of src/core/settingsDefaults.js, rust/ui/account-defaults.json what
+// src/backend/accountdata.js keeps per account and the statistics of main.js, rust/ui/key-migration.json the old key names and setting values of
 // src/core/keyMigration.js and src/backend/settingsstore.js. After a change there, write them again:
 // node tests/unit/rust-settings.test.js --write. Run with `npm test` (tests/run.js).
 const fs = require('fs');
@@ -22,7 +22,7 @@ const files = {
 
 let failed = 0;
 Object.entries(files).forEach(([name, value]) => {
-  const file = path.join(root, 'rust', 'app', name);
+  const file = path.join(root, 'rust', 'ui', name);
   const wanted = JSON.stringify(value, null, 2) + '\n';
   if (process.argv.includes('--write')) fs.writeFileSync(file, wanted);
   const same = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') === wanted;

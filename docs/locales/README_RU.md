@@ -113,31 +113,31 @@
 
 SHA-256 каждого файла указан в [английском README](../../README.md#install) и в заметках к выпуску. Проверить его можно в PowerShell командой `Get-FileHash .\<имя файла>`.
 
-### SteamEdge Rust (V1)
+### SteamEdge Rust
 
-Вторая сборка того же приложения, написанная на Rust с Tauri. Те же страницы, те же настройки, те же функции; окно рисуется через WebView2, который входит в Windows, вместо собственного браузера. Основной программой остаётся сборка на Electron выше.
+Вторая сборка того же приложения, написанная на Rust, интерфейс рисуется с помощью GPUI. Те же страницы, те же настройки, те же функции; это один exe, компонент браузера не нужен. Основной программой остаётся сборка на Electron выше.
 
-| | Electron 5.0.0 | Rust 2.0.0 |
+| | Electron 5.0.0 | Rust 3.0.0 |
 |---|---|---|
-| Загрузка | zip 132 МБ | zip 5,5 МБ, Setup 6,7 МБ |
-| На диске | около 300 МБ | 11,4 МБ |
-| Память после запуска (частная) | около 143 МБ | около 129 МБ |
+| Загрузка | zip 132 МБ | zip 10,8 МБ, Setup 9,7 МБ |
+| На диске | около 300 МБ | 23,9 МБ |
+| Память после запуска (частная) | около 143 МБ | около 96 МБ |
 
-Измерено на одном компьютере с одними настройками, обе запущены в трее. Нужна 64-битная Windows 10 или 11 с Microsoft Edge WebView2 (входит в Windows 11, установлен на большинстве компьютеров с Windows 10).
+Измерено на одном компьютере с одними настройками, обе запущены в трее. Нужна 64-битная Windows 10 (1903 или новее) или 11 и видеокарта с поддержкой DirectX 11.
 
-**Установка.** `SteamEdge-Rust-Setup-v2.0.0.exe` ([rust-2.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-2.0.0)). Ставится в свою папку (`SteamEdge Rust`), рядом со сборкой Electron, если есть обе.
+**Установка.** `SteamEdge-Rust-Setup-v3.0.0.exe` ([rust-3.0.0](https://github.com/Miabeyefendi/SteamEdge/releases/tag/rust-3.0.0)). Ставится в свою папку (`SteamEdge Rust`), рядом со сборкой Electron, если есть обе.
 
-**Портативная.** Распакуй `SteamEdge-Rust-v2.0.0-win-x64.zip` и запусти `SteamEdge.exe`. `WebView2Loader.dll` должен лежать рядом.
+**Портативная.** Распакуй `SteamEdge-Rust-v3.0.0-win-x64.zip` и запусти `SteamEdge.exe`.
 
 **Переход со сборки Electron.** Скопируй её папку `settings` и файл `cache\chromium\Local State` в те же места рядом с `SteamEdge.exe` версии Rust. Аккаунты откроются с выполненным входом.
 
 Собирается из `rust/` командой `cargo build --release -p steamedge` и упаковывается `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
 
-SHA-256 `SteamEdge-Rust-Setup-v2.0.0.exe`:
-`49d604e220fd10ba004cd25f92c545d7801da7377cacdbede35f5f9c6d2eb32a`
+SHA-256 `SteamEdge-Rust-Setup-v3.0.0.exe`:
+`8444aad4b1f8221dd770cfa5f6d25fe2d82a435764a74bcd097360da9d217f4c`
 
-SHA-256 `SteamEdge-Rust-v2.0.0-win-x64.zip`:
-`b8af757bd519582f5802f995282892f9bfd248380133ba840920290529d2aad0`
+SHA-256 `SteamEdge-Rust-v3.0.0-win-x64.zip`:
+`e8c6c47bf52b250fc2976cc576db66c3a77058580bc707d9f2b98bdeb0f931e5`
 
 ---
 

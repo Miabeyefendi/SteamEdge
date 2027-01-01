@@ -2,7 +2,7 @@
 ; The same Setup as build/setup.iss with its own AppId and folder, so the Electron and the Rust version can be installed side by side.
 ; The portable folder stays as it is. The Setup only wraps the same files.
 ; Data of an installed copy sits next to the exe like a portable copy (settings, cache, logs): the [Dirs] entries let normal users write there,
-; and an update never touches them (see src/core/installMode.js, rust/app/src/storage.rs).
+; and an update never touches them (see src/core/installMode.js, rust/ui/src/engine/storage.rs).
 #define AppName "SteamEdge"
 #define Title "SteamEdge Rust"
 #define Art SourcePath + "..\build\setup-art"
@@ -95,6 +95,8 @@ Type: files; Name: "{app}\CHANGELOG.md"
 Type: files; Name: "{app}\README.txt"
 Type: files; Name: "{app}\LICENSE*"
 Type: files; Name: "{app}\NOTICE"
+; 2.x drew its window with WebView2 and shipped its loader
+Type: files; Name: "{app}\WebView2Loader.dll"
 
 [Dirs]
 ; Program Files is read-only for normal users: the data folders must be writable by them

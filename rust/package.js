@@ -45,8 +45,6 @@ function folder() {
   fs.rmSync(TARGET, { recursive: true, force: true });
   fs.mkdirSync(TARGET, { recursive: true });
   fs.copyFileSync(BUILT, path.join(TARGET, 'SteamEdge.exe'));
-  // the GNU toolchain links the WebView2 loader as a DLL: without it next to the exe the app does not start
-  fs.copyFileSync(path.join(path.dirname(BUILT), 'WebView2Loader.dll'), path.join(TARGET, 'WebView2Loader.dll'));
   for (const f of ['LICENSE', 'NOTICE']) fs.copyFileSync(path.join(ROOT, f), path.join(TARGET, f));
   const changelog = path.join(__dirname, 'changelog', version + '.md');
   if (fs.existsSync(changelog)) {
@@ -65,14 +63,12 @@ HIZLI BASLANGIC
 
 KLASOR YAPISI
   SteamEdge.exe    Uygulama.
-  WebView2Loader.dll  Pencerenin yukleyicisi (Microsoft). Silme.
   settings/        Ayarlarin, kayitli hesaplarin, oturumun ve istatistiklerin.
-  cache/           Fiyat onbellegi ve pencere onbellegi. Silmek zararsizdir.
+  cache/           Fiyat ve gorsel onbellegi. Silmek zararsizdir.
   logs/            Kayit dosyalari.
 
 GEREKSINIM
-  Windows 10 veya 11, 64 bit. Pencere Microsoft Edge WebView2 ile cizilir;
-  Windows 11'de hazir gelir, Windows 10'da cogunlukla kuruludur.
+  Windows 10 (1903 ve sonrasi) veya 11, 64 bit, DirectX 11 destekli ekran karti.
 
 ELECTRON SURUMUNDEN GECIS
   SteamEdge (Electron) klasorundeki settings/ klasorunu ve
