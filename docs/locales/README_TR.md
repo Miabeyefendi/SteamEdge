@@ -126,6 +126,8 @@ Aynı bilgisayarda, aynı ayarlarla, ikisi de tepside başlatılarak ölçüldü
 
 **Electron derlemesinden geçiş.** Onun `settings` klasörünü ve `cache\chromium\Local State` dosyasını Rust `SteamEdge.exe`'nin yanında aynı yerlere kopyala. Hesapların oturumu açık olarak gelir.
 
+Rust sürümünün kaynağı `main` dalında, Electron sürümünün kaynağı [`electron`](https://github.com/Miabeyefendi/SteamEdge/tree/electron) dalındadır.
+
 `rust/` klasöründen `cargo build --release -p steamedge` ile derlenir, `node rust/package.js` ile paketlenir (Setup: Inno Setup, `rust/setup.iss`).
 
 `SteamEdge-Rust-Setup-v3.0.0.exe` SHA-256:

@@ -29,7 +29,7 @@
 
 **Cómo está blindada la ventana de la app**: solo carga sus propios archivos, no puede abrir páginas web y dentro no hay acceso a Node (aislamiento de contexto y Content Security Policy).
 
-**Cómo comprobarlo tú mismo**: el código es abierto (AGPL-3.0), cada cambio pasa por CodeQL, se publica el SHA-256 de cada archivo de versión y puedes compilarlo con `npm run build`.
+**Cómo comprobarlo tú mismo**: el código es abierto (AGPL-3.0), cada cambio pasa por CodeQL, se publica el SHA-256 de cada archivo de versión y puedes compilarlo con `cargo build --release -p steamedge`.
 
 **Protégete**
 - No compartas tu carpeta `settings/` (zips, capturas, peticiones de ayuda). Puede contener tu token.

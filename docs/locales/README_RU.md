@@ -131,6 +131,8 @@ SHA-256 каждого файла указан в [английском README](
 
 **Переход со сборки Electron.** Скопируй её папку `settings` и файл `cache\chromium\Local State` в те же места рядом с `SteamEdge.exe` версии Rust. Аккаунты откроются с выполненным входом.
 
+Исходный код версии на Rust находится в `main`, версии на Electron в ветке [`electron`](https://github.com/Miabeyefendi/SteamEdge/tree/electron).
+
 Собирается из `rust/` командой `cargo build --release -p steamedge` и упаковывается `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
 
 SHA-256 `SteamEdge-Rust-Setup-v3.0.0.exe`:

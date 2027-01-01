@@ -6,79 +6,72 @@
 
 Wie der Code aufgebaut ist, wie man ihn startet und testet und welchen Gewohnheiten das Projekt folgt. Wie du eine Änderung einreichst (Lizenz, Pull Requests), steht unter [Mitwirken](./CONTRIBUTING_DE.md); lies das zuerst.
 
-## Einrichten
+## Zwei Versionen, zwei Branches
 
-Du brauchst Node.js 20 oder neuer (entwickelt wird mit Node 24 und npm 11) und für den gepackten Build Windows 10 oder neuer.
+| Branch | Was darin liegt |
+|---|---|
+| `main` | Die Rust-Version in `rust/`, die Dokumente und die Screenshots |
+| `electron` | Die Electron-Version (5.0.0) mit ihren Tests, ihren Build-Skripten und ihrer eigenen Fassung dieser Seite |
+
+Kommentare im Rust-Code nennen Dateien wie `src/main/js/hours.js`: Sie liegen auf dem Branch `electron`, und die Rust-Version folgt ihren Regeln. Der Rest dieser Seite betrifft `main`. Für die Electron-Version:
 
 ```bash
-git clone https://github.com/Miabeyefendi/SteamEdge.git
+git clone -b electron https://github.com/Miabeyefendi/SteamEdge.git
 cd SteamEdge
 npm install
 npm start
 ```
 
-| Befehl | Was er macht |
-|---|---|
-| `npm start` | Startet die App aus dem Quellordner |
-| `npm test` | Führt alle Tests aus: die Node-Tests in `tests/unit` und die Electron-Tests in `tests/integration` (`npm test -- unit`, `npm test -- integration` oder ein Teil eines Dateinamens, um weniger auszuführen) |
-| `npm run verify` | Statische Prüfungen: fehlende und doppelte Element-IDs, nicht geschlossene Tags, IPC-Kanäle ohne Gegenstück, lange Gedankenstriche, tote Einstellungsschlüssel |
-| `npm run lang` | Prüft die fünf Wörterbücher der Oberfläche (fehlende Einträge, Platzhalter, Schlüssel mit HTML) |
-| `npm run build` | Packt den portablen Build für Windows x64 nach `releases/` |
-| `npm run changelog` | Fügt die Hinweise aus `build/changelog/<version>.md` hinzu, die noch nicht in `CHANGELOG.md` stehen |
+## Einrichten
 
-`npm run verify` und `npm run lang` müssen beide bestehen, bevor du einen Pull Request öffnest.
+Du brauchst Windows 10 (1903) oder neuer, Rust 1.100 mit der Toolchain `x86_64-pc-windows-gnu` und MinGW-w64 im `PATH` (`gcc` und `windres`). Node.js und Inno Setup brauchst du nur zum Verpacken.
+
+```bash
+git clone https://github.com/Miabeyefendi/SteamEdge.git
+cd SteamEdge/rust
+cargo run -p steamedge
+```
+
+| Befehl (in `rust/`) | Was er tut |
+|---|---|
+| `cargo test` | Führt alle Tests aus, auch den, der die fünf Wörterbücher vergleicht |
+| `cargo clippy --all-targets` | Statische Prüfungen |
+| `cargo fmt --check` | Formatierung |
+| `cargo build --release -p steamedge` | Die Release-exe |
+| `node package.js` | Verpackt diese exe nach `releases/`: Ordner, zip und Setup |
+
+Die ersten drei müssen bestehen, bevor du einen Pull Request öffnest.
 
 ## Aufbau
 
 ```
-main.js                  Hauptprozess: Fenster, Steam-Verbindungen, IPC-Handler, Aufgaben
-preload.js               die Brücke: window.imu.* in der Seite, eine Funktion pro IPC-Kanal
-src/core/                Logik ohne Seite
-  steamEngine.js         die Steam-Verbindung: Anmeldung, Inventar, Markt, Errungenschaften, Chat
-  farmController.js      der Ablauf des Kartenfarmens (Modi, Warteschlange, Position)
-  realisticPlan.js       Realistischer Modus: Ziele, Dauern, Freischaltzeiten
-  resumeJobs.js          was beim Ende der App lief und wie es wieder startet
-  windowFit.js           wie die Seite an Fenster und Oberflächenskalierung angepasst wird
-  inventorySources.js    die Inventare anderer Spiele
-  localProxy.js          der kleine lokale Proxy, durch den SOCKS5-Proxys im Fenster funktionieren
-  keyMigration.js        alte Namen von Einstellungen, Schlüsseln und Dateien, auf die neuen abgebildet
-  logger.js              die Protokolle unter logs/: Ereignisse, Verbindungsverlauf, Abstürze
-  translation.js         Übersetzung für Texte, die im Hauptprozess entstehen
-src/services/            Anmeldung, das Skript für die Marktgebühr, die Update-Prüfung
-src/utils/               csv.js (Inventarexport), quickNav.js (Rangfolge der Befehlspalette)
-src/main/                die Oberfläche: main.html, pages/, js/, style/, fonts/
-src/login/               der Anmeldebildschirm
-src/main/js/lang/        die fünf Wörterbücher
-build/                   build.js, verify.js, lang.js, changelog.js, changelog/ (die Versionshinweise)
-tests/                   unit/, integration/, run.js
-assets/, design/         Abzeichen und Schaltflächen für die README, Screenshots
+rust/steam-core/         Steam ohne Fenster: Anmeldung, Verbindung, Kartenfarmen, Erfolge, Markt, Updateprüfung
+rust/ui/src/             das Fenster (GPUI), eine Datei pro Seite: card.rs, hours_page.rs, inventory_page.rs...
+  kit.rs, theme.rs       die gemeinsamen Teile der Seiten und die zwei Themes
+  shell.rs, frame.rs     Titelleiste, obere Leiste, Seitenmenü
+  engine/                was hinter den Seiten läuft: Konten, Aufgaben, Zeitpläne, Speicherung, Sicherung
+rust/ui/lang/            die fünf Wörterbücher
+rust/ui/*.json           Standardeinstellungen und die alten Namen umbenannter Schlüssel
+rust/ui/assets/, fonts/  Symbol, Logo, Geist
+rust/vendor/             steam-vent mit vier Änderungen, aufgeführt in rust/Cargo.toml
+rust/changelog/          die Versionshinweise
+rust/package.js          das Verpacken, mit setup.iss und setup-art/ für das Setup
+assets/, design/         Abzeichen und Schaltflächen der README, Screenshots
 ```
 
-- **Ein Fenster, einfache Skripte.** Die Oberfläche besteht aus HTML und einfachen Skripten, ohne Bundler. Die Seiten teilen sich einen globalen Gültigkeitsbereich, eine Funktion aus `common.js` ist also in `settings.js` aufrufbar. Ein Skript, das etwas von einer anderen Seite braucht, prüft zuerst `typeof fn === 'function'`.
-- **Die Ladereihenfolge zählt.** `main.html` lädt `theme.js`, `i18n.js` und `common.js` (Tabs und gemeinsame Helfer), die daraus herausgelösten gemeinsamen Teile (`format` für Geld und Datum, `modules`, `keyboard`, `rail`, `tooltip`, `notify` für Kurzmeldungen und Desktop-Benachrichtigungen), dann die Teile des Fensters, die jede Seite nutzt (`sounds`, `profile`, `update`, `topbar`, `connection`, `accounts`), dann ein Skript pro Seite. Eine Seite kann eigene Helfer haben, die vor ihr (`prices.js` und `sell.js` für das Inventar) oder nach ihr (`realistic-options.js`) geladen werden. Code, der beim Laden eines Skripts läuft, kann nur nutzen, was ein früheres Skript deklariert hat; Code in einer Funktion oder einem Ereignishandler kann alles nutzen.
-- **Der Hauptprozess ist genauso aufgeteilt.** `main.js` richtet die Datenordner ein und verbindet die Module unter `src/backend/`, eines pro Bereich (`accountjobs` für das, was pro Konto läuft, `cardfarm`, `connectionstate`, `hours`, `realistic`, `inventory`, `profile`, `achievements`, `market`, `sell`, `auth`, `system`, `settingsipc`...). Jedes ist eine Funktion, die als `ctx` erhält, was sie braucht, und zurückgibt, was andere nutzen.
-- **Die Seite berührt Node nie.** Die Kontextisolierung ist an, die Node-Integration aus, und eine Content Security Policy begrenzt, was geladen wird. Alles, was die Seite kann, ist ein Kanal in `preload.js` mit einem Handler im Hauptprozess; `npm run verify` schlägt fehl, wenn einer Seite das Gegenstück fehlt.
-- **Steam ist die einzige Quelle der Wahrheit.** Eine Zahl, die sich nicht abrufen lässt, erscheint als Strich und wird nie geschätzt.
-- **Die Daten liegen neben der Programmdatei** (`settings/`, `cache/`, `logs/`). Jede JSON-Datei wird in eine temporäre Datei geschrieben, auf die Platte gebracht und über die alte umbenannt; die letzte gute Kopie bleibt als `.bak`.
-- **Aufgaben laufen im Hauptprozess,** pro Konto: Kartenfarmen (`farmController`), Stunden-Booster, Realistischer Modus, Einlösen von Schlüsseln. Die Seite startet, stoppt und zeigt sie nur an, eine Aufgabe überlebt es also, wenn das Fenster verborgen wird.
+- **Steam ist die einzige Quelle.** Eine Zahl, die sich nicht abrufen lässt, erscheint als Strich und wird nie geschätzt.
+- **Die Daten liegen neben der exe** (`settings/`, `cache/`, `logs/`), mit denselben Dateien und Schlüsseln wie bei der Electron-Version.
+- **Aufgaben laufen in der Engine,** pro Konto. Die Seiten starten, stoppen und zeigen sie nur, deshalb läuft eine Aufgabe bei verstecktem Fenster weiter.
 
 ## Gewohnheiten
 
-- **Code auf Englisch:** Bezeichner, Kommentare, Protokollmeldungen, Element-IDs, IPC-Kanäle, Einstellungsschlüssel und Dateinamen. Kommentare sagen warum, nicht was.
-- **Oberflächentext ist die Ausnahme.** Seine Ausgangssprache ist Türkisch, und der türkische Text ist der Schlüssel des Eintrags in den fünf Dateien unter `src/main/js/lang/` (`en`, `de`, `es`, `zh`, `ru`). Neuer Text braucht einen Eintrag in allen fünf, danach `npm run lang`. Nimm kein kurzes, allgemeines Wort als Schlüssel (es würde dasselbe Wort auch anderswo übersetzen).
-- **Gespeicherte Daten umbenennen.** Wenn du einen Schlüssel umbenennst, der unter `settings/` oder `cache/` geschrieben wird, trage den alten Namen in `src/core/keyMigration.js` ein, damit Dateien älterer Versionen weiter funktionieren.
-- **Keine Abhängigkeit ohne Grund.** Zur Laufzeit braucht die App nur `steam-user`, `steam-session` und `qrcode`. Frag, bevor du eine hinzufügst.
-- **Ein Geheimnis kommt nie in eine Datei, die eingecheckt wird.** Kein Token, kein Cookie, kein Schlüssel. Auch nie ins Protokoll.
-- **Oberflächentext wird maskiert.** Alles, was von Steam kommt (Namen, Nachrichten, Fehler), geht durch `esc()`, bevor es ins HTML kommt.
+- **Code auf Englisch:** Bezeichner, Kommentare, Log-Meldungen, Einstellungsschlüssel und Dateinamen. Kommentare sagen warum, nicht was.
+- **Oberflächentext ist die Ausnahme.** Seine Ausgangssprache ist Türkisch, und der türkische Text ist der Schlüssel des Eintrags in den fünf Dateien unter `rust/ui/lang/` (`en`, `de`, `es`, `zh`, `ru`). Neuer Text braucht einen Eintrag in allen fünf, sonst schlägt `cargo test` fehl. Nimm kein kurzes, allgemeines Wort als Schlüssel (es würde dasselbe Wort auch anderswo übersetzen).
+- **Gespeicherte Daten umbenennen.** Wenn du einen Schlüssel umbenennst, der unter `settings/` oder `cache/` geschrieben wird, trage den alten Namen in `rust/ui/key-migration.json` ein, damit Dateien älterer Versionen weiter funktionieren.
+- **Keine Abhängigkeit ohne Grund.** Frag, bevor du eine hinzufügst.
+- **Ein Geheimnis kommt nie in eine Datei, die committet wird.** Kein Token, kein Cookie, kein Schlüssel. Auch nicht ins Log.
+- Eine Änderung an der Oberfläche wird in beiden Themes und in einem schmalen und einem breiten Fenster angesehen.
 
-## Tests
+## Versionen
 
-`npm test` führt alles aus und dauert einige Minuten.
-
-- **`tests/unit`** laufen in Node. Sie decken die reine Logik ab (Kartenfarmen, Plan des Realistischen Modus, Dateien zum Fortsetzen, Markt- und Schlüsselwarteschlange, die Steam-Engine gegen eine falsche Verbindung) und einen Teil des Hauptprozesses: Der Test schneidet einen Block zwischen Markierungskommentaren heraus und führt ihn gegen Platzhalter aus.
-- **`tests/integration`** starten Electron mit einer falschen IPC-Schicht aus `preload.js` und öffnen die echten Seiten in einem Fenster, das nie gezeigt wird; dann klicken, tippen und lesen sie. Ein Test, den man ansehen muss, kann Screenshots schreiben (`SHOTS=<Ordner>`) und sein Fenster zeigen (`SHOW=1`). Das Layout wird in mehreren Sprachen der Oberfläche geprüft, weil längere Wörter zuerst keinen Platz mehr haben.
-- Eine Änderung an der Oberfläche bringt eine Prüfung in einem dieser Tests mit. Zahlen können lügen, ein Screenshot nicht: Sieh ihn dir an.
-
-## Releases
-
-Jedes Release hat einen Hinweis in `build/changelog/<version>.md` (daraus werden der Release-Text und ein Eintrag in `CHANGELOG.md`), eine neue Version mit `npm version`, einen Build und den SHA-256 jeder Release-Datei in der README und im Hinweis. Änderungen kommen nur über einen Pull Request nach `main`, der CodeQL besteht.
+Jede Version hat einen Hinweis in `rust/changelog/<Version>.md` (er wird der Text des Releases), die Versionsnummer in `rust/Cargo.toml`, einen Build, ein Paket und den SHA-256 der Dateien in der README. Rust-Releases tragen das Tag `rust-<Version>`, Electron-Releases nur die Nummer. Änderungen kommen über einen Pull Request nach `main`, der CodeQL besteht.

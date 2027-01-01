@@ -97,12 +97,15 @@ enterprise-grade architecture.
 - **Code in English.** Identifiers, comments, log messages, element ids, IPC
   channel names, setting keys and file names are English. Text the user sees is
   the exception: its source language is Turkish, and the Turkish text itself is
-  the key in the five dictionaries under `src/main/js/lang/` (`en`, `de`, `es`,
+  the key in the five dictionaries under `rust/ui/lang/` (`en`, `de`, `es`,
   `zh`, `ru`). A new piece of interface text needs an entry in all five.
-- **Run the checks.** `npm run verify` (static checks) and `npm run lang`
-  (dictionary audit) must both pass before you open a PR.
+- **Run the checks.** In `rust/`, `cargo test` (it also compares the
+  dictionaries), `cargo clippy --all-targets` and `cargo fmt --check` must pass
+  before you open a PR.
+- **Electron fixes go to the `electron` branch.** Its checks are `npm run verify`,
+  `npm run lang` and `npm test`.
 - **Renaming stored data.** If you rename a key that is written to a file under
-  `settings/` or `cache/`, add the old name to `src/core/keyMigration.js` so
+  `settings/` or `cache/`, add the old name to `rust/ui/key-migration.json` so
   files from older versions keep working.
 
 ### 6. Pull Request process
@@ -218,13 +221,15 @@ Burası Google veya Microsoft değil. 50 katmanlı, aşırı mühendislik
 - **Kod İngilizce.** Tanımlayıcılar, yorumlar, log mesajları, eleman id'leri, IPC
   kanal adları, ayar anahtarları ve dosya adları İngilizcedir. Kullanıcının
   gördüğü metin istisnadır: kaynak dili Türkçedir ve Türkçe metnin kendisi,
-  `src/main/js/lang/` altındaki beş sözlükte (`en`, `de`, `es`, `zh`, `ru`)
+  `rust/ui/lang/` altındaki beş sözlükte (`en`, `de`, `es`, `zh`, `ru`)
   anahtardır. Yeni bir arayüz metni beşinde de bir karşılık ister.
-- **Kontrolleri çalıştır.** PR açmadan önce `npm run verify` (statik kontroller)
-  ve `npm run lang` (sözlük denetimi) ikisi de geçmeli.
+- **Kontrolleri çalıştır.** PR açmadan önce `rust/` içinde `cargo test` (sözlükleri
+  de karşılaştırır), `cargo clippy --all-targets` ve `cargo fmt --check` geçmeli.
+- **Electron düzeltmeleri `electron` dalına gider.** Oradaki kontroller
+  `npm run verify`, `npm run lang` ve `npm test`.
 - **Saklanan veriyi yeniden adlandırma.** `settings/` ya da `cache/` altındaki bir
   dosyaya yazılan bir anahtarın adını değiştirirsen, eski sürümlerin dosyaları
-  çalışmaya devam etsin diye eski adı `src/core/keyMigration.js` içine ekle.
+  çalışmaya devam etsin diye eski adı `rust/ui/key-migration.json` içine ekle.
 
 ### 6. Pull Request süreci
 

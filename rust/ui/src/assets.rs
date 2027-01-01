@@ -31,8 +31,8 @@ macro_rules! icon {
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
         let svg: &'static str = match path {
-            "logo.svg" => include_str!("../../../src/assets/logo-mark.svg"),
-            "logo-dark.svg" => include_str!("../../../src/assets/logo-mark-dark.svg"),
+            "logo.svg" => include_str!("../assets/logo-mark.svg"),
+            "logo-dark.svg" => include_str!("../assets/logo-mark-dark.svg"),
             "overview.svg" => icon!(r#"<path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-6h4v6"/>"#),
             "card.svg" => icon!(r#"<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 4h9a2 2 0 0 1 2 2v11"/>"#),
             "inventory.svg" => icon!(r#"<path d="M4 8h16v12H4z"/><path d="M4 8l2-4h12l2 4"/><path d="M10 12h4"/>"#),

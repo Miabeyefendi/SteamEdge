@@ -106,7 +106,7 @@ To update, press **Update Now** in the update window: the app downloads the new 
 
 Fixes to 5.0.0 are published on the same release without a new number, so **Update Now** does not offer them: the [FAQ](./docs/FAQ.md) says how to get one.
 
-The `.rar` and the `.zip` hold the portable Windows x64 build of this repository's source, produced by `npm run build` (`@electron/packager`, app code in `resources/app.asar`). The Setup is built from the same folder with Inno Setup (`build/setup.iss`). Nothing in them is minified beyond what Electron itself ships.
+The `.rar` and the `.zip` hold the portable Windows x64 build of the Electron source (tag `5.0.0`), produced by `npm run build` (`@electron/packager`, app code in `resources/app.asar`). The Setup is built from the same folder with Inno Setup (`build/setup.iss`). Nothing in them is minified beyond what Electron itself ships.
 
 SHA-256 of `SteamEdge-Setup-v5.0.0.exe`:
 `b34f297873073ce20d3f55b00dc30ea3b03b8b349cf3dbeb0a5ded9ffc9d1075`
@@ -136,6 +136,8 @@ Measured on the same machine with the same settings, both started in the tray. N
 **Portable.** `SteamEdge-Rust-v3.0.0-win-x64.zip`, extract and run `SteamEdge.exe`.
 
 **Moving over from the Electron build.** Copy its `settings` folder and its `cache\chromium\Local State` file into the same places next to the Rust `SteamEdge.exe`. Your accounts open signed in.
+
+The source of the Rust version is on `main`, the source of the Electron version is on the [`electron` branch](https://github.com/Miabeyefendi/SteamEdge/tree/electron).
 
 Built from `rust/` with `cargo build --release -p steamedge` and packaged by `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
 

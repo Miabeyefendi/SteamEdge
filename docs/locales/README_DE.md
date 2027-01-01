@@ -126,6 +126,8 @@ Gemessen auf demselben Rechner mit denselben Einstellungen, beide im Infobereich
 
 **Umstieg vom Electron-Build.** Kopiere dessen Ordner `settings` und die Datei `cache\chromium\Local State` an dieselben Stellen neben der Rust-`SteamEdge.exe`. Deine Konten öffnen sich angemeldet.
 
+Der Quellcode der Rust-Version liegt auf `main`, der der Electron-Version auf dem Branch [`electron`](https://github.com/Miabeyefendi/SteamEdge/tree/electron).
+
 Gebaut aus `rust/` mit `cargo build --release -p steamedge`, verpackt mit `node rust/package.js` (Setup: Inno Setup, `rust/setup.iss`).
 
 SHA-256 von `SteamEdge-Rust-Setup-v3.0.0.exe`:

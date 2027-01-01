@@ -12,7 +12,7 @@ macro_rules! dictionaries {
     ($($code:literal),*) => {
         fn dictionary(code: &str) -> Option<(&'static str, &'static str)> {
             match code {
-                $($code => Some(($code, include_str!(concat!("../../../../src/main/js/lang/", $code, ".json")))),)*
+                $($code => Some(($code, include_str!(concat!("../../lang/", $code, ".json")))),)*
                 _ => None,
             }
         }

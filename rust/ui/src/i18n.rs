@@ -1,4 +1,4 @@
-//! The dictionaries of src/main/js/lang. Turkish is the source language: the key is the Turkish text.
+//! The dictionaries of rust/ui/lang. Turkish is the source language: the key is the Turkish text.
 
 use std::collections::HashMap;
 
@@ -11,14 +11,14 @@ impl Dictionary {
     pub fn load(code: &str) -> Self {
         crate::kit::set_language(code);
         let json = match code {
-            "en" => include_str!("../../../src/main/js/lang/en.json"),
-            "de" => include_str!("../../../src/main/js/lang/de.json"),
-            "es" => include_str!("../../../src/main/js/lang/es.json"),
-            "ru" => include_str!("../../../src/main/js/lang/ru.json"),
-            "zh" => include_str!("../../../src/main/js/lang/zh.json"),
+            "en" => include_str!("../lang/en.json"),
+            "de" => include_str!("../lang/de.json"),
+            "es" => include_str!("../lang/es.json"),
+            "ru" => include_str!("../lang/ru.json"),
+            "zh" => include_str!("../lang/zh.json"),
             _ => return Self::default(),
         };
-        Self(serde_json::from_str(json).expect("the dictionaries are checked by npm run lang"))
+        Self(serde_json::from_str(json).expect("the tests load every dictionary"))
     }
 
     /// A text with numbers is kept under a '#' pattern, as t() of js/i18n.js does. A text without an entry stays as it is.
@@ -72,5 +72,17 @@ mod tests {
             assert_ne!(Dictionary::load(code).t("Ayarlar"), "Ayarlar", "{code}");
         }
         assert_eq!(Dictionary::load("tr").t("Ayarlar"), "Ayarlar");
+    }
+
+    #[test]
+    fn the_five_dictionaries_have_the_same_entries() {
+        let english = Dictionary::load("en").0;
+        for code in ["en", "de", "es", "ru", "zh"] {
+            let other = Dictionary::load(code).0;
+            let missing: Vec<_> = english.keys().filter(|k| !other.contains_key(*k)).collect();
+            let extra: Vec<_> = other.keys().filter(|k| !english.contains_key(*k)).collect();
+            assert!(missing.is_empty() && extra.is_empty(), "{code}: missing {missing:?}, extra {extra:?}");
+            assert!(other.values().all(|text| !text.trim().is_empty()), "{code}: an entry has no text");
+        }
     }
 }

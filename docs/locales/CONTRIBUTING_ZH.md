@@ -61,9 +61,10 @@
 - **不要面条代码。** 保持代码简单易读。直白的逻辑胜过花哨的链式写法。
 - **注释解释"为什么"。** 说明代码为什么这样写，而不是一行显而易见的代码做了什么。
 - **遵循项目风格。** 缩进、换行符和空白请遵循现有的 `.editorconfig` 和 `.gitattributes` 规则。如果你的编辑器支持 EditorConfig，这会自动完成。
-- **代码使用英语。** 标识符、注释、日志消息、元素 id、IPC 通道名、设置键和文件名都使用英语。用户看到的文本是例外：其源语言是土耳其语，土耳其语文本本身就是 `src/main/js/lang/` 下五份词典（`en`、`de`、`es`、`zh`、`ru`）中的键。新的界面文本需要在五份词典中都有条目。
-- **运行检查。** 创建 PR 之前，`npm run verify`（静态检查）和 `npm run lang`（词典检查）都必须通过。
-- **重命名已保存的数据。** 如果重命名了会写入 `settings/` 或 `cache/` 下文件的键，请把旧名称加入 `src/core/keyMigration.js`，让旧版本的文件继续可用。
+- **代码使用英语。** 标识符、注释、日志消息、元素 id、IPC 通道名、设置键和文件名都使用英语。用户看到的文本是例外：其源语言是土耳其语，土耳其语文本本身就是 `rust/ui/lang/` 下五份词典（`en`、`de`、`es`、`zh`、`ru`）中的键。新的界面文本需要在五份词典中都有条目。
+- **运行检查。** 创建 PR 之前，`rust/` 中的 `cargo test`（同时比较各词典）、`cargo clippy --all-targets` 和 `cargo fmt --check` 都必须通过。
+- **Electron 版本的修复提交到 `electron` 分支。** 那里的检查是 `npm run verify`、`npm run lang` 和 `npm test`。
+- **重命名已保存的数据。** 如果重命名了会写入 `settings/` 或 `cache/` 下文件的键，请把旧名称加入 `rust/ui/key-migration.json`，让旧版本的文件继续可用。
 
 代码的结构和测试方法见[开发者指南](./DEVELOPERS_ZH.md)。
 
