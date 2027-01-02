@@ -98,9 +98,9 @@
 
 Zwei Wege, dasselbe Programm:
 
-**Installiert.** Lade `SteamEdge-Setup-v<Version>.exe` von der [Release-Seite](https://github.com/Miabeyefendi/SteamEdge/releases/latest) herunter. Das Setup zeigt die Lizenz und fragt, wohin installiert werden soll (standardmäßig Program Files, jeder Ordner geht) und in welcher Sprache SteamEdge startet. Deine Einstellungen und Konten liegen wie bei der portablen Kopie in den Ordnern `settings` und `cache` neben der exe; du kannst sie also durch Kopieren dieser Ordner zwischen beiden umziehen. Ein Update rührt sie nie an.
+**Installiert.** Lade `SteamEdge-Electron-Setup-v<Version>.exe` von der [Release-Seite](https://github.com/Miabeyefendi/SteamEdge/releases/latest) herunter. Das Setup zeigt die Lizenz und fragt, wohin installiert werden soll (standardmäßig Program Files, jeder Ordner geht) und in welcher Sprache SteamEdge startet. Deine Einstellungen und Konten liegen wie bei der portablen Kopie in den Ordnern `settings` und `cache` neben der exe; du kannst sie also durch Kopieren dieser Ordner zwischen beiden umziehen. Ein Update rührt sie nie an.
 
-**Portabel.** Lade `SteamEdge-v<Version>-win-x64.rar` (oder die `.zip`) herunter, entpacke sie an einen beliebigen Ort und starte `SteamEdge.exe`. Es wird nichts installiert und nichts außerhalb dieses Ordners geschrieben.
+**Portabel.** Lade `SteamEdge-Electron-v<Version>-win-x64.rar` (oder die `.zip`) herunter, entpacke sie an einen beliebigen Ort und starte `SteamEdge.exe`. Es wird nichts installiert und nichts außerhalb dieses Ordners geschrieben.
 
 Zum Aktualisieren drückst du im Update-Fenster **Jetzt aktualisieren**: Die App lädt die neue Version aus dem GitHub-Release dieses Projekts, prüft ihren SHA-256 und installiert sie (eine installierte Kopie startet das neue Setup, bei einer portablen Kopie werden die Dateien an Ort und Stelle ersetzt; die Einstellungen bleiben erhalten). Kopien vor 3.0.0 können sich nicht selbst aktualisieren: Entpacke die neue Version in einen leeren, neuen Ordner und kopiere den Ordner `settings/` aus dem alten hinein.
 

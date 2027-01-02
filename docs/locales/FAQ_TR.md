@@ -40,7 +40,7 @@ Bazı başarımları oyun sunucusu yazar, istemci değil; Steam hiçbir istemcin
 <details>
 <summary><b>Aynı 5.0.0 yayınına konan bir düzeltmeyi nasıl alırım?</b></summary>
 
-5.0.0 düzeltmeleri yeni sürüm numarası almadan aynı 5.0.0 yayınına konur, bu yüzden **Şimdi Güncelle** onları önermez. Yayın notunda Update 1, Update 2 diye listelenirler. Almak için dosyaları [yayınlar sayfasından](https://github.com/Miabeyefendi/SteamEdge/releases/latest) yeniden indir: Setup'ı kurulu kopyanın üzerine çalıştır ya da taşınabilir arşivi boş ve yeni bir klasöre çıkarıp `settings/` klasörünü içine kopyala.
+5.0.0 düzeltmeleri yeni sürüm numarası almadan aynı 5.0.0 yayınına konur, bu yüzden **Şimdi Güncelle** onları önermez. Yayın notunda Update 1, Update 2 diye listelenirler. Almak için dosyaları [yayınlar sayfasından](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0) yeniden indir: Setup'ı kurulu kopyanın üzerine çalıştır ya da taşınabilir arşivi boş ve yeni bir klasöre çıkarıp `settings/` klasörünü içine kopyala.
 
 </details>
 

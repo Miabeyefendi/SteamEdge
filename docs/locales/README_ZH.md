@@ -98,9 +98,9 @@
 
 两种方式，同一个程序：
 
-**安装版。** 从[发行页面](https://github.com/Miabeyefendi/SteamEdge/releases/latest)下载 `SteamEdge-Setup-v<版本>.exe`。Setup 会显示许可协议，询问安装位置（默认为 Program Files，任何文件夹都可以）以及 SteamEdge 使用的语言。你的设置和账号与免安装版一样，保存在可执行文件旁边的 `settings` 和 `cache` 文件夹中，复制这两个文件夹即可在两种版本之间迁移。更新不会动它们。
+**安装版。** 从[发行页面](https://github.com/Miabeyefendi/SteamEdge/releases/latest)下载 `SteamEdge-Electron-Setup-v<版本>.exe`。Setup 会显示许可协议，询问安装位置（默认为 Program Files，任何文件夹都可以）以及 SteamEdge 使用的语言。你的设置和账号与免安装版一样，保存在可执行文件旁边的 `settings` 和 `cache` 文件夹中，复制这两个文件夹即可在两种版本之间迁移。更新不会动它们。
 
-**免安装版。** 下载 `SteamEdge-v<版本>-win-x64.rar`（或 `.zip`），解压缩到任意位置，运行 `SteamEdge.exe`。不会安装任何东西，也不会在该文件夹之外写入任何东西。
+**免安装版。** 下载 `SteamEdge-Electron-v<版本>-win-x64.rar`（或 `.zip`），解压缩到任意位置，运行 `SteamEdge.exe`。不会安装任何东西，也不会在该文件夹之外写入任何东西。
 
 更新时，在更新窗口中点击“立即更新”：程序会从本项目的 GitHub 发布页下载新版本，校验其 SHA-256 后安装（安装版会运行新的 Setup，免安装版则就地替换文件；设置会保留）。早于 3.0.0 的副本无法自行更新：请把新版本解压到一个全新的空文件夹，再把旧文件夹中的 `settings/` 复制进去。
 
