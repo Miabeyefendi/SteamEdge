@@ -98,9 +98,9 @@
 
 İki yol, aynı program:
 
-**Kurulu.** [Yayınlar sayfasından](https://github.com/Miabeyefendi/SteamEdge/releases/latest) `SteamEdge-Setup-v<sürüm>.exe` dosyasını indir. Setup lisansı gösterir, nereye kurulacağını (varsayılan Program Files, her klasör olur) ve SteamEdge'in hangi dilde açılacağını sorar. Ayarların ve hesapların, taşınabilir kopyadaki gibi exe'nin yanındaki `settings` ve `cache` klasörlerinde durur; bu klasörleri kopyalayarak ikisi arasında taşıyabilirsin. Güncelleme onlara dokunmaz.
+**Kurulu.** [Yayınlar sayfasından](https://github.com/Miabeyefendi/SteamEdge/releases/latest) `SteamEdge-Electron-Setup-v<sürüm>.exe` dosyasını indir. Setup lisansı gösterir, nereye kurulacağını (varsayılan Program Files, her klasör olur) ve SteamEdge'in hangi dilde açılacağını sorar. Ayarların ve hesapların, taşınabilir kopyadaki gibi exe'nin yanındaki `settings` ve `cache` klasörlerinde durur; bu klasörleri kopyalayarak ikisi arasında taşıyabilirsin. Güncelleme onlara dokunmaz.
 
-**Taşınabilir.** `SteamEdge-v<sürüm>-win-x64.rar` (ya da `.zip`) dosyasını indir, istediğin yere çıkar ve `SteamEdge.exe` dosyasını çalıştır. Hiçbir şey kurulmaz, o klasörün dışına hiçbir şey yazılmaz.
+**Taşınabilir.** `SteamEdge-Electron-v<sürüm>-win-x64.rar` (ya da `.zip`) dosyasını indir, istediğin yere çıkar ve `SteamEdge.exe` dosyasını çalıştır. Hiçbir şey kurulmaz, o klasörün dışına hiçbir şey yazılmaz.
 
 Güncellemek için güncelleme penceresinde **Şimdi Güncelle**'ye bas: uygulama yeni sürümü bu projenin GitHub yayınından indirir, SHA-256 değerini denetler ve kurar (kurulu kopya yeni Setup'ı çalıştırır, taşınabilir kopyanın dosyaları yerinde değişir; ayarlar korunur). 3.0.0'dan eski kopyalar kendini güncelleyemez: yeni sürümü boş ve yeni bir klasöre çıkar, eski klasördeki `settings/` klasörünü içine kopyala.
 

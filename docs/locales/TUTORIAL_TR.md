@@ -78,7 +78,7 @@ Windows 10 ya da üstü, 64 bit. Steam Guard kurulu bir Steam hesabı. Çıkarı
 
 ### Adım adım
 
-1. [Yayınlar sayfasından](https://github.com/Miabeyefendi/SteamEdge/releases/latest) `SteamEdge-Setup-v<sürüm>.exe` dosyasını ya da taşınabilir `.rar` (veya `.zip`) dosyasını indir.
+1. [Yayınlar sayfasından](https://github.com/Miabeyefendi/SteamEdge/releases/latest) `SteamEdge-Electron-Setup-v<sürüm>.exe` dosyasını ya da taşınabilir `.rar` (veya `.zip`) dosyasını indir.
 2. Setup'ı çalıştır: lisansı gösterir, nereye kurulacağını (varsayılan Program Files) ve SteamEdge'in hangi dilde açılacağını sorar. Taşınabilir kopya için arşivi kendi sahip olduğun bir klasöre çıkar.
 3. `SteamEdge.exe` dosyasını çalıştır ya da SteamEdge'i Başlat menüsünden aç.
 4. Giriş yap. Kolay yol QR sekmesi: kodu Steam mobil uygulamasıyla okut ve onayla. Parola sekmesi kullanıcı adı, parola ve bir Steam Guard kodu ister.
@@ -93,7 +93,7 @@ Uygulama yayımlanmış sürüm numarasına açılıştan birkaç saniye sonra v
 
 Eski bir sürümün yazdığı dosyalar ilk okunduğunda dönüştürülür, yani `settings/` klasörünü kopyalamak yeter. Dönüşüm tek yönlüdür: 1.4.0 bir `settings/` klasörünü açtıktan sonra 1.3.x onu artık kullanamaz; geri dönmek isteyebilirsen bir kopyasını sakla.
 
-5.0.0 düzeltmeleri yeni sürüm numarası almadan aynı 5.0.0 yayınına konur, bu yüzden **Şimdi Güncelle** onları önermez. Yayın notunda Update 1, Update 2 diye listelenirler. Almak için dosyaları [yayınlar sayfasından](https://github.com/Miabeyefendi/SteamEdge/releases/latest) yeniden indir: Setup'ı kurulu kopyanın üzerine çalıştır ya da taşınabilir arşivi boş ve yeni bir klasöre çıkarıp `settings/` klasörünü içine kopyala.
+5.0.0 düzeltmeleri yeni sürüm numarası almadan aynı 5.0.0 yayınına konur, bu yüzden **Şimdi Güncelle** onları önermez. Yayın notunda Update 1, Update 2 diye listelenirler. Almak için dosyaları [yayınlar sayfasından](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0) yeniden indir: Setup'ı kurulu kopyanın üzerine çalıştır ya da taşınabilir arşivi boş ve yeni bir klasöre çıkarıp `settings/` klasörünü içine kopyala.
 
 ### Kaldırma
 

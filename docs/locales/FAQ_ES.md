@@ -40,7 +40,7 @@ Algunos logros los escribe el servidor del juego, no el cliente, y Steam no perm
 <details>
 <summary><b>¿Cómo obtengo una corrección publicada en la misma versión 5.0.0?</b></summary>
 
-Las correcciones de la 5.0.0 se publican en la misma versión 5.0.0, sin número nuevo, así que **Actualizar ahora** no las ofrece. Las notas de la versión las enumeran como Update 1, Update 2, etc. Para obtener una, descarga de nuevo los archivos desde la [página de versiones](https://github.com/Miabeyefendi/SteamEdge/releases/latest): ejecuta el Setup sobre la copia instalada, o extrae el archivo portátil en una carpeta nueva y vacía y copia `settings/` en ella.
+Las correcciones de la 5.0.0 se publican en la misma versión 5.0.0, sin número nuevo, así que **Actualizar ahora** no las ofrece. Las notas de la versión las enumeran como Update 1, Update 2, etc. Para obtener una, descarga de nuevo los archivos desde la [página de versiones](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0): ejecuta el Setup sobre la copia instalada, o extrae el archivo portátil en una carpeta nueva y vacía y copia `settings/` en ella.
 
 </details>
 

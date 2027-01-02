@@ -78,7 +78,7 @@ Windows 10 或更新版本，64 位。一个启用了 Steam 令牌的 Steam 账�
 
 ### 分步说明
 
-1. 从[发行版页面](https://github.com/Miabeyefendi/SteamEdge/releases/latest)下载 `SteamEdge-Setup-v<版本>.exe`，或免安装版的 `.rar`（或 `.zip`）。
+1. 从[发行版页面](https://github.com/Miabeyefendi/SteamEdge/releases/latest)下载 `SteamEdge-Electron-Setup-v<版本>.exe`，或免安装版的 `.rar`（或 `.zip`）。
 2. 运行 Setup：它会显示许可协议，询问安装位置（默认为 Program Files）以及 SteamEdge 使用的语言。免安装版则把压缩包解压到你自己的目录。
 3. 运行 `SteamEdge.exe`，或从开始菜单打开 SteamEdge。
 4. 登录。二维码那一栏更省事：用 Steam 手机应用扫码并确认。密码那一栏需要用户名、密码和一个 Steam 令牌验证码。
@@ -93,7 +93,7 @@ Windows 10 或更新版本，64 位。一个启用了 Steam 令牌的 Steam 账�
 
 旧版本写入的文件会在首次读取时转换，所以只需复制 `settings/` 即可。转换是单向的：1.4.0 打开过的 `settings/` 文件夹，1.3.x 就无法再使用了。如果你可能想退回旧版本，请先保留一份副本。
 
-5.0.0 的修复会发布在同一个 5.0.0 版本中，不使用新的版本号，因此“立即更新”不会提示它们。版本说明中以 Update 1、Update 2 等列出。要获取修复，请从[发行页面](https://github.com/Miabeyefendi/SteamEdge/releases/latest)重新下载文件：在已安装的副本上运行 Setup，或把免安装压缩包解压到全新的空文件夹，再把 `settings/` 复制进去。
+5.0.0 的修复会发布在同一个 5.0.0 版本中，不使用新的版本号，因此“立即更新”不会提示它们。版本说明中以 Update 1、Update 2 等列出。要获取修复，请从[发行页面](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0)重新下载文件：在已安装的副本上运行 Setup，或把免安装压缩包解压到全新的空文件夹，再把 `settings/` 复制进去。
 
 ### 卸载
 

@@ -78,7 +78,7 @@ Windows 10 oder neuer, 64 Bit. Ein Steam-Konto mit aktiviertem Steam Guard. Etwa
 
 ### Schritt für Schritt
 
-1. Lade `SteamEdge-Setup-v<Version>.exe` oder das portable `.rar` (oder `.zip`) von der [Veröffentlichungsseite](https://github.com/Miabeyefendi/SteamEdge/releases/latest).
+1. Lade `SteamEdge-Electron-Setup-v<Version>.exe` oder das portable `.rar` (oder `.zip`) von der [Veröffentlichungsseite](https://github.com/Miabeyefendi/SteamEdge/releases/latest).
 2. Starte das Setup: Es zeigt die Lizenz und fragt, wohin installiert wird (standardmäßig Program Files) und in welcher Sprache SteamEdge startet. Für die portable Kopie entpackst du das Archiv stattdessen in einen Ordner, der dir gehört.
 3. Starte `SteamEdge.exe` oder öffne SteamEdge über das Startmenü.
 4. Melde dich an. Der QR-Weg ist der einfachere: Code mit der Steam-App scannen und bestätigen. Der Passwort-Reiter will Benutzernamen, Passwort und einen Steam-Guard-Code.
@@ -93,7 +93,7 @@ Die App prüft die veröffentlichte Versionsnummer einige Sekunden nach dem Star
 
 Dateien, die eine ältere Version geschrieben hat, werden beim ersten Lesen umgewandelt; es genügt also, `settings/` zu kopieren. Die Umwandlung gilt nur in eine Richtung: Hat 1.4.0 einen `settings/`-Ordner einmal geöffnet, kann 1.3.x ihn nicht mehr verwenden. Bewahre eine Kopie auf, falls du zurückwechseln möchtest.
 
-Korrekturen an 5.0.0 erscheinen im selben 5.0.0-Release, ohne neue Versionsnummer, deshalb bietet **Jetzt aktualisieren** sie nicht an. Die Versionshinweise führen sie als Update 1, Update 2 und so weiter auf. Um eine zu bekommen, lade die Dateien erneut von der [Release-Seite](https://github.com/Miabeyefendi/SteamEdge/releases/latest) herunter: Führe das Setup über der installierten Kopie aus, oder entpacke das portable Archiv in einen leeren, neuen Ordner und kopiere `settings/` hinein.
+Korrekturen an 5.0.0 erscheinen im selben 5.0.0-Release, ohne neue Versionsnummer, deshalb bietet **Jetzt aktualisieren** sie nicht an. Die Versionshinweise führen sie als Update 1, Update 2 und so weiter auf. Um eine zu bekommen, lade die Dateien erneut von der [Release-Seite](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0) herunter: Führe das Setup über der installierten Kopie aus, oder entpacke das portable Archiv in einen leeren, neuen Ordner und kopiere `settings/` hinein.
 
 ### Deinstallieren
 

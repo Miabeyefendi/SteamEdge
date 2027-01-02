@@ -40,7 +40,7 @@
 <details>
 <summary><b>如何获取发布在同一个 5.0.0 版本中的修复？</b></summary>
 
-5.0.0 的修复会发布在同一个 5.0.0 版本中，不使用新的版本号，因此“立即更新”不会提示它们。版本说明中以 Update 1、Update 2 等列出。要获取修复，请从[发行页面](https://github.com/Miabeyefendi/SteamEdge/releases/latest)重新下载文件：在已安装的副本上运行 Setup，或把免安装压缩包解压到全新的空文件夹，再把 `settings/` 复制进去。
+5.0.0 的修复会发布在同一个 5.0.0 版本中，不使用新的版本号，因此“立即更新”不会提示它们。版本说明中以 Update 1、Update 2 等列出。要获取修复，请从[发行页面](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0)重新下载文件：在已安装的副本上运行 Setup，或把免安装压缩包解压到全新的空文件夹，再把 `settings/` 复制进去。
 
 </details>
 

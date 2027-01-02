@@ -40,7 +40,7 @@ Some achievements are written by the game server, not the client, and Steam refu
 <details>
 <summary><b>How do I get a fix that was published on the same 5.0.0 release?</b></summary>
 
-Fixes to 5.0.0 are published on the same 5.0.0 release, without a new version number, so **Update Now** does not offer them. The release notes list them as Update 1, Update 2 and so on. To get one, download the files from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/latest) again: run the Setup over the installed copy, or extract the portable archive into an empty, new folder and copy `settings/` into it.
+Fixes to 5.0.0 are published on the same 5.0.0 release, without a new version number, so **Update Now** does not offer them. The release notes list them as Update 1, Update 2 and so on. To get one, download the files from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0) again: run the Setup over the installed copy, or extract the portable archive into an empty, new folder and copy `settings/` into it.
 
 </details>
 

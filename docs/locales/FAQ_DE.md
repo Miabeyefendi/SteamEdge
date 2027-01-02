@@ -40,7 +40,7 @@ Manche Errungenschaften schreibt der Spielserver, nicht der Client, und Steam l�
 <details>
 <summary><b>Wie bekomme ich eine Korrektur, die im selben 5.0.0-Release erschienen ist?</b></summary>
 
-Korrekturen an 5.0.0 erscheinen im selben 5.0.0-Release, ohne neue Versionsnummer, deshalb bietet **Jetzt aktualisieren** sie nicht an. Die Versionshinweise f체hren sie als Update 1, Update 2 und so weiter auf. Um eine zu bekommen, lade die Dateien erneut von der [Release-Seite](https://github.com/Miabeyefendi/SteamEdge/releases/latest) herunter: F체hre das Setup 체ber der installierten Kopie aus, oder entpacke das portable Archiv in einen leeren, neuen Ordner und kopiere `settings/` hinein.
+Korrekturen an 5.0.0 erscheinen im selben 5.0.0-Release, ohne neue Versionsnummer, deshalb bietet **Jetzt aktualisieren** sie nicht an. Die Versionshinweise f체hren sie als Update 1, Update 2 und so weiter auf. Um eine zu bekommen, lade die Dateien erneut von der [Release-Seite](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0) herunter: F체hre das Setup 체ber der installierten Kopie aus, oder entpacke das portable Archiv in einen leeren, neuen Ordner und kopiere `settings/` hinein.
 
 </details>
 

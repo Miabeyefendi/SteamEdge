@@ -78,7 +78,7 @@ Windows 10 or newer, 64 bit. A Steam account with Steam Guard enabled. About 300
 
 ### Step by step
 
-1. Download `SteamEdge-Setup-v<version>.exe` or the portable `.rar` (or `.zip`) from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/latest).
+1. Download `SteamEdge-Electron-Setup-v<version>.exe` or the portable `.rar` (or `.zip`) from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/latest).
 2. Run the Setup: it shows the license, asks where to install (Program Files by default) and which language SteamEdge opens in. For the portable copy, extract the archive to a folder you own instead.
 3. Run `SteamEdge.exe`, or open SteamEdge from the Start menu.
 4. Log in. The QR tab is the easier route: scan the code with the Steam mobile app and approve. The password tab wants your username, password and a Steam Guard code.
@@ -93,7 +93,7 @@ The app checks the published version number a few seconds after startup, and aga
 
 Files written by an older version are converted the first time they are read, so copying `settings/` over is all it takes. The conversion goes one way: once 1.4.0 has opened a `settings/` folder, 1.3.x can no longer use it, so keep a copy if you may want to go back.
 
-Fixes to 5.0.0 are published on the same 5.0.0 release, without a new version number, so **Update Now** does not offer them. The release notes list them as Update 1, Update 2 and so on. To get one, download the files from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/latest) again: run the Setup over the installed copy, or extract the portable archive into an empty, new folder and copy `settings/` into it.
+Fixes to 5.0.0 are published on the same 5.0.0 release, without a new version number, so **Update Now** does not offer them. The release notes list them as Update 1, Update 2 and so on. To get one, download the files from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0) again: run the Setup over the installed copy, or extract the portable archive into an empty, new folder and copy `settings/` into it.
 
 ### Uninstalling
 

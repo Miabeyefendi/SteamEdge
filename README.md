@@ -98,9 +98,9 @@
 
 Two ways, same program:
 
-**Installed.** Download `SteamEdge-Setup-v5.0.0.exe` from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/latest). The Setup shows the license, asks where to install (Program Files by default, any folder works) and which language SteamEdge opens in. Your settings and accounts live in the `settings` and `cache` folders next to the exe, exactly like the portable copy, so you can move them between the two by copying those folders. Updating never touches them.
+**Installed.** Download `SteamEdge-Electron-Setup-v5.0.0.exe` from the [releases page](https://github.com/Miabeyefendi/SteamEdge/releases/latest). The Setup shows the license, asks where to install (Program Files by default, any folder works) and which language SteamEdge opens in. Your settings and accounts live in the `settings` and `cache` folders next to the exe, exactly like the portable copy, so you can move them between the two by copying those folders. Updating never touches them.
 
-**Portable.** Download `SteamEdge-v5.0.0-win-x64.rar` (or the `.zip`), extract it anywhere you like and run `SteamEdge.exe`. Nothing is installed and nothing is written outside that folder.
+**Portable.** Download `SteamEdge-Electron-v5.0.0-win-x64.rar` (or the `.zip`), extract it anywhere you like and run `SteamEdge.exe`. Nothing is installed and nothing is written outside that folder.
 
 To update, press **Update Now** in the update window: the app downloads the new version from this project's GitHub release, checks its SHA-256 and installs it (an installed copy runs the new Setup, a portable copy has its files replaced in place; settings are kept). Copies older than 3.0.0 cannot update themselves: extract the new version into an empty, new folder and copy the `settings/` folder from the old one into it.
 
@@ -108,13 +108,13 @@ Fixes to 5.0.0 are published on the same release without a new number, so **Upda
 
 The `.rar` and the `.zip` hold the portable Windows x64 build of the Electron source (tag `5.0.0`), produced by `npm run build` (`@electron/packager`, app code in `resources/app.asar`). The Setup is built from the same folder with Inno Setup (`build/setup.iss`). Nothing in them is minified beyond what Electron itself ships.
 
-SHA-256 of `SteamEdge-Setup-v5.0.0.exe`:
+SHA-256 of `SteamEdge-Electron-Setup-v5.0.0.exe`:
 `b34f297873073ce20d3f55b00dc30ea3b03b8b349cf3dbeb0a5ded9ffc9d1075`
 
-SHA-256 of `SteamEdge-v5.0.0-win-x64.zip`:
+SHA-256 of `SteamEdge-Electron-v5.0.0-win-x64.zip`:
 `cddb1161a293ea1ad83811008ecd4e0b0b32d8bd0aadec04ea677fa4818b66a9`
 
-SHA-256 of `SteamEdge-v5.0.0-win-x64.rar`:
+SHA-256 of `SteamEdge-Electron-v5.0.0-win-x64.rar`:
 `a43535bcf3b6cd061dc335236136914f69a906b71f41ee6d6dba45cc97c6366b`
 
 Check one in PowerShell with `Get-FileHash .\<file name>`.

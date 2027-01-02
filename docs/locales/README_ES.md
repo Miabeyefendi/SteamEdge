@@ -98,9 +98,9 @@
 
 Dos formas, el mismo programa:
 
-**Instalado.** Descarga `SteamEdge-Setup-v<versión>.exe` desde la [página de versiones](https://github.com/Miabeyefendi/SteamEdge/releases/latest). El Setup muestra la licencia y pregunta dónde instalar (Program Files por defecto, vale cualquier carpeta) y en qué idioma se abre SteamEdge. Tus ajustes y cuentas viven en las carpetas `settings` y `cache` junto al ejecutable, igual que en la copia portátil, así que puedes pasarlos de una a otra copiando esas carpetas. Las actualizaciones nunca las tocan.
+**Instalado.** Descarga `SteamEdge-Electron-Setup-v<versión>.exe` desde la [página de versiones](https://github.com/Miabeyefendi/SteamEdge/releases/latest). El Setup muestra la licencia y pregunta dónde instalar (Program Files por defecto, vale cualquier carpeta) y en qué idioma se abre SteamEdge. Tus ajustes y cuentas viven en las carpetas `settings` y `cache` junto al ejecutable, igual que en la copia portátil, así que puedes pasarlos de una a otra copiando esas carpetas. Las actualizaciones nunca las tocan.
 
-**Portátil.** Descarga `SteamEdge-v<versión>-win-x64.rar` (o el `.zip`), extráelo donde quieras y ejecuta `SteamEdge.exe`. No se instala nada y no se escribe nada fuera de esa carpeta.
+**Portátil.** Descarga `SteamEdge-Electron-v<versión>-win-x64.rar` (o el `.zip`), extráelo donde quieras y ejecuta `SteamEdge.exe`. No se instala nada y no se escribe nada fuera de esa carpeta.
 
 Para actualizar, pulsa **Actualizar ahora** en la ventana de actualización: la app descarga la nueva versión de la publicación de GitHub de este proyecto, comprueba su SHA-256 y la instala (una copia instalada ejecuta el nuevo Setup, una portátil sustituye sus archivos en su sitio; los ajustes se conservan). Las copias anteriores a 3.0.0 no pueden actualizarse solas: extrae la nueva versión en una carpeta nueva y vacía y copia en ella la carpeta `settings/` de la anterior.
 

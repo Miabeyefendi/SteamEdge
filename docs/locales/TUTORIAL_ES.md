@@ -78,7 +78,7 @@ Windows 10 o superior, 64 bits. Una cuenta de Steam con Steam Guard activado. Un
 
 ### Paso a paso
 
-1. Descarga `SteamEdge-Setup-v<versión>.exe` o el `.rar` (o `.zip`) portátil desde la [página de publicaciones](https://github.com/Miabeyefendi/SteamEdge/releases/latest).
+1. Descarga `SteamEdge-Electron-Setup-v<versión>.exe` o el `.rar` (o `.zip`) portátil desde la [página de publicaciones](https://github.com/Miabeyefendi/SteamEdge/releases/latest).
 2. Ejecuta el Setup: muestra la licencia y pregunta dónde instalar (Program Files por defecto) y en qué idioma se abre SteamEdge. Para la copia portátil, extrae el archivo en una carpeta tuya.
 3. Ejecuta `SteamEdge.exe` o abre SteamEdge desde el menú Inicio.
 4. Inicia sesión. La pestaña QR es el camino más cómodo: escanea el código con la app móvil de Steam y aprueba. La pestaña de contraseña pide usuario, contraseña y un código de Steam Guard.
@@ -93,7 +93,7 @@ La aplicación comprueba el número de versión publicado unos segundos después
 
 Los archivos escritos por una versión anterior se convierten la primera vez que se leen, así que basta con copiar `settings/`. La conversión es de un solo sentido: una vez que 1.4.0 ha abierto una carpeta `settings/`, 1.3.x ya no puede usarla; guarda una copia si quieres poder volver atrás.
 
-Las correcciones de la 5.0.0 se publican en la misma versión 5.0.0, sin número nuevo, así que **Actualizar ahora** no las ofrece. Las notas de la versión las enumeran como Update 1, Update 2, etc. Para obtener una, descarga de nuevo los archivos desde la [página de versiones](https://github.com/Miabeyefendi/SteamEdge/releases/latest): ejecuta el Setup sobre la copia instalada, o extrae el archivo portátil en una carpeta nueva y vacía y copia `settings/` en ella.
+Las correcciones de la 5.0.0 se publican en la misma versión 5.0.0, sin número nuevo, así que **Actualizar ahora** no las ofrece. Las notas de la versión las enumeran como Update 1, Update 2, etc. Para obtener una, descarga de nuevo los archivos desde la [página de versiones](https://github.com/Miabeyefendi/SteamEdge/releases/tag/5.0.0): ejecuta el Setup sobre la copia instalada, o extrae el archivo portátil en una carpeta nueva y vacía y copia `settings/` en ella.
 
 ### Desinstalar
 
